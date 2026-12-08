@@ -73,10 +73,10 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- ستون کناری: ساعت، تایمر فوکوس کوتاه و پیشرفت -->
+      <!-- ستون کناری -->
       <aside class="lg:col-span-4 space-y-6">
 
-        <!-- ساعت و تاریخ -->
+        <!-- ساعت و وضعیت همگام‌سازی -->
         <section class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 shadow-xl">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-500">زمان فعلی</span>
@@ -88,7 +88,7 @@
           <p id="persianDate" class="text-center text-xs text-slate-500 dark:text-slate-400">در حال بارگذاری...</p>
         </section>
 
-        <!-- تایمر فوکوس کوتاه (مناسب زمان‌بینی ADHD) -->
+        <!-- تایمر فوکوس کوتاه -->
         <section class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 shadow-xl">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-base font-bold">⏱️ تایمر فوکوس کوتاه</h2>
@@ -138,7 +138,7 @@
       <!-- ستون اصلی -->
       <div class="lg:col-span-8 space-y-6">
 
-        <!-- باکس «الان فقط همین یک کار» (ضد فلج تصمیم‌گیری) -->
+        <!-- باکس «الان فقط همین یک کار» -->
         <section id="nowFocusCard" class="rounded-3xl bg-gradient-to-br from-indigo-600/15 via-white/90 to-emerald-500/15 dark:from-indigo-600/20 dark:via-slate-900/90 dark:to-emerald-500/10 backdrop-blur-xl border border-indigo-500/30 p-6 shadow-xl">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-500 text-white">
@@ -154,7 +154,7 @@
           </div>
         </section>
 
-        <!-- خرد کردن و مرتب‌سازی با Gemini -->
+        <!-- خرد کردن و برنامه‌ریزی با Gemini -->
         <section class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 shadow-xl">
           <div class="mb-3">
             <h2 class="text-base sm:text-lg font-bold">✨ خرد کردن کارها و برنامه‌ریزی با Gemini</h2>
@@ -238,7 +238,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold mb-1">Gemini API Key (اختیاری - در مرورگر ذخیره می‌شود)</label>
+        <label class="block text-xs font-bold mb-1">Gemini API Key (در مرورگر ذخیره می‌شود)</label>
         <input type="password" id="geminiKeyInput" placeholder="AIza..."
           class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs" />
       </div>
@@ -247,10 +247,10 @@
         <p class="text-xs font-bold text-indigo-500">همگام‌سازی زنده با Firebase Realtime Database</p>
         <input type="url" id="firebaseUrlInput" placeholder="https://YOUR-PROJECT-default-rtdb.firebaseio.com"
           class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-        <input type="text" id="syncRoomInput" placeholder="کد اتاق اختصاصی (مثلاً: amir-adhd-sync-2026)"
+        <input type="text" id="syncRoomInput" placeholder="کد اتاق (حداقل ۱۲ کاراکتر، مثلاً: planner-room-94821)"
           class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
         <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
-          اگر URL پایگاه‌داده Firebase و یک کد اتاق یکسان را در آیفون و PC وارد کنید، لیست کارها و پیشرفتتان بین دو دستگاه همگام می‌شود.
+          آدرس Realtime Database و یک کد اتاق ۱۲+ کاراکتری یکسان را در گوشی و PC وارد کن تا لیست کارها همگام بماند.
         </p>
       </div>
 
@@ -273,7 +273,7 @@
         {
           id: 't-1',
           title: 'شروع یک کار با قدم میکرو',
-          microStep: 'فقط ۲ دقیقه تایمر بذار و قلم یا ادیتور رو باز کن',
+          microStep: 'فقط ۲ دقیقه تایمر بذار و محیط کار رو باز کن',
           estMinutes: 15,
           priority: 'high',
           completed: false,
@@ -283,6 +283,7 @@
       theme: 'dark',
       focusTaskId: null,
       gentleMessage: 'نیازی نیست کل کوه را یک‌جا بالا بروی؛ فقط همین قدم اول را بردار.',
+      lastUpdated: 0,
       settings: {
         geminiApiKey: '',
         firebaseUrl: '',
@@ -328,48 +329,74 @@
       } catch (e) {}
     }
 
-    async function pushToCloudIfConfigured() {
+    function hasValidCloudConfig() {
       const { firebaseUrl, syncRoom } = state.settings;
-      if (!firebaseUrl || !syncRoom) return;
+      return Boolean(firebaseUrl && firebaseUrl.startsWith('https://') && syncRoom && syncRoom.trim().length >= 12);
+    }
+
+    async function pushToCloudIfConfigured() {
+      if (!hasValidCloudConfig()) {
+        document.getElementById('syncStatusBadge').textContent = 'ذخیره محلی';
+        return;
+      }
+      const cleanUrl = state.settings.firebaseUrl.trim().replace(/\/+$/, '');
+      const room = state.settings.syncRoom.trim();
+      const nowTs = Date.now();
+      state.lastUpdated = nowTs;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
       try {
-        const cleanUrl = firebaseUrl.replace(/\/+$/, '');
-        await fetch(`${cleanUrl}/rooms/${encodeURIComponent(syncRoom)}.json`, {
+        const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(room)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            updatedAt: Date.now(),
+            updatedAt: nowTs,
             tasks: state.tasks,
             gentleMessage: state.gentleMessage
           })
         });
+        if (!res.ok) throw new Error('Sync write error');
         document.getElementById('syncStatusBadge').textContent = 'همگام با ابری ✓';
       } catch (e) {
-        document.getElementById('syncStatusBadge').textContent = 'آفلاین موقت';
+        document.getElementById('syncStatusBadge').textContent = 'خطای همگام‌سازی';
       }
     }
 
     async function pullFromCloudIfConfigured() {
-      const { firebaseUrl, syncRoom } = state.settings;
-      if (!firebaseUrl || !syncRoom) {
+      if (!hasValidCloudConfig()) {
         document.getElementById('syncStatusBadge').textContent = 'ذخیره محلی';
         return;
       }
+      const cleanUrl = state.settings.firebaseUrl.trim().replace(/\/+$/, '');
+      const room = state.settings.syncRoom.trim();
+
       try {
-        const cleanUrl = firebaseUrl.replace(/\/+$/, '');
-        const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(syncRoom)}.json`);
-        if (!res.ok) return;
+        const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(room)}.json`);
+        if (!res.ok) throw new Error('Sync read error');
         const data = await res.json();
+
         if (data && Array.isArray(data.tasks)) {
-          state.tasks = data.tasks;
-          if (data.gentleMessage) state.gentleMessage = data.gentleMessage;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const remoteTs = Number(data.updatedAt || 0);
+          if (remoteTs > Number(state.lastUpdated || 0)) {
+            state.tasks = data.tasks;
+            state.lastUpdated = remoteTs;
+            if (data.gentleMessage) state.gentleMessage = data.gentleMessage;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          }
           document.getElementById('syncStatusBadge').textContent = 'همگام با ابری ✓';
-          renderAll();
+        } else if (data === null && state.tasks.length > 0) {
+          await pushToCloudIfConfigured();
+        } else {
+          document.getElementById('syncStatusBadge').textContent = 'همگام با ابری ✓';
         }
-      } catch (e) {}
+      } catch (e) {
+        document.getElementById('syncStatusBadge').textContent = 'خطای همگام‌سازی';
+      }
     }
 
     function saveState() {
+      state.lastUpdated = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       pushToCloudIfConfigured();
     }
@@ -381,7 +408,9 @@
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
       document.getElementById('liveClock').textContent = toPersianDigits(`${hh}:${mm}:${ss}`);
-      document.getElementById('persianDate').textContent = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(now);
+      try {
+        document.getElementById('persianDate').textContent = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(now);
+      } catch (e) {}
     }
 
     // تایمر فوکوس کوتاه
@@ -416,7 +445,7 @@
       }
     }
 
-    // انتخاب کار فعلی برای بخش «الان فقط همین یک کار»
+    // باکس «الان فقط همین یک کار»
     function getActiveFocusTask() {
       const pending = state.tasks.filter(t => !t.completed);
       if (pending.length === 0) return null;
@@ -539,7 +568,7 @@
         return;
       }
 
-      const apiKey = state.settings.geminiApiKey;
+      const apiKey = (state.settings.geminiApiKey || '').trim();
       if (!apiKey) {
         showToast('لطفاً ابتدا کلید Gemini API را در بخش تنظیمات وارد کن.', 'error');
         document.getElementById('settingsModal').classList.remove('hidden');
@@ -765,14 +794,25 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       });
-      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+        const rawUrl = document.getElementById('firebaseUrlInput').value.trim();
+        const rawRoom = document.getElementById('syncRoomInput').value.trim();
+
+        if ((rawUrl || rawRoom) && (!rawUrl.startsWith('https://') || rawRoom.length < 12)) {
+          showToast('آدرس Firebase باید با https:// شروع شود و کد اتاق حداقل ۱۲ کاراکتر باشد.', 'error');
+          return;
+        }
+
         state.settings.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
-        state.settings.firebaseUrl = document.getElementById('firebaseUrlInput').value.trim();
-        state.settings.syncRoom = document.getElementById('syncRoomInput').value.trim();
-        saveState();
-        pullFromCloudIfConfigured();
+        state.settings.firebaseUrl = rawUrl;
+        state.settings.syncRoom = rawRoom;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+
+        await pullFromCloudIfConfigured();
+        await pushToCloudIfConfigured();
         showToast('تنظیمات ذخیره شد.', 'success');
       });
     });
