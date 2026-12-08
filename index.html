@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ADHD Plan" />
-  <title>ADHD Smart Planner | پلنر شخصی و هوشمند</title>
+  <title>ADHD Smart Planner | پلنر شخصی شمسی</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,8 +49,8 @@
   </div>
 
   <!-- هدر بالای صفحه -->
-  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-black shadow-lg shadow-indigo-500/20 shrink-0">
           ⚡
@@ -62,12 +62,17 @@
               ذخیره محلی
             </span>
           </div>
-          <p id="headerSubDate" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">در حال بارگذاری...</p>
+          <!-- ساعت و تاریخ شمسی کنار هم -->
+          <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-300 mt-0.5">
+            <span id="liveClockHeader" dir="ltr" class="text-indigo-400 font-black tabular-nums">۰۰:۰۰:۰۰</span>
+            <span class="opacity-40">|</span>
+            <span id="headerJalaliDate" class="truncate">در حال بارگذاری...</span>
+          </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- دکمه زنگوله نوتیفیکیشن‌ها -->
+        <!-- زنگوله نوتیفیکیشن‌ها -->
         <button id="openNotifDrawerBtn" type="button" title="صندوق نوتیف‌ها"
           class="relative p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white transition-all cursor-pointer">
           🔔
@@ -90,16 +95,61 @@
       </div>
     </div>
 
-    <!-- نوار ناوبری تب‌ها -->
+    <!-- نوار سوییچ سریع روزهای شمسی (یکپارچه در بالای کل پلنر) -->
+    <div class="bg-slate-100/80 dark:bg-slate-950/60 border-t border-slate-200/50 dark:border-slate-800/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="prevDayBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-indigo-500 cursor-pointer">
+            ‹ روز قبل
+          </button>
+          <button id="goTodayBtn" type="button" class="px-2.5 py-1 rounded-xl bg-indigo-600/15 text-indigo-400 border border-indigo-500/30 text-xs font-extrabold cursor-pointer">
+            امروز
+          </button>
+          <button id="nextDayBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-indigo-500 cursor-pointer">
+            روز بعد ›
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="selectedDayBannerLabel" class="text-xs sm:text-sm font-black text-emerald-400"></span>
+          <button id="toggleMiniJalaliCalBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold hover:border-indigo-500 cursor-pointer">
+            📅 انتخاب از تقویم شمسی
+          </button>
+        </div>
+      </div>
+
+      <!-- تقویم کشویی شمسی برای پرش سریع به هر روز و دیدن وضعیت روزها -->
+      <div id="miniJalaliCalendarDrawer" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-3">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xl">
+          <div class="flex items-center justify-between mb-2.5">
+            <button id="calPrevMonthBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">‹ ماه قبل</button>
+            <span id="calDrawerMonthTitle" class="text-xs sm:text-sm font-black text-indigo-400"></span>
+            <button id="calNextMonthBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">ماه بعد ›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+            <span>شنبه</span><span>۱شنبه</span><span>۲شنبه</span><span>۳شنبه</span><span>۴شنبه</span><span>۵شنبه</span><span>جمعه</span>
+          </div>
+          <div id="calDrawerDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- نوار تب‌ها: داشبورد (شورت‌کات همه‌چیز) + بخش‌های Expanded همان‌ها -->
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-200/50 dark:border-slate-800/60 flex gap-1.5 py-2 overflow-x-auto no-scrollbar">
-      <button type="button" data-main-tab="today" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm cursor-pointer shrink-0">
-        🏠 داشبورد امروز
+      <button type="button" data-main-tab="dashboard" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm cursor-pointer shrink-0">
+        🏠 داشبورد (دسترسی سریع به همه‌چیز)
       </button>
-      <button type="button" data-main-tab="calendar" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
-        📅 تقویم، لاگ‌ها و روزشمار
+      <button type="button" data-main-tab="tasks" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
+        📋 کارهای این روز (کامل)
+      </button>
+      <button type="button" data-main-tab="logs" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
+        📊 لاگ‌های شمسی و روزشمار (کامل)
+      </button>
+      <button type="button" data-main-tab="ideas" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
+        💡 پارکینگ ایده‌ها (کامل)
       </button>
       <button type="button" data-main-tab="reminders" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
-        ⏰ ریمایندرها و نوتیف‌ها
+        ⏰ ریمایندر و نوتیف (کامل)
       </button>
       <button type="button" data-main-tab="assistant" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
         ✨ دستیار Gemini
@@ -109,247 +159,252 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
 
-    <!-- ==================== تب ۱: داشبورد امروز ==================== -->
-    <div id="tab-today" class="main-tab-panel space-y-6">
+    <!-- ==================== تب ۱: داشبورد (شورت‌کات همه بخش‌ها در یک نگاه) ==================== -->
+    <div id="tab-dashboard" class="main-tab-panel space-y-5">
 
-      <!-- ردیف بالای داشبورد: فوکوس فعلی + ساعت زنده -->
+      <!-- ردیف اول داشبورد: فوکوس فعلی + تایمر دستی/سریع -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- باکس الان فقط همین یک کار -->
-        <section class="lg:col-span-8 rounded-3xl bg-gradient-to-br from-indigo-600/15 via-white/90 to-emerald-500/15 dark:from-indigo-600/20 dark:via-slate-900/90 dark:to-emerald-500/10 backdrop-blur-xl border border-indigo-500/30 p-5 sm:p-6 shadow-xl flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 mb-3">
+        <!-- باکس الان فقط روی این تمرکز کن -->
+        <section class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-indigo-600/15 via-white/90 to-emerald-500/15 dark:from-indigo-600/20 dark:via-slate-900/90 dark:to-emerald-500/10 backdrop-blur-xl border border-indigo-500/30 p-5 shadow-xl flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-600 text-white">
               🎯 الان فقط روی این تمرکز کن
             </span>
-            <button id="skipCurrentTaskBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-indigo-400 cursor-pointer">
+            <button id="skipCurrentTaskBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-indigo-400 cursor-pointer">
               کار بعدی ↻
             </button>
           </div>
           <div id="currentFocusContent" class="my-1"></div>
         </section>
 
-        <!-- ساعت و تایمر فوکوس سریع -->
-        <section class="lg:col-span-4 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl flex flex-col justify-between">
+        <!-- تایمر فوکوس (پیش‌فرض‌های ۲۵، ۵۰، ۶۰ + عدد دستی) -->
+        <section class="lg:col-span-5 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-400">ساعت و تایمر سریع</span>
-            <span id="liveClock" dir="ltr" class="text-lg font-extrabold tabular-nums text-indigo-400">۰۰:۰۰:۰۰</span>
-          </div>
-          <div class="my-3 text-center">
-            <div id="focusTimerDisplay" dir="ltr" class="text-3xl font-black text-emerald-500 tabular-nums">۲۵:۰۰</div>
-            <div class="flex justify-center gap-1.5 mt-2">
-              <button type="button" data-minutes="15" class="preset-min px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">۱۵ د</button>
-              <button type="button" data-minutes="25" class="preset-min px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">۲۵ د</button>
-              <button type="button" data-minutes="45" class="preset-min px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">۴۵ د</button>
+            <span class="text-xs font-extrabold text-slate-400">⏱️ تایمر فوکوس</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-minutes="25" class="preset-min px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold cursor-pointer">۲۵ د</button>
+              <button type="button" data-minutes="50" class="preset-min px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold cursor-pointer">۵۰ د</button>
+              <button type="button" data-minutes="60" class="preset-min px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold cursor-pointer">۶۰ د</button>
             </div>
           </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div id="focusTimerDisplay" dir="ltr" class="text-4xl font-black text-emerald-500 tabular-nums">۲۵:۰۰</div>
+            <!-- تنظیم دستی دقیقه -->
+            <div class="flex items-center gap-1">
+              <input type="number" id="customTimerMinInput" min="1" max="300" placeholder="دقیقه دستی"
+                class="w-24 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-center" />
+              <button id="setCustomTimerBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">تنظیم</button>
+            </div>
+          </div>
+
           <div class="flex gap-2">
             <button id="focusStartPauseBtn" type="button" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">
               شروع تایمر
             </button>
-            <button id="focusResetBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
+            <button id="focusResetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
               ریست
             </button>
           </div>
         </section>
       </div>
 
-      <!-- ردیف کارت‌های روتین روزمره: مدرسه | خواب و بیداری | درس و تایم آزاد -->
+      <!-- ردیف دوم داشبورد: شورت‌کات مدرسه | خواب و بیداری | درس و تایم آزاد -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-        <!-- کارت ۱: مدرسه (امروز + نمای هفته) -->
-        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold flex items-center gap-1.5">🏫 وضعیت مدرسه</h2>
-            <span id="schoolTodayBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800">نامشخص</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button id="schoolGoBtn" type="button" class="py-2.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500 hover:text-slate-950 text-emerald-500 font-extrabold text-xs transition-all cursor-pointer">
-              ✓ امروز می‌رم
-            </button>
-            <button id="schoolSkipBtn" type="button" class="py-2.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500 hover:text-slate-950 text-amber-500 font-extrabold text-xs transition-all cursor-pointer">
-              ✕ امروز نمی‌رم
-            </button>
-          </div>
-
-          <!-- نمای کل هفته مدرسه -->
-          <div>
-            <p class="text-[11px] text-slate-400 mb-2">برنامه این هفته (برای تغییر هر روز کلیک کن):</p>
-            <div id="schoolWeekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
-          </div>
-        </section>
-
-        <!-- کارت ۲: خواب و بیداری -->
+        <!-- شورت‌کات ۱: مدرسه -->
         <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold flex items-center gap-1.5">🌙 خواب و بیداری</h2>
+            <h2 class="text-sm font-extrabold">🏫 مدرسه (این روز و هفته)</h2>
+            <span id="schoolTodayBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800">نامشخص</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="schoolGoBtn" type="button" class="py-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500 hover:text-slate-950 text-emerald-500 font-extrabold text-xs cursor-pointer">
+              ✓ می‌رم
+            </button>
+            <button id="schoolSkipBtn" type="button" class="py-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500 hover:text-slate-950 text-amber-500 font-extrabold text-xs cursor-pointer">
+              ✕ نمی‌رم
+            </button>
+          </div>
+          <div id="schoolWeekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
+        </section>
+
+        <!-- شورت‌کات ۲: خواب و بیداری -->
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">🌙 خواب و بیداری</h2>
             <span id="todaySleepDurationBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">ثبت نشده</span>
           </div>
-
           <div class="grid grid-cols-2 gap-2">
-            <button id="sleepNowBtn" type="button" class="py-2 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-extrabold transition-all cursor-pointer">
+            <button id="sleepNowBtn" type="button" class="py-2 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-extrabold cursor-pointer">
               😴 الان خوابیدم
             </button>
-            <button id="wakeNowBtn" type="button" class="py-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 text-xs font-extrabold transition-all cursor-pointer">
+            <button id="wakeNowBtn" type="button" class="py-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 text-xs font-extrabold cursor-pointer">
               ☀️ الان بیدار شدم
             </button>
           </div>
-
-          <!-- ثبت دستی ساعت خواب و بیداری -->
-          <div class="grid grid-cols-12 gap-1.5 items-center pt-1">
-            <div class="col-span-4">
-              <label class="block text-[10px] text-slate-400 mb-0.5">ساعت خواب</label>
-              <input type="time" id="manualSleepTime" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
-            </div>
-            <div class="col-span-4">
-              <label class="block text-[10px] text-slate-400 mb-0.5">ساعت بیداری</label>
-              <input type="time" id="manualWakeTime" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
-            </div>
-            <div class="col-span-4 pt-3.5">
-              <button id="saveManualSleepBtn" type="button" class="w-full py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white text-xs font-bold cursor-pointer">
-                ثبت ساعت
-              </button>
-            </div>
+          <div class="grid grid-cols-12 gap-1.5 items-center">
+            <input type="time" id="manualSleepTime" class="col-span-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
+            <input type="time" id="manualWakeTime" class="col-span-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
+            <button id="saveManualSleepBtn" type="button" class="col-span-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white text-xs font-bold cursor-pointer">
+              ثبت ساعت
+            </button>
           </div>
-          <p id="sleepSummaryLine" class="text-[11px] text-slate-400">هنوز ساعت خواب/بیداری امروز کامل ثبت نشده است.</p>
+          <p id="sleepSummaryLine" class="text-[11px] text-slate-400 truncate">هنوز ثبت نشده است.</p>
         </section>
 
-        <!-- کارت ۳: درس روزانه و تایم آزاد امروز -->
-        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3.5">
+        <!-- شورت‌کات ۳: درس و تایم آزاد -->
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold flex items-center gap-1.5">📚 درس و تایم آزاد امروز</h2>
+            <h2 class="text-sm font-extrabold">📚 درس و تایم آزاد</h2>
             <span id="todayStudyTotalBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">۰ دقیقه درس</span>
           </div>
-
-          <!-- کرنومتر زنده درس خواندن -->
-          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/70 flex items-center justify-between gap-2">
+          <div class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 flex items-center justify-between gap-2">
             <div>
-              <p class="text-[11px] text-slate-400">تایمر مطالعه</p>
-              <p id="studyStopwatchDisplay" dir="ltr" class="text-lg font-black text-emerald-400 tabular-nums">۰۰:۰۰:۰۰</p>
+              <p class="text-[10px] text-slate-400">کرنومتر مطالعه</p>
+              <p id="studyStopwatchDisplay" dir="ltr" class="text-base font-black text-emerald-400 tabular-nums">۰۰:۰۰:۰۰</p>
             </div>
-            <div class="flex gap-1.5">
-              <button id="studyToggleBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
-                شروع درس
-              </button>
-              <button id="studySaveSessionBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer" title="ذخیره در لاگ امروز">
-                ثبت
-              </button>
+            <div class="flex gap-1">
+              <button id="studyToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold cursor-pointer">شروع</button>
+              <button id="studySaveSessionBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer">ثبت</button>
             </div>
           </div>
-
-          <!-- ثبت سریع دقیقه درس یا تایم آزاد امروز -->
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] text-slate-400 mb-1">+ افزودن دقیقه درس</label>
-              <div class="flex gap-1">
-                <input type="number" id="quickStudyMinInput" min="5" max="600" placeholder="مثلاً 45"
-                  class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs" />
-                <button id="addQuickStudyBtn" type="button" class="px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">+</button>
-              </div>
+            <div class="flex gap-1">
+              <input type="number" id="quickStudyMinInput" min="5" placeholder="+ دقیقه درس" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
+              <button id="addQuickStudyBtn" type="button" class="px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">+</button>
             </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 mb-1">تایم آزاد امروز (ساعت)</label>
-              <div class="flex gap-1">
-                <input type="number" id="freeTimeHoursInput" step="0.5" min="0" max="24" placeholder="مثلاً 4"
-                  class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs" />
-                <button id="saveFreeTimeBtn" type="button" class="px-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">✓</button>
-              </div>
+            <div class="flex gap-1">
+              <input type="number" id="freeTimeHoursInput" step="0.5" min="0" placeholder="تایم آزاد (ساعت)" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
+              <button id="saveFreeTimeBtn" type="button" class="px-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">✓</button>
             </div>
           </div>
         </section>
 
       </div>
 
-      <!-- ردیف پایین داشبورد: لیست کارهای دسته‌بندی‌شده + پارکینگ ایده‌های یهویی -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- ردیف سوم داشبورد: شورت‌کات کارهای این روز + شورت‌کات پارکینگ ایده‌ها + شورت‌کات روزشمار و ریمایندر -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- لیست کارهای روزانه -->
-        <section class="lg:col-span-8 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-extrabold">📋 کارها و روتین‌های امروز</h2>
-              <span id="todayProgressBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">۰٪</span>
-            </div>
-
-            <!-- فیلتر دسته‌بندی -->
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-              <button type="button" data-cat-filter="all" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-600 text-white cursor-pointer">همه</button>
-              <button type="button" data-cat-filter="study" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">📚 درس</button>
-              <button type="button" data-cat-filter="music" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🎵 موزیک</button>
-              <button type="button" data-cat-filter="out" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🚶 بیرون</button>
-              <button type="button" data-cat-filter="content" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🎬 محتوا</button>
-              <button type="button" data-cat-filter="general" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">⚡ روزمره</button>
-            </div>
+        <!-- شورت‌کات کارهای این روز -->
+        <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">📋 کارهای این روز</h2>
+            <button type="button" data-jump-tab="tasks" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">باز کردن کامل ←</button>
           </div>
-
-          <!-- فرم افزودن کار -->
-          <form id="manualTaskForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
-            <input type="text" id="newTaskTitle" required placeholder="چه کاری می‌خواهی انجام دهی؟"
-              class="sm:col-span-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <select id="newTaskCategory"
-              class="sm:col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold">
+          <form id="quickDashTaskForm" class="flex gap-1.5">
+            <input type="text" id="quickDashTaskTitle" required placeholder="افزودن سریع کار به این روز..."
+              class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            <select id="quickDashTaskCat" class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold">
               <option value="study">📚 درس</option>
               <option value="music">🎵 موزیک</option>
-              <option value="out">🚶 بیرون رفتن</option>
-              <option value="content">🎬 ادیت / تیک‌تاک</option>
+              <option value="out">🚶 بیرون</option>
+              <option value="content">🎬 محتوا</option>
               <option value="general" selected>⚡ روزمره</option>
             </select>
-            <input type="number" id="newTaskEstMin" min="2" max="240" placeholder="دقیقه"
-              class="sm:col-span-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs text-center" />
-            <button type="submit" class="sm:col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold py-2 cursor-pointer">
-              + افزودن
-            </button>
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold cursor-pointer">+</button>
           </form>
-
-          <ul id="taskListContainer" class="space-y-2"></ul>
-
-          <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800 flex flex-wrap justify-between gap-2">
-            <button id="clearCompletedBtn" type="button" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">
-              حذف انجام‌شده‌ها
-            </button>
-            <button id="resetDayBtn" type="button" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">
-              بستن امروز و نگه داشتن باقی‌مانده‌ها
-            </button>
-          </div>
+          <ul id="dashTasksPreviewList" class="space-y-2"></ul>
         </section>
 
-        <!-- پارکینگ ایده‌های یهویی -->
-        <section class="lg:col-span-4 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3.5">
-          <div>
-            <h2 class="text-sm font-extrabold">💡 پارکینگ ایده‌های یهویی</h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">ایده‌های موزیک، ویدیو یا هرچی وسط کار به ذهنت می‌رسه اینجا بنداز تا حواست پرت نشه.</p>
+        <!-- شورت‌کات پارکینگ ایده‌ها (فقط آرشیو ایده) -->
+        <section class="lg:col-span-3 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">💡 پارکینگ ایده‌ها</h2>
+            <button type="button" data-jump-tab="ideas" class="text-xs font-bold text-amber-400 hover:underline cursor-pointer">همه ←</button>
+          </div>
+          <form id="quickDashIdeaForm" class="flex gap-1.5">
+            <input type="text" id="quickDashIdeaInput" required placeholder="ثبت ایده یهویی..."
+              class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer">+</button>
+          </form>
+          <ul id="dashIdeasPreviewList" class="space-y-2"></ul>
+        </section>
+
+        <!-- شورت‌کات روزشمارها و ریمایندرهای فعال -->
+        <section class="lg:col-span-3 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold">⏳ روزشمارها</h2>
+              <button type="button" data-jump-tab="logs" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">لاگ‌ها ←</button>
+            </div>
+            <div id="dashCountdownsPreview" class="space-y-1.5"></div>
           </div>
 
-          <form id="ideaForm" class="flex gap-1.5">
-            <input type="text" id="ideaInput" required placeholder="ایده جدید..."
-              class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">
-              ثبت
-            </button>
-          </form>
-
-          <ul id="ideaListContainer" class="space-y-2 max-h-72 overflow-y-auto"></ul>
+          <div class="pt-3 border-t border-slate-200/60 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold">⏰ ریمایندرها</h2>
+              <button type="button" data-jump-tab="reminders" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">مدیریت ←</button>
+            </div>
+            <div id="dashRemindersPreview" class="space-y-1.5"></div>
+          </div>
         </section>
 
       </div>
     </div>
 
-    <!-- ==================== تب ۲: تقویم، لاگ‌ها و روزشمار ==================== -->
-    <div id="tab-calendar" class="main-tab-panel hidden space-y-6">
-
-      <!-- بخش روزشمارها (شمارش معکوس رویدادها) -->
-      <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-extrabold">⏳ روزشمار رویدادهای مهم</h2>
-            <p class="text-xs text-slate-400">مثل: «۲۳ روز تا امتحانات دی ماه» یا هر هدف و تاریخ دیگر</p>
+    <!-- ==================== تب ۲ (Expanded): کارهای این روز (کامل) ==================== -->
+    <div id="tab-tasks" class="main-tab-panel hidden space-y-5">
+      <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-extrabold">📋 لیست کامل کارهای <span id="tasksTabDateTitle" class="text-indigo-400"></span></h2>
+            <span id="todayProgressBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">۰٪</span>
           </div>
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <button type="button" data-cat-filter="all" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-600 text-white cursor-pointer">همه</button>
+            <button type="button" data-cat-filter="study" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">📚 درس</button>
+            <button type="button" data-cat-filter="music" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🎵 موزیک</button>
+            <button type="button" data-cat-filter="out" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🚶 بیرون</button>
+            <button type="button" data-cat-filter="content" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🎬 محتوا</button>
+            <button type="button" data-cat-filter="general" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">⚡ روزمره</button>
+          </div>
+        </div>
+
+        <form id="manualTaskForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
+          <input type="text" id="newTaskTitle" required placeholder="چه کاری برای این روز می‌خواهی ثبت کنی؟"
+            class="sm:col-span-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm" />
+          <select id="newTaskCategory" class="sm:col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold">
+            <option value="study">📚 درس</option>
+            <option value="music">🎵 موزیک</option>
+            <option value="out">🚶 بیرون رفتن</option>
+            <option value="content">🎬 ادیت / تیک‌تاک</option>
+            <option value="general" selected>⚡ روزمره</option>
+          </select>
+          <input type="number" id="newTaskEstMin" min="2" max="240" placeholder="دقیقه"
+            class="sm:col-span-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs text-center" />
+          <button type="submit" class="sm:col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold py-2 cursor-pointer">
+            + افزودن
+          </button>
+        </form>
+
+        <ul id="taskListContainer" class="space-y-2"></ul>
+
+        <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800 flex flex-wrap justify-between gap-2">
+          <button id="clearCompletedBtn" type="button" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">
+            حذف انجام‌شده‌های این روز
+          </button>
+          <button id="copyUnfinishedToTomorrowBtn" type="button" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">
+            انتقال کارهای انجام‌نشده به فردا →
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== تب ۳ (Expanded): لاگ‌های شمسی (ماه ← هفته) و روزشمار ==================== -->
+    <div id="tab-logs" class="main-tab-panel hidden space-y-6">
+      <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold">⏳ روزشمار رویدادهای مهم</h2>
+          <p class="text-xs text-slate-400">تاریخ هدف را با تقویم شمسی انتخاب کن تا روزهای باقی‌مانده نمایش داده شود.</p>
         </div>
 
         <form id="countdownForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
           <input type="text" id="countdownTitleInput" required placeholder="عنوان رویداد (مثلاً: امتحانات دی ماه)"
-            class="sm:col-span-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
-          <input type="date" id="countdownDateInput" required
-            class="sm:col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            class="sm:col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
+          <select id="cdJalaliYear" class="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
+          <select id="cdJalaliMonth" class="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
+          <select id="cdJalaliDay" class="sm:col-span-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
           <button type="submit" class="sm:col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold py-2 cursor-pointer">
             + افزودن روزشمار
           </button>
@@ -358,31 +413,48 @@
         <div id="countdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </section>
 
-      <!-- ساختار درختی: تقویم ← ماه ← هفته ← لاگ‌های روزانه -->
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold">📅 تقویم و لاگ‌ها (ماه ← هفته)</h2>
-            <p class="text-xs text-slate-400">تمام گزارش‌های خواب، میزان درس، تایم آزاد و وضعیت مدرسه به‌صورت هفته به هفته زیرمجموعه هر ماه</p>
+            <h2 class="text-base font-extrabold">📊 لاگ‌های تقویم شمسی (ماه ← هفته ← روز)</h2>
+            <p class="text-xs text-slate-400">روی هر روز کلیک کنی مستقیم وارد پلنر همان روز می‌شوی.</p>
           </div>
           <select id="calendarMonthSelect" class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-bold"></select>
         </div>
-
         <div id="calendarWeeksContainer" class="space-y-4"></div>
       </section>
-
     </div>
 
-    <!-- ==================== تب ۳: ریمایندرها و نوتیف‌ها ==================== -->
+    <!-- ==================== تب ۴ (Expanded): پارکینگ ایده‌ها (صرفاً ایده) ==================== -->
+    <div id="tab-ideas" class="main-tab-panel hidden space-y-5">
+      <section class="max-w-4xl mx-auto rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold">💡 پارکینگ ایده‌های یهویی (آرشیو شخصی)</h2>
+          <p class="text-xs text-slate-400 mt-1">تمام ایده‌هایی که اینجا می‌نویسی صرفاً به‌عنوان بانک ایده ذخیره می‌شوند تا هر وقت خواستی به آن‌ها سر بزنی (وارد لیست کارهای روزانه نمی‌شوند).</p>
+        </div>
+
+        <form id="ideaForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input type="text" id="ideaInput" required placeholder="ایده جدید (موزیک، تیک‌تاک، ادیت، متن و...)"
+            class="sm:col-span-8 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm" />
+          <input type="text" id="ideaTagInput" placeholder="برچسب (اختیاری)"
+            class="sm:col-span-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-xs" />
+          <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+            + ثبت ایده
+          </button>
+        </form>
+
+        <ul id="ideaListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></ul>
+      </section>
+    </div>
+
+    <!-- ==================== تب ۵ (Expanded): ریمایندرها و نوتیفیکیشن‌ها ==================== -->
     <div id="tab-reminders" class="main-tab-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- ساخت و مدیریت ریمایندرهای شخصی‌سازی‌شده -->
         <section class="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-base font-extrabold">⏰ ریمایندرهای روزانه و شخصی‌سازی‌شده</h2>
-              <p class="text-xs text-slate-400">مثلاً آب خوردن هر ۲ ساعت، ادیت ویدیو روزهای زوج، یا تیک‌تاک سر ساعت مشخص</p>
+              <p class="text-xs text-slate-400">هر چند ساعت یک‌بار یا سر ساعت مشخص در روزهای دلخواه هفته</p>
             </div>
             <button id="testSoundBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
               🔊 تست صدا
@@ -391,7 +463,7 @@
 
           <form id="reminderForm" class="space-y-3 p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <input type="text" id="remTitleInput" required placeholder="متن یادآوری (مثلاً: آب بخور / ادیت ویدیو جدید)"
+              <input type="text" id="remTitleInput" required placeholder="متن یادآوری (مثلاً: آب بخور / ادیت ویدیو)"
                 class="sm:col-span-7 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm" />
               <select id="remTypeSelect" class="sm:col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold">
                 <option value="interval">هر چند ساعت یک‌بار</option>
@@ -433,7 +505,6 @@
           <ul id="reminderListContainer" class="space-y-2.5"></ul>
         </section>
 
-        <!-- بخش نوتیفیکیشن‌های داخل پلنر -->
         <section class="lg:col-span-5 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold">🔔 صندوق نوتیف‌های پلنر</h2>
@@ -443,36 +514,22 @@
           </div>
           <ul id="notifListContainer" class="space-y-2 max-h-[450px] overflow-y-auto"></ul>
         </section>
-
       </div>
     </div>
 
-    <!-- ==================== تب ۴: دستیار هوشمند Gemini (با پیش‌نمایش) ==================== -->
+    <!-- ==================== تب ۶: دستیار هوشمند Gemini (با پیش‌نمایش) ==================== -->
     <div id="tab-assistant" class="main-tab-panel hidden space-y-6">
       <section class="max-w-4xl mx-auto rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold">✨ دستیار کامل Gemini (با پیش‌نمایش قبل از اعمال)</h2>
           <p class="text-xs text-slate-400 mt-1 leading-6">
-            جمنای به کل پلنر (تسک‌ها، مدرسه، خواب، ریمایندر، روزشمار و ایده‌ها) دسترسی دارد. هرچه می‌خواهی بگو تا اول **پیش‌نمایش نتیجه** را نشانت بدهد و با تایید تو اعمال کند.
+            جمنای به تمام بخش‌های پلنر و روز انتخاب‌شده دسترسی دارد. دستور را بنویس تا پیش‌نمایش نتیجه را ببینی و با تایید تو اعمال شود.
           </p>
-        </div>
-
-        <!-- مثال‌های سریع -->
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" class="ai-quick-prompt px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">
-            امروز مدرسه نمی‌رم؛ ۲ ساعت درس و ۱ ساعت موزیک برام اضافه کن
-          </button>
-          <button type="button" class="ai-quick-prompt px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">
-            یه ریمایندر آب خوردن هر ۲ ساعت و ادیت تیک‌تاک ساعت ۱۹ بساز
-          </button>
-          <button type="button" class="ai-quick-prompt px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">
-            وضعیت امروز و کارهای باقی‌مونده رو خلاصه بگو
-          </button>
         </div>
 
         <div class="relative">
           <textarea id="aiCommandInput" rows="3"
-            placeholder="دستورت رو بنویس... مثلاً: تسک‌های انجام‌شده رو پاک کن، یه روزشمار برای کنکور بذار و کار موزیک رو اضافه کن"
+            placeholder="دستورت رو بنویس... مثلاً: برای امروز ۲ ساعت درس و ۱ ساعت موزیک اضافه کن، یا یه ایده تو پارکینگ ایده‌ها ثبت کن"
             class="w-full rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 pl-12 text-sm leading-7 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
           <button id="voiceInputBtn" type="button" title="ورود صوتی"
             class="absolute left-3 bottom-3 w-9 h-9 rounded-xl bg-white dark:bg-slate-700 hover:bg-indigo-500 hover:text-white flex items-center justify-center cursor-pointer">
@@ -488,14 +545,10 @@
           </button>
         </div>
 
-        <!-- باکس پیش‌نمایش نتیجه Gemini -->
         <div id="aiPreviewCard" class="hidden rounded-2xl border-2 border-indigo-500/50 bg-indigo-500/10 p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-indigo-400">🔍 پیش‌نمایش نتیجه Gemini — همینو اعمال کنیم یا نه؟</span>
-          </div>
+          <span class="text-xs font-extrabold text-indigo-400">🔍 پیش‌نمایش نتیجه Gemini — همینو اعمال کنیم یا نه؟</span>
           <p id="aiPreviewReply" class="text-sm leading-7 text-slate-800 dark:text-slate-100"></p>
           <ul id="aiPreviewActionsList" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white/60 dark:bg-slate-900/70 p-3 rounded-xl"></ul>
-
           <div id="aiPreviewButtonsRow" class="flex flex-wrap gap-2 pt-2">
             <button id="aiConfirmApplyBtn" type="button" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
               ✓ بله، همینو اعمال کن
@@ -510,7 +563,7 @@
 
   </main>
 
-  <!-- بنر نوتیفیکیشن زنده هنگام رسیدن ریمایندر -->
+  <!-- بنر نوتیفیکیشن زنده -->
   <div id="liveReminderBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] rounded-2xl bg-indigo-600 text-white p-4 shadow-2xl border border-indigo-400">
     <div class="flex items-start justify-between gap-3">
       <div>
@@ -555,8 +608,15 @@
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'adhd_personal_planner_v2';
+    const STORAGE_KEY = 'adhd_personal_planner_jalali_v3';
     const DEFAULT_FIREBASE_URL = 'https://planner-1818-default-rtdb.firebaseio.com';
+
+    const JALALI_MONTH_NAMES = [
+      '', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+      'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+    ];
+    const PERSIAN_WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+    const PERSIAN_DAYS_SHORT = ['۱شنبه', '۲شنبه', '۳شنبه', '۴شنبه', '۵شنبه', 'جمعه', 'شنبه'];
 
     const CATEGORIES = {
       study: { label: '📚 درس', badge: 'bg-emerald-500/15 text-emerald-400' },
@@ -566,59 +626,93 @@
       general: { label: '⚡ روزمره', badge: 'bg-amber-500/15 text-amber-400' }
     };
 
-    const PERSIAN_DAYS = ['۱شنبه', '۲شنبه', '۳شنبه', '۴شنبه', '۵شنبه', 'جمعه', 'شنبه'];
-
-    function getTodayISO() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    // ==================== توابع دقیق تبدیل میلادی <-> هجری شمسی ====================
+    function gregorianToJalali(gy, gm, gd) {
+      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      const gy2 = (gm > 2) ? (gy + 1) : gy;
+      let days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+      let jy = -1595 + (33 * Math.floor(days / 12053));
+      days %= 12053;
+      jy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        jy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+      const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+      return { jy, jm, jd };
     }
 
-    let state = {
-      theme: 'dark',
-      activeTab: 'today',
-      catFilter: 'all',
-      focusTaskId: null,
-      lastUpdated: 0,
-      settings: {
-        geminiApiKey: '',
-        syncRoom: ''
-      },
-      tasks: [
-        { id: 't-1', title: 'مرور درس امروز', category: 'study', estMinutes: 45, completed: false },
-        { id: 't-2', title: 'تمرین و ساخت بیت / موزیک', category: 'music', estMinutes: 40, completed: false }
-      ],
-      ideas: [
-        { id: 'id-1', text: 'ایده تیک‌تاک کوتاه از پشت صحنه ساخت موزیک', createdAt: getTodayISO() }
-      ],
-      countdowns: [
-        { id: 'cd-1', title: 'امتحانات دی ماه', targetDate: '2026-12-31' }
-      ],
-      reminders: [
-        { id: 'rem-1', title: '💧 آب خوردن', type: 'interval', intervalHours: 2, exactTime: '', days: [0,1,2,3,4,5,6], enabled: true, lastTriggeredAt: 0 },
-        { id: 'rem-2', title: '🎬 ادیت ویدیو / تیک‌تاک', type: 'time', intervalHours: 2, exactTime: '19:00', days: [6,1,3], enabled: true, lastTriggeredAt: 0 }
-      ],
-      notifications: [],
-      // لاگ روزانه به ازای کلید تاریخ YYYY-MM-DD
-      dailyLogs: {}
-    };
-
-    let pendingAiPreview = null;
-
-    function ensureDayLog(dateStr = getTodayISO()) {
-      if (!state.dailyLogs[dateStr]) {
-        state.dailyLogs[dateStr] = {
-          school: null, // true | false | null
-          sleepTime: '',
-          wakeTime: '',
-          sleepMinutes: 0,
-          studyMinutes: 0,
-          freeHours: 0
-        };
+    function jalaliToGregorian(jy, jm, jd) {
+      jy += 1595;
+      let days = -355668 + (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      let gy = 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) {
+        gy += 100 * Math.floor(--days / 36524);
+        days %= 36524;
+        if (days >= 365) days++;
       }
-      return state.dailyLogs[dateStr];
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        gy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      let gd = days + 1;
+      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 0;
+      for (gm = 1; gm <= 12 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+      return { gy, gm, gd };
+    }
+
+    function isJalaliLeap(jy) {
+      const rem = jy % 33;
+      return [1, 5, 9, 13, 17, 22, 26, 30].includes(rem);
+    }
+
+    function getJalaliMonthDays(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isJalaliLeap(jy) ? 30 : 29;
+    }
+
+    function dateObjToISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTodayISO() {
+      return dateObjToISO(new Date());
+    }
+
+    function isoToDateObj(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function isoToJalaliObj(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return gregorianToJalali(y, m, d);
+    }
+
+    function jalaliToISO(jy, jm, jd) {
+      const { gy, gm, gd } = jalaliToGregorian(jy, jm, jd);
+      return `${gy}-${String(gm).padStart(2, '0')}-${String(gd).padStart(2, '0')}`;
+    }
+
+    function formatJalaliFull(iso) {
+      const d = isoToDateObj(iso);
+      const { jy, jm, jd } = isoToJalaliObj(iso);
+      const wName = PERSIAN_WEEKDAYS[d.getDay()];
+      return `${wName} ${toPersianDigits(jd)} ${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
+    }
+
+    function formatJalaliShort(iso) {
+      const d = isoToDateObj(iso);
+      const { jm, jd } = isoToJalaliObj(iso);
+      const wName = PERSIAN_WEEKDAYS[d.getDay()];
+      return `${wName} ${toPersianDigits(jd)} ${JALALI_MONTH_NAMES[jm]}`;
     }
 
     function toPersianDigits(str) {
@@ -652,7 +746,59 @@
       return end - start;
     }
 
-    // صدای ملایم هشدار ریمایندر با Web Audio API
+    // ==================== وضعیت اصلی برنامه ====================
+    let selectedDateISO = getTodayISO();
+    let calDrawerYM = (() => {
+      const j = isoToJalaliObj(getTodayISO());
+      return { jy: j.jy, jm: j.jm };
+    })();
+
+    let state = {
+      theme: 'dark',
+      activeTab: 'dashboard',
+      catFilter: 'all',
+      focusTaskId: null,
+      lastUpdated: 0,
+      settings: {
+        geminiApiKey: '',
+        syncRoom: ''
+      },
+      // هر روز (YYYY-MM-DD) لاگ و تسک‌های اختصاصی خودش را دارد
+      dailyLogs: {},
+      // پارکینگ ایده‌ها: صرفاً آرشیو ایده بدون انتقال به تسک‌ها
+      ideas: [
+        { id: 'id-1', text: 'ایده تیک‌تاک کوتاه از پشت صحنه ساخت موزیک', tag: 'محتوا', createdAtISO: getTodayISO() }
+      ],
+      countdowns: [
+        { id: 'cd-1', title: 'امتحانات دی ماه', targetDate: jalaliToISO(isoToJalaliObj(getTodayISO()).jy, 10, 15) }
+      ],
+      reminders: [
+        { id: 'rem-1', title: '💧 آب خوردن', type: 'interval', intervalHours: 2, exactTime: '', days: [0,1,2,3,4,5,6], enabled: true, lastTriggeredAt: 0 },
+        { id: 'rem-2', title: '🎬 ادیت ویدیو / تیک‌تاک', type: 'time', intervalHours: 2, exactTime: '19:00', days: [6,1,3], enabled: true, lastTriggeredAt: 0 }
+      ],
+      notifications: []
+    };
+
+    let pendingAiPreview = null;
+
+    function ensureDayEntry(dateStr = selectedDateISO) {
+      if (!state.dailyLogs[dateStr]) {
+        state.dailyLogs[dateStr] = {
+          school: null,
+          sleepTime: '',
+          wakeTime: '',
+          sleepMinutes: 0,
+          studyMinutes: 0,
+          freeHours: 0,
+          tasks: []
+        };
+      }
+      if (!Array.isArray(state.dailyLogs[dateStr].tasks)) {
+        state.dailyLogs[dateStr].tasks = [];
+      }
+      return state.dailyLogs[dateStr];
+    }
+
     function playChimeSound() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -693,7 +839,7 @@
         id: `nt-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
         title,
         time: timeStr,
-        date: getTodayISO(),
+        jalaliDate: formatJalaliShort(getTodayISO()),
         read: false
       });
       if (state.notifications.length > 40) state.notifications.length = 40;
@@ -705,7 +851,7 @@
       renderNotifications();
     }
 
-    // ذخیره‌سازی و همگام‌سازی ابری (فقط کد ۱۲+ رقمی)
+    // ==================== همگام‌سازی ابری ====================
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -718,7 +864,8 @@
           };
         }
       } catch (e) {}
-      ensureDayLog(getTodayISO());
+      ensureDayEntry(getTodayISO());
+      ensureDayEntry(selectedDateISO);
     }
 
     function hasValidRoom() {
@@ -751,12 +898,11 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             updatedAt: nowTs,
-            tasks: state.tasks,
+            dailyLogs: state.dailyLogs,
             ideas: state.ideas,
             countdowns: state.countdowns,
             reminders: state.reminders,
-            notifications: state.notifications,
-            dailyLogs: state.dailyLogs
+            notifications: state.notifications
           })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -779,14 +925,13 @@
         if (data && typeof data === 'object') {
           const remoteTs = Number(data.updatedAt || 0);
           if (remoteTs > Number(state.lastUpdated || 0)) {
-            if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+            if (data.dailyLogs && typeof data.dailyLogs === 'object') state.dailyLogs = data.dailyLogs;
             if (Array.isArray(data.ideas)) state.ideas = data.ideas;
             if (Array.isArray(data.countdowns)) state.countdowns = data.countdowns;
             if (Array.isArray(data.reminders)) state.reminders = data.reminders;
             if (Array.isArray(data.notifications)) state.notifications = data.notifications;
-            if (data.dailyLogs && typeof data.dailyLogs === 'object') state.dailyLogs = data.dailyLogs;
             state.lastUpdated = remoteTs;
-            ensureDayLog(getTodayISO());
+            ensureDayEntry(selectedDateISO);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
           }
@@ -805,21 +950,17 @@
       pushToCloud();
     }
 
-    // ساعت زنده و چک کردن ریمایندرها
+    // ==================== ساعت زنده و تاریخ شمسی ====================
     function updateClockAndCheckReminders() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
-      document.getElementById('liveClock').textContent = toPersianDigits(`${hh}:${mm}:${ss}`);
+      document.getElementById('liveClockHeader').textContent = toPersianDigits(`${hh}:${mm}:${ss}`);
+      document.getElementById('headerJalaliDate').textContent = formatJalaliFull(getTodayISO());
 
-      try {
-        document.getElementById('headerSubDate').textContent = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(now);
-      } catch (e) {}
-
-      // بررسی ریمایندرها هر ۳۰ ثانیه
       if (now.getSeconds() === 0 || now.getSeconds() === 30) {
-        const dayOfWeek = now.getDay(); // 0=Sun..6=Sat
+        const dayOfWeek = now.getDay();
         const currentHHMM = `${hh}:${mm}`;
         const nowMs = Date.now();
 
@@ -845,7 +986,64 @@
       }
     }
 
-    // تایمر فوکوس
+    // ==================== سوییچر روز و تقویم کشویی شمسی ====================
+    function selectPlannerDate(iso) {
+      selectedDateISO = iso;
+      ensureDayEntry(selectedDateISO);
+      const j = isoToJalaliObj(iso);
+      calDrawerYM = { jy: j.jy, jm: j.jm };
+      state.focusTaskId = null;
+      renderAll();
+    }
+
+    function renderDaySwitcherAndCalDrawer() {
+      const isToday = selectedDateISO === getTodayISO();
+      const label = formatJalaliFull(selectedDateISO);
+      document.getElementById('selectedDayBannerLabel').textContent = isToday ? `امروز — ${label}` : `در حال ویرایش: ${label}`;
+      document.getElementById('tasksTabDateTitle').textContent = isToday ? 'امروز' : label;
+
+      // رندر تقویم کشویی شمسی
+      const { jy, jm } = calDrawerYM;
+      document.getElementById('calDrawerMonthTitle').textContent = `${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
+      const grid = document.getElementById('calDrawerDaysGrid');
+      grid.innerHTML = '';
+
+      const firstDayISO = jalaliToISO(jy, jm, 1);
+      const firstDayObj = isoToDateObj(firstDayISO);
+      const startOffset = (firstDayObj.getDay() + 1) % 7; // شنبه = 0
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      const daysCount = getJalaliMonthDays(jy, jm);
+      const todayISO = getTodayISO();
+      for (let d = 1; d <= daysCount; d++) {
+        const dISO = jalaliToISO(jy, jm, d);
+        const entry = state.dailyLogs[dISO];
+        const hasActivity = entry && ((entry.tasks && entry.tasks.length > 0) || entry.school !== null || entry.studyMinutes > 0 || entry.sleepMinutes > 0);
+        const isSelected = dISO === selectedDateISO;
+        const isCurrentToday = dISO === todayISO;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-1.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center cursor-pointer transition-all ${
+          isSelected
+            ? 'bg-indigo-600 text-white shadow-md'
+            : (isCurrentToday ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'hover:bg-slate-100 dark:hover:bg-slate-800')
+        }`;
+        btn.innerHTML = `
+          <span>${toPersianDigits(d)}</span>
+          <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${hasActivity ? (isSelected ? 'bg-white' : 'bg-emerald-400') : 'bg-transparent'}"></span>
+        `;
+        btn.addEventListener('click', () => {
+          selectPlannerDate(dISO);
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    // ==================== تایمر فوکوس (۲۵، ۵۰، ۶۰ + دستی) ====================
     let focusSeconds = 25 * 60;
     let focusInterval = null;
     function renderFocusTimer() {
@@ -864,12 +1062,13 @@
       document.getElementById('studyStopwatchDisplay').textContent = toPersianDigits(`${h}:${m}:${s}`);
     }
 
-    // رندر باکس «الان فقط همین یک کار»
+    // ==================== رندر کارت‌های داشبورد و بخش‌های Expanded ====================
     function renderNowFocus() {
       const box = document.getElementById('currentFocusContent');
-      const pending = state.tasks.filter(t => !t.completed);
+      const dayEntry = ensureDayEntry(selectedDateISO);
+      const pending = dayEntry.tasks.filter(t => !t.completed);
       if (pending.length === 0) {
-        box.innerHTML = '<p class="text-sm font-bold text-emerald-400">همه کارهای امروز انجام شد! می‌تونی استراحت کنی یا کار جدید اضافه کنی.</p>';
+        box.innerHTML = '<p class="text-xs sm:text-sm font-bold text-emerald-400">همه کارهای این روز انجام شد یا کاری ثبت نشده است.</p>';
         return;
       }
       let task = pending.find(t => t.id === state.focusTaskId) || pending[0];
@@ -877,60 +1076,58 @@
       const cat = CATEGORIES[task.category] || CATEGORIES.general;
 
       box.innerHTML = `
-        <div class="flex flex-wrap items-center gap-2 mb-2">
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cat.badge}">${cat.label}</span>
           ${task.estMinutes ? `<span class="text-xs text-slate-400">~${toPersianDigits(task.estMinutes)} دقیقه</span>` : ''}
         </div>
-        <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-3">${escapeHtml(task.title)}</h3>
+        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white mb-2.5">${escapeHtml(task.title)}</h3>
         <button type="button" onclick="completeTaskById('${task.id}')"
-          class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg cursor-pointer">
+          class="px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg cursor-pointer">
           ✓ انجام شد!
         </button>
       `;
     }
 
     window.completeTaskById = function(id) {
-      const t = state.tasks.find(x => x.id === id);
+      const dayEntry = ensureDayEntry(selectedDateISO);
+      const t = dayEntry.tasks.find(x => x.id === id);
       if (!t) return;
       t.completed = true;
       if (state.focusTaskId === id) state.focusTaskId = null;
       saveState();
       renderAll();
-      showToast('آفرین! ثبت شد 👏', 'success');
+      showToast('انجام شد 👏', 'success');
     };
 
-    // رندر وضعیت مدرسه (امروز + کل هفته)
     function renderSchoolCard() {
-      const todayStr = getTodayISO();
-      const log = ensureDayLog(todayStr);
+      const log = ensureDayEntry(selectedDateISO);
       const badge = document.getElementById('schoolTodayBadge');
 
       if (log.school === true) {
-        badge.textContent = 'امروز می‌رم ✓';
+        badge.textContent = 'می‌رم ✓';
         badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
       } else if (log.school === false) {
-        badge.textContent = 'امروز نمی‌رم';
+        badge.textContent = 'نمی‌رم';
         badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400';
       } else {
-        badge.textContent = 'ثبت نشده';
+        badge.textContent = 'نامشخص';
         badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400';
       }
 
-      // ساخت ۷ روز هفته جاری (از شنبه تا جمعه)
       const strip = document.getElementById('schoolWeekStrip');
       strip.innerHTML = '';
-      const now = new Date();
-      const diffToSaturday = (now.getDay() + 1) % 7;
-      const saturday = new Date(now);
-      saturday.setDate(now.getDate() - diffToSaturday);
+      const baseDate = isoToDateObj(selectedDateISO);
+      const diffToSaturday = (baseDate.getDay() + 1) % 7;
+      const saturday = new Date(baseDate);
+      saturday.setDate(baseDate.getDate() - diffToSaturday);
 
       const weekLabels = ['ش', '۱ش', '۲ش', '۳ش', '۴ش', '۵ش', 'ج'];
       for (let i = 0; i < 7; i++) {
         const d = new Date(saturday);
         d.setDate(saturday.getDate() + i);
-        const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const iso = dateObjToISO(d);
         const dLog = state.dailyLogs[iso] || { school: null };
-        const isToday = iso === todayStr;
+        const isSel = iso === selectedDateISO;
 
         let statusIcon = '—';
         let cellStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-400';
@@ -944,10 +1141,10 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `p-1.5 rounded-xl flex flex-col items-center gap-0.5 text-[11px] font-bold cursor-pointer ${cellStyle} ${isToday ? 'ring-2 ring-indigo-500' : ''}`;
+        btn.className = `p-1 rounded-xl flex flex-col items-center text-[10px] font-bold cursor-pointer ${cellStyle} ${isSel ? 'ring-2 ring-indigo-500' : ''}`;
         btn.innerHTML = `<span>${weekLabels[i]}</span><span class="text-xs font-black">${statusIcon}</span>`;
         btn.addEventListener('click', () => {
-          const targetLog = ensureDayLog(iso);
+          const targetLog = ensureDayEntry(iso);
           targetLog.school = targetLog.school === null ? true : (targetLog.school === true ? false : null);
           saveState();
           renderSchoolCard();
@@ -957,42 +1154,68 @@
       }
     }
 
-    // رندر کارت خواب و بیداری + درس و تایم آزاد
     function renderDailyMetricsCards() {
-      const log = ensureDayLog(getTodayISO());
+      const log = ensureDayEntry(selectedDateISO);
       const sleepBadge = document.getElementById('todaySleepDurationBadge');
       const sleepSummary = document.getElementById('sleepSummaryLine');
 
-      if (log.sleepTime) document.getElementById('manualSleepTime').value = log.sleepTime;
-      if (log.wakeTime) document.getElementById('manualWakeTime').value = log.wakeTime;
+      document.getElementById('manualSleepTime').value = log.sleepTime || '';
+      document.getElementById('manualWakeTime').value = log.wakeTime || '';
 
       if (log.sleepTime && log.wakeTime) {
         const mins = calcSleepDurationMinutes(log.sleepTime, log.wakeTime);
         log.sleepMinutes = mins;
         sleepBadge.textContent = formatMinutesReadable(mins);
-        sleepSummary.textContent = `از ساعت ${toPersianDigits(log.sleepTime)} تا ${toPersianDigits(log.wakeTime)} (${formatMinutesReadable(mins)})`;
+        sleepSummary.textContent = `از ${toPersianDigits(log.sleepTime)} تا ${toPersianDigits(log.wakeTime)} (${formatMinutesReadable(mins)})`;
       } else if (log.sleepTime) {
         sleepBadge.textContent = 'در حال خواب...';
-        sleepSummary.textContent = `ساعت خواب ثبت شده: ${toPersianDigits(log.sleepTime)} (منتظر ثبت بیداری)`;
+        sleepSummary.textContent = `ساعت خواب: ${toPersianDigits(log.sleepTime)}`;
       } else {
         sleepBadge.textContent = 'ثبت نشده';
-        sleepSummary.textContent = 'هنوز ساعت خواب/بیداری امروز ثبت نشده است.';
+        sleepSummary.textContent = 'هنوز ثبت نشده است.';
       }
 
       document.getElementById('todayStudyTotalBadge').textContent = `${formatMinutesReadable(log.studyMinutes)} درس`;
-      if (log.freeHours) document.getElementById('freeTimeHoursInput').value = log.freeHours;
+      document.getElementById('freeTimeHoursInput').value = log.freeHours || '';
     }
 
-    // رندر لیست کارها
     function renderTasks() {
+      const dayEntry = ensureDayEntry(selectedDateISO);
+      const tasks = dayEntry.tasks;
+
+      // پیش‌نمایش شورت‌کات در داشبورد
+      const dashUl = document.getElementById('dashTasksPreviewList');
+      dashUl.innerHTML = '';
+      if (tasks.length === 0) {
+        dashUl.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center">کاری برای این روز ثبت نشده است.</p>';
+      } else {
+        tasks.slice(0, 5).forEach(task => {
+          const cat = CATEGORIES[task.category] || CATEGORIES.general;
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 text-xs';
+          li.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <button type="button" data-toggle-task="${task.id}"
+                class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 cursor-pointer ${
+                  task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400'
+                }">${task.completed ? '✓' : ''}</button>
+              <span class="truncate font-bold ${task.completed ? 'task-done-text' : ''}">${escapeHtml(task.title)}</span>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${cat.badge} shrink-0">${cat.label}</span>
+          `;
+          dashUl.appendChild(li);
+        });
+      }
+
+      // لیست کامل در تب کارهای این روز
       const ul = document.getElementById('taskListContainer');
       ul.innerHTML = '';
-      const total = state.tasks.length;
-      const done = state.tasks.filter(t => t.completed).length;
+      const total = tasks.length;
+      const done = tasks.filter(t => t.completed).length;
       const pct = total === 0 ? 0 : Math.round((done / total) * 100);
       document.getElementById('todayProgressBadge').textContent = `${toPersianDigits(pct)}٪`;
 
-      const filtered = state.tasks.filter(t => state.catFilter === 'all' || t.category === state.catFilter);
+      const filtered = tasks.filter(t => state.catFilter === 'all' || t.category === state.catFilter);
       if (filtered.length === 0) {
         ul.innerHTML = '<p class="text-center py-6 text-xs text-slate-400">کاری در این دسته ثبت نشده است.</p>';
         return;
@@ -1011,9 +1234,7 @@
             <button type="button" data-toggle-task="${task.id}"
               class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 cursor-pointer ${
                 task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
-              }">
-              ${task.completed ? '✓' : ''}
-            </button>
+              }">${task.completed ? '✓' : ''}</button>
             <div class="min-w-0 flex-1">
               <p class="text-xs sm:text-sm font-bold truncate ${task.completed ? 'task-done-text' : ''}">${escapeHtml(task.title)}</p>
               <div class="flex items-center gap-2 mt-1">
@@ -1028,40 +1249,115 @@
       });
     }
 
-    // رندر پارکینگ ایده‌ها
+    // پارکینگ ایده‌ها (صرفاً ایده - بدون انتقال به تسک)
     function renderIdeas() {
+      // شورت‌کات داشبورد
+      const dashUl = document.getElementById('dashIdeasPreviewList');
+      dashUl.innerHTML = '';
+      if (state.ideas.length === 0) {
+        dashUl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">ایده‌ای ثبت نشده.</p>';
+      } else {
+        state.ideas.slice(0, 4).forEach(idea => {
+          const li = document.createElement('li');
+          li.className = 'p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-medium truncate';
+          li.textContent = `💡 ${idea.text}`;
+          dashUl.appendChild(li);
+        });
+      }
+
+      // تب کامل پارکینگ ایده‌ها
       const ul = document.getElementById('ideaListContainer');
       ul.innerHTML = '';
       if (state.ideas.length === 0) {
-        ul.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">هنوز ایده‌ای ثبت نشده.</p>';
+        ul.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 col-span-full">هنوز ایده‌ای در بانک ایده‌ها ذخیره نشده است.</p>';
         return;
       }
       state.ideas.forEach(idea => {
+        const jDate = idea.createdAtISO ? formatJalaliShort(idea.createdAtISO) : '';
         const li = document.createElement('li');
-        li.className = 'p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start justify-between gap-2';
+        li.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start justify-between gap-2';
         li.innerHTML = `
-          <p class="text-xs leading-5 font-medium flex-1">${escapeHtml(idea.text)}</p>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-idea-to-task="${idea.id}" title="تبدیل به کار امروز" class="text-[11px] px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer">+ کار</button>
-            <button type="button" data-del-idea="${idea.id}" class="text-xs text-slate-400 hover:text-rose-400 px-1 cursor-pointer">✕</button>
+          <div class="space-y-1">
+            <p class="text-xs sm:text-sm leading-6 font-bold">${escapeHtml(idea.text)}</p>
+            <div class="flex items-center gap-2 text-[10px] text-slate-400">
+              ${idea.tag ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${escapeHtml(idea.tag)}</span>` : ''}
+              ${jDate ? `<span>${jDate}</span>` : ''}
+            </div>
           </div>
+          <button type="button" data-del-idea="${idea.id}" class="text-xs text-slate-400 hover:text-rose-400 px-1.5 py-0.5 cursor-pointer">✕</button>
         `;
         ul.appendChild(li);
       });
     }
 
-    // رندر روزشمارها
+    // روزشمارها (شمسی)
+    function initJalaliCountdownSelects() {
+      const ySel = document.getElementById('cdJalaliYear');
+      const mSel = document.getElementById('cdJalaliMonth');
+      const dSel = document.getElementById('cdJalaliDay');
+      const nowJ = isoToJalaliObj(getTodayISO());
+
+      ySel.innerHTML = '';
+      for (let y = nowJ.jy; y <= nowJ.jy + 3; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = toPersianDigits(y);
+        ySel.appendChild(opt);
+      }
+
+      mSel.innerHTML = '';
+      for (let m = 1; m <= 12; m++) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = JALALI_MONTH_NAMES[m];
+        if (m === nowJ.jm) opt.selected = true;
+        mSel.appendChild(opt);
+      }
+
+      function populateDays() {
+        const days = getJalaliMonthDays(Number(ySel.value), Number(mSel.value));
+        const prev = Number(dSel.value) || nowJ.jd;
+        dSel.innerHTML = '';
+        for (let d = 1; d <= days; d++) {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = toPersianDigits(d);
+          if (d === Math.min(prev, days)) opt.selected = true;
+          dSel.appendChild(opt);
+        }
+      }
+      ySel.addEventListener('change', populateDays);
+      mSel.addEventListener('change', populateDays);
+      populateDays();
+    }
+
     function renderCountdowns() {
+      const today = isoToDateObj(getTodayISO());
+
+      // شورت‌کات داشبورد
+      const dashCd = document.getElementById('dashCountdownsPreview');
+      dashCd.innerHTML = '';
+      if (state.countdowns.length === 0) {
+        dashCd.innerHTML = '<p class="text-[11px] text-slate-400">روزشماری نیست.</p>';
+      } else {
+        state.countdowns.slice(0, 2).forEach(cd => {
+          const diff = Math.ceil((isoToDateObj(cd.targetDate) - today) / (1000 * 60 * 60 * 24));
+          const div = document.createElement('div');
+          div.className = 'flex items-center justify-between text-xs p-2 rounded-xl bg-indigo-500/10';
+          div.innerHTML = `<span class="font-bold truncate">${escapeHtml(cd.title)}</span><span class="font-black text-indigo-400 shrink-0">${diff >= 0 ? toPersianDigits(diff) + ' روز' : 'گذشت'}</span>`;
+          dashCd.appendChild(div);
+        });
+      }
+
+      // تب کامل
       const grid = document.getElementById('countdownGrid');
       grid.innerHTML = '';
       if (state.countdowns.length === 0) {
         grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full">روزشماری ثبت نشده است.</p>';
         return;
       }
-      const today = new Date(getTodayISO());
       state.countdowns.forEach(cd => {
-        const target = new Date(cd.targetDate);
-        const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+        const diffDays = Math.ceil((isoToDateObj(cd.targetDate) - today) / (1000 * 60 * 60 * 24));
         const label = diffDays > 0
           ? `${toPersianDigits(diffDays)} روز باقی‌مانده`
           : (diffDays === 0 ? 'امروز روز موعود است!' : `${toPersianDigits(Math.abs(diffDays))} روز گذشته`);
@@ -1074,51 +1370,47 @@
             <button type="button" data-del-cd="${cd.id}" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">✕</button>
           </div>
           <p class="text-lg font-black text-indigo-400">${label}</p>
-          <p class="text-[10px] text-slate-400" dir="ltr">${cd.targetDate}</p>
+          <p class="text-[11px] text-slate-400">${formatJalaliFull(cd.targetDate)}</p>
         `;
         grid.appendChild(card);
       });
     }
 
-    // رندر تقویم ← ماه ← هفته ← لاگ‌ها
+    // تقویم و لاگ‌ها (ماه شمسی ← هفته ← روز)
     function renderCalendarView() {
       const monthSelect = document.getElementById('calendarMonthSelect');
       const container = document.getElementById('calendarWeeksContainer');
 
-      // جمع‌آوری ماه‌ها از روی تاریخ‌های موجود + ماه فعلی
-      const allDates = new Set([getTodayISO(), ...Object.keys(state.dailyLogs)]);
-      const monthsSet = new Set();
-      allDates.forEach(iso => monthsSet.add(iso.slice(0, 7))); // YYYY-MM
-      const months = Array.from(monthsSet).sort().reverse();
+      const allDates = new Set([getTodayISO(), selectedDateISO, ...Object.keys(state.dailyLogs)]);
+      const jalaliMonthsSet = new Set();
+      allDates.forEach(iso => {
+        const { jy, jm } = isoToJalaliObj(iso);
+        jalaliMonthsSet.add(`${jy}-${String(jm).padStart(2, '0')}`);
+      });
+      const months = Array.from(jalaliMonthsSet).sort().reverse();
 
       const prevSelected = monthSelect.value;
       monthSelect.innerHTML = '';
       months.forEach(ym => {
-        const [y, m] = ym.split('-').map(Number);
-        const sampleDate = new Date(y, m - 1, 15);
-        let faMonthName = ym;
-        try {
-          faMonthName = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long' }).format(sampleDate);
-        } catch (e) {}
+        const [jy, jm] = ym.split('-').map(Number);
         const opt = document.createElement('option');
         opt.value = ym;
-        opt.textContent = faMonthName;
+        opt.textContent = `${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
         monthSelect.appendChild(opt);
       });
       if (prevSelected && months.includes(prevSelected)) monthSelect.value = prevSelected;
 
       const selectedYM = monthSelect.value || months[0];
-      const [selY, selM] = selectedYM.split('-').map(Number);
-      const daysInMonth = new Date(selY, selM, 0).getDate();
+      const [selJY, selJM] = selectedYM.split('-').map(Number);
+      const daysInMonth = getJalaliMonthDays(selJY, selJM);
 
-      // گروه‌بندی روزهای ماه انتخاب‌شده به هفته ۱ تا ۵
       const weeks = [];
       let currentWeek = [];
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${selY}-${String(selM).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        const dateObj = new Date(selY, selM - 1, d);
-        currentWeek.push({ iso, dateObj });
-        if (dateObj.getDay() === 5 || d === daysInMonth) { // پایان هفته در جمعه
+      for (let jd = 1; jd <= daysInMonth; jd++) {
+        const iso = jalaliToISO(selJY, selJM, jd);
+        const dateObj = isoToDateObj(iso);
+        currentWeek.push({ iso, dateObj, jd });
+        if (dateObj.getDay() === 5 || jd === daysInMonth) {
           weeks.push(currentWeek);
           currentWeek = [];
         }
@@ -1148,46 +1440,47 @@
         weekCard.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-3';
         weekCard.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/60 dark:border-slate-700/60">
-            <h3 class="text-sm font-extrabold text-indigo-400">هفته ${toPersianDigits(wIdx + 1)} ماه</h3>
+            <h3 class="text-sm font-extrabold text-indigo-400">هفته ${toPersianDigits(wIdx + 1)} ${JALALI_MONTH_NAMES[selJM]}</h3>
             <div class="flex flex-wrap gap-3 text-[11px] font-bold text-slate-400">
               <span>📚 جمع درس: <strong class="text-emerald-400">${formatMinutesReadable(weekStudyMins)}</strong></span>
               <span>🌙 میانگین خواب: <strong class="text-indigo-300">${avgSleep}</strong></span>
-              <span>🏫 حضور مدرسه: <strong class="text-slate-200">${toPersianDigits(schoolGoCount)} روز</strong></span>
+              <span>🏫 مدرسه: <strong class="text-slate-200">${toPersianDigits(schoolGoCount)} روز</strong></span>
             </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-right text-xs">
               <thead>
                 <tr class="text-[11px] text-slate-400 border-b border-slate-200/50 dark:border-slate-700/50">
-                  <th class="py-1.5 px-2">روز</th>
+                  <th class="py-1.5 px-2">روز شمسی</th>
                   <th class="py-1.5 px-2">مدرسه</th>
                   <th class="py-1.5 px-2">خواب و بیداری</th>
-                  <th class="py-1.5 px-2">درس امروز</th>
+                  <th class="py-1.5 px-2">درس</th>
                   <th class="py-1.5 px-2">تایم آزاد</th>
+                  <th class="py-1.5 px-2">کارها</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200/30 dark:divide-slate-800">
                 ${weekDays.map(wd => {
                   const lg = state.dailyLogs[wd.iso] || {};
-                  let faDay = wd.iso;
-                  try {
-                    faDay = new Intl.DateTimeFormat('fa-IR', { weekday: 'short', day: 'numeric', month: 'short' }).format(wd.dateObj);
-                  } catch (e) {}
+                  const wName = PERSIAN_WEEKDAYS[wd.dateObj.getDay()];
                   const sch = lg.school === true ? '✅ رفتم' : (lg.school === false ? '❌ نرفتم' : '—');
                   const slp = (lg.sleepTime && lg.wakeTime)
                     ? `${toPersianDigits(lg.sleepTime)} تا ${toPersianDigits(lg.wakeTime)} (${formatMinutesReadable(lg.sleepMinutes)})`
                     : (lg.sleepTime ? `خواب: ${toPersianDigits(lg.sleepTime)}` : '—');
                   const std = lg.studyMinutes ? formatMinutesReadable(lg.studyMinutes) : '—';
                   const fr = lg.freeHours ? `${toPersianDigits(lg.freeHours)} ساعت` : '—';
-                  const isTodayRow = wd.iso === getTodayISO();
+                  const tCount = Array.isArray(lg.tasks) ? lg.tasks.length : 0;
+                  const tDone = Array.isArray(lg.tasks) ? lg.tasks.filter(t => t.completed).length : 0;
+                  const isSelRow = wd.iso === selectedDateISO;
 
                   return `
-                    <tr class="${isTodayRow ? 'bg-indigo-500/10 font-bold' : ''}">
-                      <td class="py-2 px-2 whitespace-nowrap">${faDay}</td>
+                    <tr onclick="jumpToDateFromLog('${wd.iso}')" class="cursor-pointer hover:bg-indigo-500/10 ${isSelRow ? 'bg-indigo-500/15 font-bold' : ''}">
+                      <td class="py-2 px-2 whitespace-nowrap">${wName} ${toPersianDigits(wd.jd)} ${JALALI_MONTH_NAMES[selJM]}</td>
                       <td class="py-2 px-2 whitespace-nowrap">${sch}</td>
                       <td class="py-2 px-2 whitespace-nowrap">${slp}</td>
                       <td class="py-2 px-2 whitespace-nowrap text-emerald-400">${std}</td>
                       <td class="py-2 px-2 whitespace-nowrap">${fr}</td>
+                      <td class="py-2 px-2 whitespace-nowrap">${tCount > 0 ? `${toPersianDigits(tDone)}/${toPersianDigits(tCount)}` : '—'}</td>
                     </tr>
                   `;
                 }).join('')}
@@ -1199,8 +1492,30 @@
       });
     }
 
-    // رندر ریمایندرها و صندوق نوتیفیکیشن‌ها
+    window.jumpToDateFromLog = function(iso) {
+      selectPlannerDate(iso);
+      switchMainTab('dashboard');
+      showToast(`پلنر ${formatJalaliShort(iso)} باز شد`, 'info');
+    };
+
+    // ریمایندرها و نوتیفیکیشن‌ها
     function renderReminders() {
+      // شورت‌کات داشبورد
+      const dashRem = document.getElementById('dashRemindersPreview');
+      dashRem.innerHTML = '';
+      const activeRems = state.reminders.filter(r => r.enabled);
+      if (activeRems.length === 0) {
+        dashRem.innerHTML = '<p class="text-[11px] text-slate-400">ریمایندر فعالی نیست.</p>';
+      } else {
+        activeRems.slice(0, 2).forEach(rem => {
+          const div = document.createElement('div');
+          div.className = 'flex items-center justify-between text-xs p-2 rounded-xl bg-slate-100 dark:bg-slate-800/70';
+          div.innerHTML = `<span class="truncate font-bold">${escapeHtml(rem.title)}</span><span class="text-[10px] text-indigo-400 shrink-0">${rem.type === 'interval' ? 'هر ' + toPersianDigits(rem.intervalHours) + 'س' : toPersianDigits(rem.exactTime)}</span>`;
+          dashRem.appendChild(div);
+        });
+      }
+
+      // تب کامل
       const ul = document.getElementById('reminderListContainer');
       ul.innerHTML = '';
       if (state.reminders.length === 0) {
@@ -1211,7 +1526,7 @@
         const scheduleText = rem.type === 'interval'
           ? `هر ${toPersianDigits(rem.intervalHours)} ساعت یک‌بار`
           : `ساعت ${toPersianDigits(rem.exactTime)}`;
-        const daysNames = (rem.days || []).map(d => PERSIAN_DAYS[d]).join('، ');
+        const daysNames = (rem.days || []).map(d => PERSIAN_DAYS_SHORT[d]).join('، ');
 
         const li = document.createElement('li');
         li.className = 'p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3';
@@ -1260,7 +1575,7 @@
         li.innerHTML = `
           <div>
             <p class="text-xs font-bold">${escapeHtml(nt.title)}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">${toPersianDigits(nt.time)} — ${nt.date}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${toPersianDigits(nt.time)} — ${nt.jalaliDate || ''}</p>
           </div>
           <button type="button" data-del-notif="${nt.id}" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">✕</button>
         `;
@@ -1268,14 +1583,11 @@
       });
     }
 
-    // دستیار هوشمند Gemini (دسترسی کامل به کل پلنر + پیش‌نمایش قبل از اعمال)
+    // دستیار هوشمند Gemini
     async function runGeminiPreview() {
       const cmdInput = document.getElementById('aiCommandInput');
       const prompt = cmdInput.value.trim();
-      if (!prompt) {
-        showToast('ابتدا دستورت را بنویس.', 'error');
-        return;
-      }
+      if (!prompt) { showToast('ابتدا دستورت را بنویس.', 'error'); return; }
       const apiKey = (state.settings.geminiApiKey || '').trim();
       if (!apiKey) {
         showToast('کلید Gemini API را در تنظیمات وارد کن.', 'error');
@@ -1289,32 +1601,29 @@
       document.getElementById('aiBtnLabel').textContent = 'در حال بررسی...';
 
       try {
-        const todayStr = getTodayISO();
+        const dayEntry = ensureDayEntry(selectedDateISO);
         const contextSnapshot = {
-          today: todayStr,
-          todayLog: ensureDayLog(todayStr),
-          tasks: state.tasks,
+          selectedDateISO,
+          selectedDateJalali: formatJalaliFull(selectedDateISO),
+          selectedDayData: dayEntry,
           ideas: state.ideas,
           countdowns: state.countdowns,
           reminders: state.reminders
         };
 
-        const sysPrompt = `تو دستیار هوشمند یک پلنر شخصی هستی و به تمام داده‌های فعلی پلنر دسترسی داری.
-قوانین مهم:
-1. کارهای کاربر را خودسرانه خرد نکن؛ دقیقاً همان چیزی که کاربر خواسته را انجام بده.
-2. خروجی تو به‌عنوان «پیش‌نمایش» به کاربر نشان داده می‌شود تا اگر تایید کرد اعمال شود.
-3. در فیلد reply پاسخ کوتاه، شفاف و فارسی به کاربر بده و بگو چه تغییری آماده شده (یا اگر فقط سوال پرسیده جوابش را بده).
-4. در آرایه actions فقط تغییراتی که کاربر خواسته را برگردان (اگر تغییری نخواسته آرایه را خالی بگذار).
+        const sysPrompt = `تو دستیار هوشمند یک پلنر شخصی شمسی هستی.
+قوانین:
+1. کارهای کاربر را خودسرانه خرد نکن.
+2. خروجی تو به‌عنوان پیش‌نمایش نشان داده می‌شود تا با تایید کاربر روی روز انتخاب‌شده (${selectedDateISO}) اعمال شود.
+3. ایده‌های پارکینگ ایده صرفاً ایده هستند و به تسک تبدیل نمی‌شوند.
 انواع action مجاز:
 - add_task: { type: "add_task", title, category ("study"|"music"|"out"|"content"|"general"), estMinutes }
 - complete_task: { type: "complete_task", taskTitle }
 - delete_task: { type: "delete_task", taskTitle }
-- clear_completed_tasks: { type: "clear_completed_tasks" }
 - set_school: { type: "set_school", go (boolean) }
 - add_study_minutes: { type: "add_study_minutes", minutes }
 - set_free_hours: { type: "set_free_hours", hours }
-- add_idea: { type: "add_idea", text }
-- add_countdown: { type: "add_countdown", title, targetDate ("YYYY-MM-DD") }
+- add_idea: { type: "add_idea", text, tag }
 - add_reminder: { type: "add_reminder", title, remType ("interval"|"time"), intervalHours, exactTime ("HH:MM") }`;
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1322,9 +1631,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{
-              parts: [{ text: `داده‌های فعلی پلنر:\n${JSON.stringify(contextSnapshot)}\n\nدرخواست کاربر:\n${prompt}` }]
-            }],
+            contents: [{ parts: [{ text: `داده‌ها:\n${JSON.stringify(contextSnapshot)}\n\nدرخواست:\n${prompt}` }] }],
             systemInstruction: { parts: [{ text: sysPrompt }] },
             generationConfig: {
               responseMimeType: 'application/json',
@@ -1346,7 +1653,7 @@
                         minutes: { type: 'INTEGER' },
                         hours: { type: 'NUMBER' },
                         text: { type: 'STRING' },
-                        targetDate: { type: 'STRING' },
+                        tag: { type: 'STRING' },
                         remType: { type: 'STRING' },
                         intervalHours: { type: 'INTEGER' },
                         exactTime: { type: 'STRING' }
@@ -1366,11 +1673,9 @@
         const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
 
         pendingAiPreview = parsed;
-        const previewCard = document.getElementById('aiPreviewCard');
+        document.getElementById('aiPreviewReply').textContent = parsed.reply || '';
         const actionsList = document.getElementById('aiPreviewActionsList');
         const btnRow = document.getElementById('aiPreviewButtonsRow');
-
-        document.getElementById('aiPreviewReply').textContent = parsed.reply || '';
         actionsList.innerHTML = '';
 
         if (Array.isArray(parsed.actions) && parsed.actions.length > 0) {
@@ -1385,10 +1690,9 @@
           actionsList.classList.add('hidden');
           btnRow.classList.add('hidden');
         }
-
-        previewCard.classList.remove('hidden');
+        document.getElementById('aiPreviewCard').classList.remove('hidden');
       } catch (e) {
-        showToast('خطا در ارتباط با Gemini. کلید API یا اینترنت را بررسی کن.', 'error');
+        showToast('خطا در ارتباط با Gemini.', 'error');
       } finally {
         btn.disabled = false;
         document.getElementById('aiBtnLabel').textContent = 'بررسی و نمایش پیش‌نمایش';
@@ -1400,12 +1704,10 @@
         case 'add_task': return `افزودن کار: «${act.title}» (${CATEGORIES[act.category]?.label || 'روزمره'})`;
         case 'complete_task': return `تیک زدن کار: «${act.taskTitle}»`;
         case 'delete_task': return `حذف کار: «${act.taskTitle}»`;
-        case 'clear_completed_tasks': return 'پاک کردن همه کارهای انجام‌شده';
-        case 'set_school': return `تغییر وضعیت مدرسه امروز به: ${act.go ? 'می‌رم' : 'نمی‌رم'}`;
-        case 'add_study_minutes': return `ثبت ${toPersianDigits(act.minutes)} دقیقه درس برای امروز`;
-        case 'set_free_hours': return `ثبت ${toPersianDigits(act.hours)} ساعت تایم آزاد برای امروز`;
-        case 'add_idea': return `ثبت ایده جدید: «${act.text}»`;
-        case 'add_countdown': return `افزودن روزشمار: «${act.title}» (${act.targetDate})`;
+        case 'set_school': return `تغییر وضعیت مدرسه به: ${act.go ? 'می‌رم' : 'نمی‌رم'}`;
+        case 'add_study_minutes': return `ثبت ${toPersianDigits(act.minutes)} دقیقه درس`;
+        case 'set_free_hours': return `ثبت ${toPersianDigits(act.hours)} ساعت تایم آزاد`;
+        case 'add_idea': return `ثبت ایده در پارکینگ ایده‌ها: «${act.text}»`;
         case 'add_reminder': return `ساخت ریمایندر: «${act.title}»`;
         default: return act.type;
       }
@@ -1413,11 +1715,11 @@
 
     function applyPendingAiActions() {
       if (!pendingAiPreview || !Array.isArray(pendingAiPreview.actions)) return;
-      const todayLog = ensureDayLog(getTodayISO());
+      const dayEntry = ensureDayEntry(selectedDateISO);
 
       pendingAiPreview.actions.forEach((act, idx) => {
         if (act.type === 'add_task' && act.title) {
-          state.tasks.unshift({
+          dayEntry.tasks.unshift({
             id: `ai-${Date.now()}-${idx}`,
             title: act.title,
             category: CATEGORIES[act.category] ? act.category : 'general',
@@ -1425,22 +1727,18 @@
             completed: false
           });
         } else if (act.type === 'complete_task' && act.taskTitle) {
-          const found = state.tasks.find(t => t.title.includes(act.taskTitle));
+          const found = dayEntry.tasks.find(t => t.title.includes(act.taskTitle));
           if (found) found.completed = true;
         } else if (act.type === 'delete_task' && act.taskTitle) {
-          state.tasks = state.tasks.filter(t => !t.title.includes(act.taskTitle));
-        } else if (act.type === 'clear_completed_tasks') {
-          state.tasks = state.tasks.filter(t => !t.completed);
+          dayEntry.tasks = dayEntry.tasks.filter(t => !t.title.includes(act.taskTitle));
         } else if (act.type === 'set_school') {
-          todayLog.school = Boolean(act.go);
+          dayEntry.school = Boolean(act.go);
         } else if (act.type === 'add_study_minutes') {
-          todayLog.studyMinutes = (todayLog.studyMinutes || 0) + (Number(act.minutes) || 0);
+          dayEntry.studyMinutes = (dayEntry.studyMinutes || 0) + (Number(act.minutes) || 0);
         } else if (act.type === 'set_free_hours') {
-          todayLog.freeHours = Number(act.hours) || 0;
+          dayEntry.freeHours = Number(act.hours) || 0;
         } else if (act.type === 'add_idea' && act.text) {
-          state.ideas.unshift({ id: `id-${Date.now()}-${idx}`, text: act.text, createdAt: getTodayISO() });
-        } else if (act.type === 'add_countdown' && act.title && act.targetDate) {
-          state.countdowns.unshift({ id: `cd-${Date.now()}-${idx}`, title: act.title, targetDate: act.targetDate });
+          state.ideas.unshift({ id: `id-${Date.now()}-${idx}`, text: act.text, tag: act.tag || '', createdAtISO: getTodayISO() });
         } else if (act.type === 'add_reminder' && act.title) {
           state.reminders.unshift({
             id: `rem-${Date.now()}-${idx}`,
@@ -1460,7 +1758,7 @@
       document.getElementById('aiCommandInput').value = '';
       saveState();
       renderAll();
-      showToast('تغییرات روی پلنر اعمال شد ✓', 'success');
+      showToast('اعمال شد ✓', 'success');
     }
 
     function switchMainTab(tabName) {
@@ -1469,20 +1767,10 @@
       document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
 
       document.querySelectorAll('.main-tab-btn').forEach(b => {
-        if (b.dataset.mainTab === tabName) {
-          b.className = 'main-tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm cursor-pointer shrink-0';
-        } else {
-          b.className = 'main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0';
-        }
+        b.className = b.dataset.mainTab === tabName
+          ? 'main-tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm cursor-pointer shrink-0'
+          : 'main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0';
       });
-
-      if (tabName === 'calendar') {
-        renderCountdowns();
-        renderCalendarView();
-      } else if (tabName === 'reminders') {
-        renderReminders();
-        renderNotifications();
-      }
     }
 
     function applyTheme() {
@@ -1491,6 +1779,7 @@
 
     function renderAll() {
       applyTheme();
+      renderDaySwitcherAndCalDrawer();
       renderNowFocus();
       renderSchoolCard();
       renderDailyMetricsCards();
@@ -1504,6 +1793,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
+      initJalaliCountdownSelects();
       renderAll();
       renderFocusTimer();
       renderStudyStopwatch();
@@ -1513,9 +1803,40 @@
       pullFromCloud();
       setInterval(pullFromCloud, 8000);
 
-      // ناوبری تب‌ها
+      // سوییچر روزها
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        const d = isoToDateObj(selectedDateISO);
+        d.setDate(d.getDate() - 1);
+        selectPlannerDate(dateObjToISO(d));
+      });
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        const d = isoToDateObj(selectedDateISO);
+        d.setDate(d.getDate() + 1);
+        selectPlannerDate(dateObjToISO(d));
+      });
+      document.getElementById('goTodayBtn').addEventListener('click', () => {
+        selectPlannerDate(getTodayISO());
+      });
+      document.getElementById('toggleMiniJalaliCalBtn').addEventListener('click', () => {
+        document.getElementById('miniJalaliCalendarDrawer').classList.toggle('hidden');
+      });
+      document.getElementById('calPrevMonthBtn').addEventListener('click', () => {
+        calDrawerYM.jm--;
+        if (calDrawerYM.jm < 1) { calDrawerYM.jm = 12; calDrawerYM.jy--; }
+        renderDaySwitcherAndCalDrawer();
+      });
+      document.getElementById('calNextMonthBtn').addEventListener('click', () => {
+        calDrawerYM.jm++;
+        if (calDrawerYM.jm > 12) { calDrawerYM.jm = 1; calDrawerYM.jy++; }
+        renderDaySwitcherAndCalDrawer();
+      });
+
+      // ناوبری تب‌ها و دکمه‌های پرش از داشبورد
       document.querySelectorAll('.main-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchMainTab(btn.dataset.mainTab));
+      });
+      document.querySelectorAll('[data-jump-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchMainTab(btn.dataset.jumpTab));
       });
 
       document.getElementById('openNotifDrawerBtn').addEventListener('click', () => {
@@ -1531,7 +1852,7 @@
         applyTheme();
       });
 
-      // تایمر فوکوس
+      // تایمر فوکوس (۲۵، ۵۰، ۶۰ + عدد دستی)
       document.querySelectorAll('.preset-min').forEach(b => {
         b.addEventListener('click', () => {
           if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
@@ -1539,6 +1860,16 @@
           focusSeconds = Number(b.dataset.minutes) * 60;
           renderFocusTimer();
         });
+      });
+
+      document.getElementById('setCustomTimerBtn').addEventListener('click', () => {
+        const val = Number(document.getElementById('customTimerMinInput').value);
+        if (!val || val < 1) { showToast('عدد دقیقه معتبر وارد کن.', 'error'); return; }
+        if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+        document.getElementById('focusStartPauseBtn').textContent = 'شروع تایمر';
+        focusSeconds = Math.round(val) * 60;
+        renderFocusTimer();
+        showToast(`تایمر روی ${toPersianDigits(Math.round(val))} دقیقه تنظیم شد.`, 'info');
       });
 
       document.getElementById('focusStartPauseBtn').addEventListener('click', () => {
@@ -1571,22 +1902,22 @@
       });
 
       document.getElementById('skipCurrentTaskBtn').addEventListener('click', () => {
-        const pending = state.tasks.filter(t => !t.completed);
+        const pending = ensureDayEntry(selectedDateISO).tasks.filter(t => !t.completed);
         if (pending.length <= 1) return;
         const idx = pending.findIndex(t => t.id === state.focusTaskId);
         state.focusTaskId = pending[(idx + 1) % pending.length].id;
         renderNowFocus();
       });
 
-      // دکمه‌های مدرسه
+      // مدرسه
       document.getElementById('schoolGoBtn').addEventListener('click', () => {
-        ensureDayLog(getTodayISO()).school = true;
+        ensureDayEntry(selectedDateISO).school = true;
         saveState();
         renderSchoolCard();
         renderCalendarView();
       });
       document.getElementById('schoolSkipBtn').addEventListener('click', () => {
-        ensureDayLog(getTodayISO()).school = false;
+        ensureDayEntry(selectedDateISO).school = false;
         saveState();
         renderSchoolCard();
         renderCalendarView();
@@ -1596,8 +1927,7 @@
       document.getElementById('sleepNowBtn').addEventListener('click', () => {
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-        const log = ensureDayLog(getTodayISO());
-        log.sleepTime = hhmm;
+        ensureDayEntry(selectedDateISO).sleepTime = hhmm;
         saveState();
         renderDailyMetricsCards();
         renderCalendarView();
@@ -1607,7 +1937,7 @@
       document.getElementById('wakeNowBtn').addEventListener('click', () => {
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-        const log = ensureDayLog(getTodayISO());
+        const log = ensureDayEntry(selectedDateISO);
         log.wakeTime = hhmm;
         if (log.sleepTime) log.sleepMinutes = calcSleepDurationMinutes(log.sleepTime, log.wakeTime);
         saveState();
@@ -1619,7 +1949,7 @@
       document.getElementById('saveManualSleepBtn').addEventListener('click', () => {
         const s = document.getElementById('manualSleepTime').value;
         const w = document.getElementById('manualWakeTime').value;
-        const log = ensureDayLog(getTodayISO());
+        const log = ensureDayEntry(selectedDateISO);
         log.sleepTime = s;
         log.wakeTime = w;
         log.sleepMinutes = calcSleepDurationMinutes(s, w);
@@ -1629,13 +1959,13 @@
         showToast('ساعت خواب و بیداری ذخیره شد.', 'success');
       });
 
-      // کرنومتر مطالعه و تایم آزاد
+      // مطالعه و تایم آزاد
       document.getElementById('studyToggleBtn').addEventListener('click', () => {
         const btn = document.getElementById('studyToggleBtn');
         if (studyInterval) {
           clearInterval(studyInterval);
           studyInterval = null;
-          btn.textContent = 'ادامه درس';
+          btn.textContent = 'ادامه';
         } else {
           btn.textContent = 'توقف';
           studyInterval = setInterval(() => {
@@ -1647,54 +1977,66 @@
 
       document.getElementById('studySaveSessionBtn').addEventListener('click', () => {
         const mins = Math.round(studySeconds / 60);
-        if (mins < 1) {
-          showToast('حداقل ۱ دقیقه مطالعه ثبت کن.', 'error');
-          return;
-        }
+        if (mins < 1) { showToast('حداقل ۱ دقیقه مطالعه ثبت کن.', 'error'); return; }
         if (studyInterval) { clearInterval(studyInterval); studyInterval = null; }
-        document.getElementById('studyToggleBtn').textContent = 'شروع درس';
+        document.getElementById('studyToggleBtn').textContent = 'شروع';
         studySeconds = 0;
         renderStudyStopwatch();
 
-        const log = ensureDayLog(getTodayISO());
+        const log = ensureDayEntry(selectedDateISO);
         log.studyMinutes = (log.studyMinutes || 0) + mins;
         saveState();
         renderDailyMetricsCards();
         renderCalendarView();
-        showToast(`${toPersianDigits(mins)} دقیقه درس به لاگ امروز اضافه شد!`, 'success');
+        showToast(`${toPersianDigits(mins)} دقیقه درس ثبت شد.`, 'success');
       });
 
       document.getElementById('addQuickStudyBtn').addEventListener('click', () => {
         const inp = document.getElementById('quickStudyMinInput');
         const val = Number(inp.value);
         if (!val || val <= 0) return;
-        const log = ensureDayLog(getTodayISO());
+        const log = ensureDayEntry(selectedDateISO);
         log.studyMinutes = (log.studyMinutes || 0) + val;
         inp.value = '';
         saveState();
         renderDailyMetricsCards();
         renderCalendarView();
-        showToast('دقیقه مطالعه ثبت شد.', 'success');
+        showToast('دقیقه مطالعه اضافه شد.', 'success');
       });
 
       document.getElementById('saveFreeTimeBtn').addEventListener('click', () => {
         const val = Number(document.getElementById('freeTimeHoursInput').value);
         if (isNaN(val) || val < 0) return;
-        ensureDayLog(getTodayISO()).freeHours = val;
+        ensureDayEntry(selectedDateISO).freeHours = val;
         saveState();
         renderCalendarView();
-        showToast('تایم آزاد امروز ثبت شد.', 'success');
+        showToast('تایم آزاد ثبت شد.', 'success');
       });
 
-      // افزودن و مدیریت کارها
+      // افزودن کار از داشبورد و از تب کارها
+      document.getElementById('quickDashTaskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('quickDashTaskTitle').value.trim();
+        if (!title) return;
+        const category = document.getElementById('quickDashTaskCat').value;
+        const dayEntry = ensureDayEntry(selectedDateISO);
+        const item = { id: `m-${Date.now()}`, title, category, estMinutes: 30, completed: false };
+        dayEntry.tasks.unshift(item);
+        if (!state.focusTaskId) state.focusTaskId = item.id;
+        document.getElementById('quickDashTaskTitle').value = '';
+        saveState();
+        renderAll();
+      });
+
       document.getElementById('manualTaskForm').addEventListener('submit', e => {
         e.preventDefault();
         const title = document.getElementById('newTaskTitle').value.trim();
         if (!title) return;
         const category = document.getElementById('newTaskCategory').value;
         const estMinutes = Number(document.getElementById('newTaskEstMin').value) || 30;
+        const dayEntry = ensureDayEntry(selectedDateISO);
         const item = { id: `m-${Date.now()}`, title, category, estMinutes, completed: false };
-        state.tasks.unshift(item);
+        dayEntry.tasks.unshift(item);
         if (!state.focusTaskId) state.focusTaskId = item.id;
         document.getElementById('newTaskTitle').value = '';
         document.getElementById('newTaskEstMin').value = '';
@@ -1702,11 +2044,12 @@
         renderAll();
       });
 
-      document.getElementById('taskListContainer').addEventListener('click', e => {
+      function handleTaskClick(e) {
         const toggleId = e.target.closest('[data-toggle-task]')?.dataset.toggleTask;
         const delId = e.target.closest('[data-del-task]')?.dataset.delTask;
+        const dayEntry = ensureDayEntry(selectedDateISO);
         if (toggleId) {
-          const t = state.tasks.find(x => x.id === toggleId);
+          const t = dayEntry.tasks.find(x => x.id === toggleId);
           if (t) {
             t.completed = !t.completed;
             if (t.completed && state.focusTaskId === t.id) state.focusTaskId = null;
@@ -1714,12 +2057,14 @@
             renderAll();
           }
         } else if (delId) {
-          state.tasks = state.tasks.filter(x => x.id !== delId);
+          dayEntry.tasks = dayEntry.tasks.filter(x => x.id !== delId);
           if (state.focusTaskId === delId) state.focusTaskId = null;
           saveState();
           renderAll();
         }
-      });
+      }
+      document.getElementById('taskListContainer').addEventListener('click', handleTaskClick);
+      document.getElementById('dashTasksPreviewList').addEventListener('click', handleTaskClick);
 
       document.querySelectorAll('.cat-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1734,55 +2079,72 @@
       });
 
       document.getElementById('clearCompletedBtn').addEventListener('click', () => {
-        state.tasks = state.tasks.filter(t => !t.completed);
+        const dayEntry = ensureDayEntry(selectedDateISO);
+        dayEntry.tasks = dayEntry.tasks.filter(t => !t.completed);
         saveState();
         renderAll();
       });
 
-      document.getElementById('resetDayBtn').addEventListener('click', () => {
-        state.tasks = state.tasks.filter(t => !t.completed);
+      document.getElementById('copyUnfinishedToTomorrowBtn').addEventListener('click', () => {
+        const dayEntry = ensureDayEntry(selectedDateISO);
+        const unfinished = dayEntry.tasks.filter(t => !t.completed);
+        if (unfinished.length === 0) { showToast('کار انجام‌نشده‌ای وجود ندارد.', 'info'); return; }
+        const nextD = isoToDateObj(selectedDateISO);
+        nextD.setDate(nextD.getDate() + 1);
+        const nextISO = dateObjToISO(nextD);
+        const nextEntry = ensureDayEntry(nextISO);
+        unfinished.forEach((t, idx) => {
+          nextEntry.tasks.unshift({ ...t, id: `cp-${Date.now()}-${idx}` });
+        });
         saveState();
-        renderAll();
-        showToast('کارهای باقی‌مانده نگه داشته شدند.', 'info');
+        showToast(`${toPersianDigits(unfinished.length)} کار به روز بعد کپی شد.`, 'success');
       });
 
-      // پارکینگ ایده‌ها
-      document.getElementById('ideaForm').addEventListener('submit', e => {
+      // پارکینگ ایده‌ها (فقط ذخیره ایده)
+      document.getElementById('quickDashIdeaForm').addEventListener('submit', e => {
         e.preventDefault();
-        const inp = document.getElementById('ideaInput');
+        const inp = document.getElementById('quickDashIdeaInput');
         const text = inp.value.trim();
         if (!text) return;
-        state.ideas.unshift({ id: `id-${Date.now()}`, text, createdAt: getTodayISO() });
+        state.ideas.unshift({ id: `id-${Date.now()}`, text, tag: '', createdAtISO: getTodayISO() });
         inp.value = '';
         saveState();
         renderIdeas();
+        showToast('ایده در پارکینگ ایده‌ها ذخیره شد 💡', 'info');
+      });
+
+      document.getElementById('ideaForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('ideaInput');
+        const tagInp = document.getElementById('ideaTagInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        state.ideas.unshift({ id: `id-${Date.now()}`, text, tag: tagInp.value.trim(), createdAtISO: getTodayISO() });
+        inp.value = '';
+        tagInp.value = '';
+        saveState();
+        renderIdeas();
+        showToast('ایده ثبت شد 💡', 'info');
       });
 
       document.getElementById('ideaListContainer').addEventListener('click', e => {
-        const toTaskId = e.target.closest('[data-idea-to-task]')?.dataset.ideaToTask;
         const delId = e.target.closest('[data-del-idea]')?.dataset.delIdea;
-        if (toTaskId) {
-          const idea = state.ideas.find(i => i.id === toTaskId);
-          if (idea) {
-            state.tasks.unshift({ id: `t-${Date.now()}`, title: idea.text, category: 'content', estMinutes: 30, completed: false });
-            state.ideas = state.ideas.filter(i => i.id !== toTaskId);
-            saveState();
-            renderAll();
-            showToast('ایده به لیست کارها منتقل شد.', 'success');
-          }
-        } else if (delId) {
+        if (delId) {
           state.ideas = state.ideas.filter(i => i.id !== delId);
           saveState();
           renderIdeas();
         }
       });
 
-      // روزشمارها و تقویم
+      // روزشمارهای شمسی
       document.getElementById('countdownForm').addEventListener('submit', e => {
         e.preventDefault();
         const title = document.getElementById('countdownTitleInput').value.trim();
-        const targetDate = document.getElementById('countdownDateInput').value;
-        if (!title || !targetDate) return;
+        if (!title) return;
+        const jy = Number(document.getElementById('cdJalaliYear').value);
+        const jm = Number(document.getElementById('cdJalaliMonth').value);
+        const jd = Number(document.getElementById('cdJalaliDay').value);
+        const targetDate = jalaliToISO(jy, jm, jd);
         state.countdowns.unshift({ id: `cd-${Date.now()}`, title, targetDate });
         document.getElementById('countdownTitleInput').value = '';
         saveState();
@@ -1870,11 +2232,6 @@
       });
 
       // دستیار Gemini
-      document.querySelectorAll('.ai-quick-prompt').forEach(b => {
-        b.addEventListener('click', () => {
-          document.getElementById('aiCommandInput').value = b.textContent.trim();
-        });
-      });
       document.getElementById('aiRunPreviewBtn').addEventListener('click', runGeminiPreview);
       document.getElementById('aiConfirmApplyBtn').addEventListener('click', applyPendingAiActions);
       document.getElementById('aiDiscardPreviewBtn').addEventListener('click', () => {
@@ -1901,7 +2258,7 @@
         };
       }
 
-      // مودال تنظیمات
+      // تنظیمات
       const modal = document.getElementById('settingsModal');
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
         document.getElementById('geminiKeyInput').value = state.settings.geminiApiKey || '';
