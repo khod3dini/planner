@@ -60,7 +60,7 @@
       <div class="flex items-center gap-2">
         <button id="openSettingsBtn" type="button"
           class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white text-xs font-bold transition-all cursor-pointer">
-          ⚙️ تنظیمات Gemini و همگام‌سازی
+          ⚙️ تنظیمات Gemini و کد اتاق
         </button>
         <button id="themeToggleBtn" type="button" title="تغییر تم"
           class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-all cursor-pointer">
@@ -229,7 +229,7 @@
     </div>
   </main>
 
-  <!-- مودال تنظیمات Gemini و همگام‌سازی ابری -->
+  <!-- مودال تنظیمات Gemini و کد اتاق -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -244,14 +244,12 @@
       </div>
 
       <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-2.5">
-        <p class="text-xs font-bold text-indigo-500">همگام‌سازی زنده با Firebase Realtime Database</p>
-        <input type="url" id="firebaseUrlInput" placeholder="https://YOUR-PROJECT-default-rtdb.firebaseio.com"
-          class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-        <input type="text" id="syncRoomInput" placeholder="کد اتاق (حداقل ۱۲ کاراکتر، مثلاً: planner-room-94821)"
-          class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
-          آدرس Realtime Database و یک کد اتاق ۱۲+ کاراکتری یکسان را در گوشی و PC وارد کن تا لیست کارها همگام بماند.
+        <p class="text-xs font-bold text-indigo-500">کد اتاق همگام‌سازی (فقط همین را در گوشی و سیستم یکسان بزن)</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          دیتابیس پیش‌فرض: <span dir="ltr" class="font-mono">planner-1818-default-rtdb.firebaseio.com</span>
         </p>
+        <input type="text" id="syncRoomInput" placeholder="کد ۱۲ رقمی یا حداقل ۱۲ کاراکتر (مثلاً: 123456789012)"
+          class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
@@ -267,6 +265,7 @@
 
   <script>
     const STORAGE_KEY = 'adhd_smart_planner_v1';
+    const DEFAULT_FIREBASE_URL = 'https://planner-1818-default-rtdb.firebaseio.com';
 
     let state = {
       tasks: [
@@ -286,7 +285,7 @@
       lastUpdated: 0,
       settings: {
         geminiApiKey: '',
-        firebaseUrl: '',
+        firebaseUrl: DEFAULT_FIREBASE_URL,
         syncRoom: '',
       }
     };
@@ -323,15 +322,34 @@
           state = {
             ...state,
             ...parsed,
-            settings: { ...state.settings, ...(parsed.settings || {}) }
+            settings: {
+              ...state.settings,
+              ...(parsed.settings || {}),
+              firebaseUrl: (parsed.settings && parsed.settings.firebaseUrl) || DEFAULT_FIREBASE_URL
+            }
           };
         }
       } catch (e) {}
     }
 
+    function getFirebaseBaseUrl() {
+      const configured = (state.settings.firebaseUrl || '').trim().replace(/\/+$/, '');
+      return configured || DEFAULT_FIREBASE_URL;
+    }
+
     function hasValidCloudConfig() {
-      const { firebaseUrl, syncRoom } = state.settings;
-      return Boolean(firebaseUrl && firebaseUrl.startsWith('https://') && syncRoom && syncRoom.trim().length >= 12);
+      const room = (state.settings.syncRoom || '').trim();
+      return Boolean(getFirebaseBaseUrl().startsWith('https://') && room.length >= 12);
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function pushToCloudIfConfigured() {
@@ -339,14 +357,14 @@
         document.getElementById('syncStatusBadge').textContent = 'ذخیره محلی';
         return;
       }
-      const cleanUrl = state.settings.firebaseUrl.trim().replace(/\/+$/, '');
+      const cleanUrl = getFirebaseBaseUrl();
       const room = state.settings.syncRoom.trim();
       const nowTs = Date.now();
       state.lastUpdated = nowTs;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
       try {
-        const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(room)}.json`, {
+        const res = await fetchWithTimeout(`${cleanUrl}/rooms/${encodeURIComponent(room)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -367,11 +385,11 @@
         document.getElementById('syncStatusBadge').textContent = 'ذخیره محلی';
         return;
       }
-      const cleanUrl = state.settings.firebaseUrl.trim().replace(/\/+$/, '');
+      const cleanUrl = getFirebaseBaseUrl();
       const room = state.settings.syncRoom.trim();
 
       try {
-        const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(room)}.json`);
+        const res = await fetchWithTimeout(`${cleanUrl}/rooms/${encodeURIComponent(room)}.json`);
         if (!res.ok) throw new Error('Sync read error');
         const data = await res.json();
 
@@ -785,7 +803,6 @@
       const modal = document.getElementById('settingsModal');
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
         document.getElementById('geminiKeyInput').value = state.settings.geminiApiKey || '';
-        document.getElementById('firebaseUrlInput').value = state.settings.firebaseUrl || '';
         document.getElementById('syncRoomInput').value = state.settings.syncRoom || '';
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -795,16 +812,15 @@
         modal.classList.remove('flex');
       });
       document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
-        const rawUrl = document.getElementById('firebaseUrlInput').value.trim();
         const rawRoom = document.getElementById('syncRoomInput').value.trim();
 
-        if ((rawUrl || rawRoom) && (!rawUrl.startsWith('https://') || rawRoom.length < 12)) {
-          showToast('آدرس Firebase باید با https:// شروع شود و کد اتاق حداقل ۱۲ کاراکتر باشد.', 'error');
+        if (rawRoom && rawRoom.length < 12) {
+          showToast('کد اتاق باید حداقل ۱۲ کاراکتر باشد.', 'error');
           return;
         }
 
         state.settings.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
-        state.settings.firebaseUrl = rawUrl;
+        state.settings.firebaseUrl = DEFAULT_FIREBASE_URL;
         state.settings.syncRoom = rawRoom;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
