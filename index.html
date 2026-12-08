@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ADHD Plan" />
+  <title>ADHD Plan | پلنر هوشمند و کم‌اصطکاک</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body { font-family: 'Vazirmatn', sans-serif; }
+    .task-done-text {
+      text-decoration: line-through;
+      opacity: 0.5;
+      transition: all 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
+
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-32 -right-32 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 -left-32 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- هدر -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-extrabold shadow-lg shadow-indigo-500/20">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-l from-indigo-500 to-emerald-500 bg-clip-text text-transparent">
+            پلنر هوشمند ADHD
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">قدم‌های کوچک، زمان‌بندی واقعی و اتصال به Gemini</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="openSettingsBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white text-xs font-bold transition-all cursor-pointer">
+          ⚙️ تنظیمات Gemini و همگام‌سازی
+        </button>
+        <button id="themeToggleBtn" type="button" title="تغییر تم"
+          class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-all cursor-pointer">
+          🌓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ستون کناری: ساعت، تایمر فوکوس کوتاه و پیشرفت -->
+      <aside class="lg:col-span-4 space-y-6">
+
+        <!-- ساعت و تاریخ -->
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-500">زمان فعلی</span>
+            <span id="syncStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+              ذخیره محلی
+            </span>
+          </div>
+          <div id="liveClock" dir="ltr" class="text-4xl font-extrabold text-center py-2 tabular-nums">۰۰:۰۰:۰۰</div>
+          <p id="persianDate" class="text-center text-xs text-slate-500 dark:text-slate-400">در حال بارگذاری...</p>
+        </section>
+
+        <!-- تایمر فوکوس کوتاه (مناسب زمان‌بینی ADHD) -->
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold">⏱️ تایمر فوکوس کوتاه</h2>
+            <div class="flex gap-1">
+              <button type="button" data-minutes="10" class="preset-min px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">۱۰ د</button>
+              <button type="button" data-minutes="20" class="preset-min px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">۲۰ د</button>
+              <button type="button" data-minutes="25" class="preset-min px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-[11px] font-bold cursor-pointer">۲۵ د</button>
+            </div>
+          </div>
+
+          <div id="focusTimerDisplay" dir="ltr" class="text-4xl font-extrabold text-center py-3 text-emerald-500 tabular-nums">
+            ۲۰:۰۰
+          </div>
+
+          <div class="flex gap-2 mt-2">
+            <button id="focusStartPauseBtn" type="button"
+              class="flex-1 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-all cursor-pointer">
+              شروع فوکوس
+            </button>
+            <button id="focusResetBtn" type="button"
+              class="px-4 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 font-bold text-xs transition-all cursor-pointer">
+              ریست
+            </button>
+          </div>
+        </section>
+
+        <!-- پیشرفت روزانه -->
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold">پیشرفت امروز</h2>
+            <span id="progressPercentText" class="text-lg font-extrabold text-emerald-500">۰٪</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+            <div id="progressBarFill" class="h-full bg-gradient-to-l from-emerald-400 to-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span id="completedCountText">۰ از ۰ انجام شده</span>
+            <span id="remainingCountText">۰ باقی‌مانده</span>
+          </div>
+          <div id="gentleMessageBox" class="mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800/70 hidden">
+            <p id="gentleMessageText" class="text-xs leading-6 text-indigo-600 dark:text-indigo-300"></p>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- ستون اصلی -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- باکس «الان فقط همین یک کار» (ضد فلج تصمیم‌گیری) -->
+        <section id="nowFocusCard" class="rounded-3xl bg-gradient-to-br from-indigo-600/15 via-white/90 to-emerald-500/15 dark:from-indigo-600/20 dark:via-slate-900/90 dark:to-emerald-500/10 backdrop-blur-xl border border-indigo-500/30 p-6 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-500 text-white">
+              🎯 الان فقط روی این تمرکز کن
+            </span>
+            <button id="skipCurrentTaskBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-indigo-500 cursor-pointer">
+              تعویض کار فعلی ↻
+            </button>
+          </div>
+
+          <div id="currentFocusContent">
+            <p class="text-sm text-slate-500">هیچ کار فعالی در لیست نیست. یک کار اضافه کن یا با جمنای بساز!</p>
+          </div>
+        </section>
+
+        <!-- خرد کردن و مرتب‌سازی با Gemini -->
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 shadow-xl">
+          <div class="mb-3">
+            <h2 class="text-base sm:text-lg font-bold">✨ خرد کردن کارها و برنامه‌ریزی با Gemini</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              هرچی توی ذهنت شلوغه بنویس؛ جمنای کارهای بزرگ رو به قدم‌های کوچک و قابل‌شروع تبدیل می‌کنه.
+            </p>
+          </div>
+
+          <div class="relative">
+            <textarea id="aiInputText" rows="3"
+              placeholder="مثلاً: باید فصل ۳ حسابان رو بخونم، اتاقم رو مرتب کنم و یک ایده ویدیو بنویسم ولی حوصله شروع ندارم..."
+              class="w-full rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 p-4 pl-14 text-sm leading-7 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+
+            <button id="voiceInputBtn" type="button" title="ورود صوتی فارسی"
+              class="absolute left-3 bottom-3.5 w-10 h-10 rounded-xl bg-white dark:bg-slate-700 hover:bg-indigo-500 hover:text-white flex items-center justify-center transition-all cursor-pointer">
+              🎤
+            </button>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <span id="voiceStatusText" class="text-xs text-slate-500 dark:text-slate-400">
+              پیشنهاد: قدم اول هر کار را کوتاه و بدون فشار بنویس.
+            </span>
+            <button id="aiOrganizeBtn" type="button"
+              class="px-5 py-2.5 rounded-2xl bg-gradient-to-l from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-500/25 transition-all cursor-pointer disabled:opacity-60">
+              <span id="aiBtnText">خرد کردن و چیدمان با Gemini</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- لیست کارها -->
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 p-6 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 class="text-base sm:text-lg font-bold">
+              لیست قدم‌های امروز
+              <span id="totalTasksBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 mr-1">۰</span>
+            </h2>
+
+            <div class="flex items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+              <button data-filter="all" class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-indigo-500 cursor-pointer">همه</button>
+              <button data-filter="pending" class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold text-slate-500 cursor-pointer">باقی‌مانده</button>
+              <button data-filter="completed" class="filter-tab px-3 py-1.5 rounded-xl text-xs font-bold text-slate-500 cursor-pointer">انجام‌شده</button>
+            </div>
+          </div>
+
+          <form id="manualTaskForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-5 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50">
+            <input type="text" id="newTaskTitle" required placeholder="قدم کوچک بعدی چیست؟"
+              class="sm:col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input type="text" id="newTaskMicroStep" placeholder="قدم ۲ دقیقه‌ای (اختیاری)"
+              class="sm:col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input type="number" id="newTaskEstMin" min="2" max="180" placeholder="دقیقه"
+              class="sm:col-span-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit"
+              class="sm:col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-2 px-3 cursor-pointer">
+              + افزودن
+            </button>
+          </form>
+
+          <ul id="taskListContainer" class="space-y-2.5"></ul>
+
+          <div class="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-wrap items-center justify-between gap-3">
+            <button id="clearCompletedBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-rose-500 cursor-pointer">
+              پاک کردن انجام‌شده‌ها
+            </button>
+            <button id="resetDayBtn" type="button" class="text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500 hover:text-white transition-all cursor-pointer">
+              شروع روز جدید (نگه داشتن باقی‌مانده‌ها)
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- مودال تنظیمات Gemini و همگام‌سازی ابری -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">تنظیمات Gemini و همگام‌سازی بین آیفون و PC</h3>
+        <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1">Gemini API Key (اختیاری - در مرورگر ذخیره می‌شود)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..."
+          class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs" />
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-2.5">
+        <p class="text-xs font-bold text-indigo-500">همگام‌سازی زنده با Firebase Realtime Database</p>
+        <input type="url" id="firebaseUrlInput" placeholder="https://YOUR-PROJECT-default-rtdb.firebaseio.com"
+          class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+        <input type="text" id="syncRoomInput" placeholder="کد اتاق اختصاصی (مثلاً: amir-adhd-sync-2026)"
+          class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-5">
+          اگر URL پایگاه‌داده Firebase و یک کد اتاق یکسان را در آیفون و PC وارد کنید، لیست کارها و پیشرفتتان بین دو دستگاه همگام می‌شود.
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveSettingsBtn" type="button"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">
+          ذخیره تنظیمات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'adhd_smart_planner_v1';
+
+    let state = {
+      tasks: [
+        {
+          id: 't-1',
+          title: 'شروع یک کار با قدم میکرو',
+          microStep: 'فقط ۲ دقیقه تایمر بذار و قلم یا ادیتور رو باز کن',
+          estMinutes: 15,
+          priority: 'high',
+          completed: false,
+        }
+      ],
+      filter: 'all',
+      theme: 'dark',
+      focusTaskId: null,
+      gentleMessage: 'نیازی نیست کل کوه را یک‌جا بالا بروی؛ فقط همین قدم اول را بردار.',
+      settings: {
+        geminiApiKey: '',
+        firebaseUrl: '',
+        syncRoom: '',
+      }
+    };
+
+    function toPersianDigits(str) {
+      const map = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+      return String(str).replace(/\d/g, d => map[Number(d)]);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-indigo-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl text-xs font-bold shadow-xl ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            settings: { ...state.settings, ...(parsed.settings || {}) }
+          };
+        }
+      } catch (e) {}
+    }
+
+    async function pushToCloudIfConfigured() {
+      const { firebaseUrl, syncRoom } = state.settings;
+      if (!firebaseUrl || !syncRoom) return;
+      try {
+        const cleanUrl = firebaseUrl.replace(/\/+$/, '');
+        await fetch(`${cleanUrl}/rooms/${encodeURIComponent(syncRoom)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            updatedAt: Date.now(),
+            tasks: state.tasks,
+            gentleMessage: state.gentleMessage
+          })
+        });
+        document.getElementById('syncStatusBadge').textContent = 'همگام با ابری ✓';
+      } catch (e) {
+        document.getElementById('syncStatusBadge').textContent = 'آفلاین موقت';
+      }
+    }
+
+    async function pullFromCloudIfConfigured() {
+      const { firebaseUrl, syncRoom } = state.settings;
+      if (!firebaseUrl || !syncRoom) {
+        document.getElementById('syncStatusBadge').textContent = 'ذخیره محلی';
+        return;
+      }
+      try {
+        const cleanUrl = firebaseUrl.replace(/\/+$/, '');
+        const res = await fetch(`${cleanUrl}/rooms/${encodeURIComponent(syncRoom)}.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && Array.isArray(data.tasks)) {
+          state.tasks = data.tasks;
+          if (data.gentleMessage) state.gentleMessage = data.gentleMessage;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          document.getElementById('syncStatusBadge').textContent = 'همگام با ابری ✓';
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      pushToCloudIfConfigured();
+    }
+
+    // ساعت زنده
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('liveClock').textContent = toPersianDigits(`${hh}:${mm}:${ss}`);
+      document.getElementById('persianDate').textContent = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'full' }).format(now);
+    }
+
+    // تایمر فوکوس کوتاه
+    let focusSeconds = 20 * 60;
+    let focusInterval = null;
+
+    function renderTimer() {
+      const m = String(Math.floor(focusSeconds / 60)).padStart(2, '0');
+      const s = String(focusSeconds % 60).padStart(2, '0');
+      document.getElementById('focusTimerDisplay').textContent = toPersianDigits(`${m}:${s}`);
+    }
+
+    function toggleFocusTimer() {
+      const btn = document.getElementById('focusStartPauseBtn');
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        btn.textContent = 'ادامه فوکوس';
+      } else {
+        btn.textContent = 'توقف موقت';
+        focusInterval = setInterval(() => {
+          if (focusSeconds > 0) {
+            focusSeconds--;
+            renderTimer();
+          } else {
+            clearInterval(focusInterval);
+            focusInterval = null;
+            btn.textContent = 'شروع فوکوس';
+            showToast('زمان فوکوس تمام شد! یک استراحت کوتاه بگیر 🎉', 'success');
+          }
+        }, 1000);
+      }
+    }
+
+    // انتخاب کار فعلی برای بخش «الان فقط همین یک کار»
+    function getActiveFocusTask() {
+      const pending = state.tasks.filter(t => !t.completed);
+      if (pending.length === 0) return null;
+      if (state.focusTaskId) {
+        const found = pending.find(t => t.id === state.focusTaskId);
+        if (found) return found;
+      }
+      return pending[0];
+    }
+
+    function renderNowFocus() {
+      const container = document.getElementById('currentFocusContent');
+      const task = getActiveFocusTask();
+      if (!task) {
+        container.innerHTML = '<p class="text-sm font-medium text-emerald-600 dark:text-emerald-400">عالیه! همه کارهای باقی‌مانده انجام شدند یا لیستی در انتظار نیست.</p>';
+        return;
+      }
+      state.focusTaskId = task.id;
+      container.innerHTML = `
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-1.5">${escapeHtml(task.title)}</h3>
+        ${task.microStep ? `<p class="text-xs font-semibold text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 inline-block px-3 py-1.5 rounded-xl mb-3">🚀 قدم اولِ کم‌اصطکاک: ${escapeHtml(task.microStep)}</p>` : ''}
+        <div class="flex flex-wrap items-center gap-2 mt-2">
+          <button type="button" onclick="completeTaskById('${task.id}')"
+            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+            ✓ انجام شد!
+          </button>
+          ${task.estMinutes ? `<span class="text-xs text-slate-500 dark:text-slate-400">تخمین زمان: ${toPersianDigits(task.estMinutes)} دقیقه</span>` : ''}
+        </div>
+      `;
+    }
+
+    window.completeTaskById = function(id) {
+      const t = state.tasks.find(item => item.id === id);
+      if (!t) return;
+      t.completed = true;
+      if (state.focusTaskId === id) state.focusTaskId = null;
+      saveState();
+      renderAll();
+      showToast('آفرین! یک قدم جلو رفتی 👏', 'success');
+    };
+
+    function renderTasks() {
+      const ul = document.getElementById('taskListContainer');
+      ul.innerHTML = '';
+
+      const filtered = state.tasks.filter(t => {
+        if (state.filter === 'pending') return !t.completed;
+        if (state.filter === 'completed') return t.completed;
+        return true;
+      });
+
+      document.getElementById('totalTasksBadge').textContent = toPersianDigits(state.tasks.length);
+
+      if (filtered.length === 0) {
+        ul.innerHTML = '<p class="text-center py-8 text-xs text-slate-400">موردی برای نمایش در این فیلتر وجود ندارد.</p>';
+        return;
+      }
+
+      filtered.forEach(task => {
+        const li = document.createElement('li');
+        li.className = `flex items-start justify-between gap-3 p-3.5 rounded-2xl border ${
+          task.completed
+            ? 'bg-slate-100/60 dark:bg-slate-800/30 border-slate-200/50 dark:border-slate-800/50'
+            : 'bg-white dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/70'
+        }`;
+
+        li.innerHTML = `
+          <div class="flex items-start gap-3 flex-1 min-w-0">
+            <button type="button" data-toggle="${task.id}"
+              class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 cursor-pointer ${
+                task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
+              }">
+              ${task.completed ? '✓' : ''}
+            </button>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold ${task.completed ? 'task-done-text' : ''}">${escapeHtml(task.title)}</p>
+              ${task.microStep ? `<p class="text-[11px] text-indigo-500 dark:text-indigo-300 mt-1">قدم شروع: ${escapeHtml(task.microStep)}</p>` : ''}
+              ${task.estMinutes ? `<span class="inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">~${toPersianDigits(task.estMinutes)} دقیقه</span>` : ''}
+            </div>
+          </div>
+          <button type="button" data-del="${task.id}" class="text-slate-400 hover:text-rose-500 text-xs px-2 py-1 cursor-pointer">حذف</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function renderProgress() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.completed).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('progressPercentText').textContent = `${toPersianDigits(pct)}٪`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+      document.getElementById('completedCountText').textContent = `${toPersianDigits(done)} از ${toPersianDigits(total)} انجام شده`;
+      document.getElementById('remainingCountText').textContent = `${toPersianDigits(total - done)} باقی‌مانده`;
+
+      const msgBox = document.getElementById('gentleMessageBox');
+      if (state.gentleMessage) {
+        msgBox.classList.remove('hidden');
+        document.getElementById('gentleMessageText').textContent = state.gentleMessage;
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderNowFocus();
+      renderTasks();
+      renderProgress();
+    }
+
+    // فراخوانی Gemini برای خرد کردن کارها مخصوص ADHD
+    async function organizeWithGemini() {
+      const inputEl = document.getElementById('aiInputText');
+      const promptText = inputEl.value.trim();
+      if (!promptText) {
+        showToast('ابتدا کارها یا افکارت را بنویس.', 'error');
+        return;
+      }
+
+      const apiKey = state.settings.geminiApiKey;
+      if (!apiKey) {
+        showToast('لطفاً ابتدا کلید Gemini API را در بخش تنظیمات وارد کن.', 'error');
+        document.getElementById('settingsModal').classList.remove('hidden');
+        document.getElementById('settingsModal').classList.add('flex');
+        return;
+      }
+
+      const btn = document.getElementById('aiOrganizeBtn');
+      btn.disabled = true;
+      document.getElementById('aiBtnText').textContent = 'در حال خرد کردن قدم‌ها...';
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const sysInstruction = `تو یک دستیار تخصصی برنامه‌ریزی برای افراد دارای ADHD هستی.
+متن کاربر را بگیر و به جای کارهای بزرگ و مبهم، قدم‌های کوچک، روشن و کم‌اصطکاک بساز.
+برای هر آیتم:
+- title: عنوان کوتاه و شفاف کار
+- microStep: یک اقدام بسیار کوچک و ۲ تا ۵ دقیقه‌ای برای غلبه بر مقاومت شروع کار
+- estMinutes: تخمین واقعی زمان به دقیقه (عدد بین ۵ تا ۴۵)
+- priority: "high" | "medium" | "low"
+همچنین یک جمله کوتاه و مهربانانه در gentleMessage بنویس (بدون سرزنش یا فشار زیاد).`;
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            systemInstruction: { parts: [{ text: sysInstruction }] },
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  gentleMessage: { type: 'STRING' },
+                  tasks: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        title: { type: 'STRING' },
+                        microStep: { type: 'STRING' },
+                        estMinutes: { type: 'INTEGER' },
+                        priority: { type: 'STRING', enum: ['high', 'medium', 'low'] }
+                      },
+                      required: ['title', 'microStep', 'estMinutes', 'priority']
+                    }
+                  }
+                },
+                required: ['tasks', 'gentleMessage']
+              }
+            }
+          })
+        });
+
+        if (!res.ok) throw new Error('API Error');
+        const data = await res.json();
+        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+
+        if (Array.isArray(parsed.tasks)) {
+          const created = parsed.tasks.map((t, i) => ({
+            id: `gm-${Date.now()}-${i}`,
+            title: t.title,
+            microStep: t.microStep,
+            estMinutes: t.estMinutes || 15,
+            priority: t.priority || 'medium',
+            completed: false
+          }));
+          state.tasks = [...created, ...state.tasks];
+          state.focusTaskId = created[0]?.id || state.focusTaskId;
+        }
+        if (parsed.gentleMessage) state.gentleMessage = parsed.gentleMessage;
+
+        inputEl.value = '';
+        saveState();
+        renderAll();
+        showToast('قدم‌ها با موفقیت آماده شدند!', 'success');
+      } catch (e) {
+        showToast('خطا در دریافت پاسخ از Gemini. کلید API یا اینترنت را بررسی کن.', 'error');
+      } finally {
+        btn.disabled = false;
+        document.getElementById('aiBtnText').textContent = 'خرد کردن و چیدمان با Gemini';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      renderTimer();
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      pullFromCloudIfConfigured();
+      setInterval(pullFromCloudIfConfigured, 8000);
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      document.querySelectorAll('.preset-min').forEach(b => {
+        b.addEventListener('click', () => {
+          if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+          document.getElementById('focusStartPauseBtn').textContent = 'شروع فوکوس';
+          focusSeconds = Number(b.dataset.minutes) * 60;
+          renderTimer();
+        });
+      });
+
+      document.getElementById('focusStartPauseBtn').addEventListener('click', toggleFocusTimer);
+      document.getElementById('focusResetBtn').addEventListener('click', () => {
+        if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+        document.getElementById('focusStartPauseBtn').textContent = 'شروع فوکوس';
+        focusSeconds = 20 * 60;
+        renderTimer();
+      });
+
+      document.getElementById('skipCurrentTaskBtn').addEventListener('click', () => {
+        const pending = state.tasks.filter(t => !t.completed);
+        if (pending.length <= 1) return;
+        const idx = pending.findIndex(t => t.id === state.focusTaskId);
+        state.focusTaskId = pending[(idx + 1) % pending.length].id;
+        renderNowFocus();
+      });
+
+      document.getElementById('aiOrganizeBtn').addEventListener('click', organizeWithGemini);
+
+      document.getElementById('manualTaskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('newTaskTitle').value.trim();
+        if (!title) return;
+        const microStep = document.getElementById('newTaskMicroStep').value.trim();
+        const estMinutes = Number(document.getElementById('newTaskEstMin').value) || 15;
+        const item = {
+          id: `m-${Date.now()}`,
+          title,
+          microStep,
+          estMinutes,
+          priority: 'medium',
+          completed: false
+        };
+        state.tasks.unshift(item);
+        if (!state.focusTaskId) state.focusTaskId = item.id;
+        document.getElementById('newTaskTitle').value = '';
+        document.getElementById('newTaskMicroStep').value = '';
+        document.getElementById('newTaskEstMin').value = '';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('taskListContainer').addEventListener('click', e => {
+        const toggleId = e.target.closest('[data-toggle]')?.dataset.toggle;
+        const delId = e.target.closest('[data-del]')?.dataset.del;
+        if (toggleId) {
+          const t = state.tasks.find(x => x.id === toggleId);
+          if (t) {
+            t.completed = !t.completed;
+            if (t.completed && state.focusTaskId === t.id) state.focusTaskId = null;
+            saveState();
+            renderAll();
+          }
+        } else if (delId) {
+          state.tasks = state.tasks.filter(x => x.id !== delId);
+          if (state.focusTaskId === delId) state.focusTaskId = null;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.filter = tab.dataset.filter;
+          document.querySelectorAll('.filter-tab').forEach(t => {
+            t.className = 'filter-tab px-3 py-1.5 rounded-xl text-xs font-bold text-slate-500 cursor-pointer';
+          });
+          tab.className = 'filter-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-indigo-500 cursor-pointer';
+          renderTasks();
+        });
+      });
+
+      document.getElementById('clearCompletedBtn').addEventListener('click', () => {
+        state.tasks = state.tasks.filter(t => !t.completed);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('resetDayBtn').addEventListener('click', () => {
+        state.tasks = state.tasks.filter(t => !t.completed);
+        saveState();
+        renderAll();
+        showToast('کارهای باقی‌مانده برای روز جدید نگه داشته شدند.', 'info');
+      });
+
+      // ورودی صوتی
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        const rec = new SpeechRec();
+        rec.lang = 'fa-IR';
+        document.getElementById('voiceInputBtn').addEventListener('click', () => {
+          document.getElementById('voiceStatusText').textContent = 'در حال گوش دادن...';
+          rec.start();
+        });
+        rec.onresult = ev => {
+          const txt = ev.results[0][0].transcript;
+          const el = document.getElementById('aiInputText');
+          el.value = el.value ? `${el.value} ${txt}` : txt;
+        };
+        rec.onend = () => {
+          document.getElementById('voiceStatusText').textContent = 'پیشنهاد: قدم اول هر کار را کوتاه و بدون فشار بنویس.';
+        };
+      }
+
+      // مودال تنظیمات
+      const modal = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('geminiKeyInput').value = state.settings.geminiApiKey || '';
+        document.getElementById('firebaseUrlInput').value = state.settings.firebaseUrl || '';
+        document.getElementById('syncRoomInput').value = state.settings.syncRoom || '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.settings.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
+        state.settings.firebaseUrl = document.getElementById('firebaseUrlInput').value.trim();
+        state.settings.syncRoom = document.getElementById('syncRoomInput').value.trim();
+        saveState();
+        pullFromCloudIfConfigured();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('تنظیمات ذخیره شد.', 'success');
+      });
+    });
+  </script>
+</body>
+</html>
