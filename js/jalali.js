@@ -121,3 +121,9 @@ export function calcSleepDurationMinutes(sleepHHMM, wakeHHMM) {
   if (end <= start) end += 24 * 60;
   return end - start;
 }
+```[cite: 23]
+
+### Commit Message برای `js/jalali.js`
+
+```text
+chore(jalali): ensure full Jalali calendar and Persian formatting utilities are up to date
