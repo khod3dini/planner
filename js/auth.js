@@ -1,6 +1,6 @@
 import {
   store, SESSION_KEY, SESSIONS_LOG_KEY, LEGACY_KEYS,
-  GRADE_TRACKS, getTrackLabel,
+  GRADE_TRACKS, getTrackLabel, getActiveItems,
   createDefaultStudentPlannerData, mergeDailyLogs, mergeById,
   validateUsernameOrEmail, createPasswordCredentials, verifyUserPassword
 } from './storage.js';
@@ -248,7 +248,7 @@ export function openAccountModal(onToast) {
   } else if (user.role === 'counselor') {
     studentSection.classList.add('hidden');
     counselorSection.classList.remove('hidden');
-    renderAccountCounselorLinks(onToast);
+    renderAccountCounselorLinks();
   } else {
     studentSection.classList.add('hidden');
     counselorSection.classList.add('hidden');
@@ -289,12 +289,41 @@ function renderAccountCounselorLinks() {
   }).join('');
 }
 
+export function getGlobalNotificationsForUser(user) {
+  if (!user) return [];
+  const broadcasts = getActiveItems(store.accountsDB.systemConfig?.broadcasts || []);
+  const dismissed = new Set(user.plannerData?.dismissedBroadcastIds || user.dismissedBroadcastIds || []);
+  return broadcasts
+    .filter(bc => !dismissed.has(bc.id))
+    .filter(bc => bc.targetRole === 'all' || bc.targetRole === user.role)
+    .map(bc => ({
+      id: bc.id,
+      isBroadcast: true,
+      title: `📢 ${bc.text}`,
+      time: bc.createdAt ? new Date(bc.createdAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) : '',
+      jalaliDate: bc.createdAt ? new Date(bc.createdAt).toLocaleDateString('fa-IR') : 'اعلان مدیریت',
+      read: false
+    }));
+}
+
 export function renderCounselorDashboard() {
   const counselor = store.currentUser;
   if (!counselor || counselor.role !== 'counselor') return;
 
   document.getElementById('counselorNameBadge').textContent = counselor.fullName;
   document.getElementById('counselorHeaderDate').textContent = formatJalaliFull(getTodayISO());
+
+  // نوتیف‌های سراسری مخصوص مشاور
+  const cBadge = document.getElementById('counselorNotifBadgeCount');
+  const cBroadcasts = getGlobalNotificationsForUser(counselor);
+  if (cBadge) {
+    if (cBroadcasts.length > 0) {
+      cBadge.classList.remove('hidden');
+      cBadge.textContent = toPersianDigits(cBroadcasts.length);
+    } else {
+      cBadge.classList.add('hidden');
+    }
+  }
 
   const listEl = document.getElementById('counselorStudentsList');
   const linked = Array.isArray(counselor.linkedStudents) ? counselor.linkedStudents : [];
@@ -350,7 +379,7 @@ function renderSelectedStudentForCounselor(username) {
   const trackLabel = getTrackLabel(stu.gradeTrack || pd.gradeTrack || '12_math');
   const todayISO = getTodayISO();
   const todayLog = pd.dailyLogs[todayISO] || {};
-  const goalMins = Number(pd.dailyStudyGoalMinutes) || 180;
+  const goalMins = Number(todayLog.studyGoalMinutes || pd.dailyStudyGoalMinutes) || 180;
 
   let weekStudyMins = 0;
   let weekTests = 0;
@@ -362,12 +391,14 @@ function renderSelectedStudentForCounselor(username) {
     const iso = dateObjToISO(d);
     const lg = pd.dailyLogs[iso] || {};
     const mins = Number(lg.studyMinutes) || 0;
-    const activeSes = Array.isArray(lg.studySessions) ? lg.studySessions.filter(x => !x.deleted) : [];
-    const tests = activeSes.reduce((s, x) => s + (Number(x.testCount) || 0), 0);
+    const activePlan = getActiveItems(lg.studyPlan).filter(p => p.status === 'completed');
+    const activeSes = getActiveItems(lg.studySessions);
+    const tests = activePlan.reduce((s, x) => s + (Number(x.testCount) || 0), 0) +
+                  activeSes.reduce((s, x) => s + (Number(x.testCount) || 0), 0);
     weekStudyMins += mins;
     weekTests += tests;
 
-    const activeTasks = Array.isArray(lg.tasks) ? lg.tasks.filter(t => !t.deleted) : [];
+    const activeTasks = getActiveItems(lg.tasks);
     const tasksTotal = activeTasks.length;
     const tasksDone = activeTasks.filter(t => t.completed).length;
     const schText = lg.school === true ? '✅ رفت' : (lg.school === false ? '❌ نرفت' : '—');
@@ -385,14 +416,14 @@ function renderSelectedStudentForCounselor(username) {
     `);
   }
 
-  const todaySessions = Array.isArray(todayLog.studySessions) ? todayLog.studySessions.filter(x => !x.deleted) : [];
+  const todayPlanCompleted = getActiveItems(todayLog.studyPlan).filter(p => p.status === 'completed');
 
   container.innerHTML = `
     <div class="space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/60 dark:border-slate-800">
         <div>
           <h3 class="text-base font-black">${escapeHtml(stu.fullName)} <span class="text-xs font-bold text-indigo-400">(${escapeHtml(trackLabel)})</span></h3>
-          <p class="text-[11px] text-slate-400">کد اتصال: <span dir="ltr" class="font-bold">${escapeHtml(stu.shareCode || '')}</span> • هدف مطالعه روزانه: ${toPersianDigits(goalMins)} دقیقه</p>
+          <p class="text-[11px] text-slate-400">کد اتصال: <span dir="ltr" class="font-bold">${escapeHtml(stu.shareCode || '')}</span> • هدف مطالعه امروز: ${toPersianDigits(goalMins)} دقیقه</p>
         </div>
       </div>
 
@@ -416,13 +447,13 @@ function renderSelectedStudentForCounselor(username) {
       </div>
 
       <div class="space-y-2">
-        <h4 class="text-xs font-extrabold text-slate-400">📚 ریز پارت‌های درسی امروز</h4>
-        ${todaySessions.length === 0
-          ? '<p class="text-xs text-slate-400">امروز پارت درسی ثبت نشده است.</p>'
-          : `<ul class="space-y-1.5">${todaySessions.map(s => `
+        <h4 class="text-xs font-extrabold text-slate-400">📚 گزارش مطالعه امروز</h4>
+        ${todayPlanCompleted.length === 0
+          ? '<p class="text-xs text-slate-400">امروز مطالعه تکمیل‌شده‌ای ثبت نشده است.</p>'
+          : `<ul class="space-y-1.5">${todayPlanCompleted.map(s => `
               <li class="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 text-xs flex flex-wrap items-center justify-between gap-2">
                 <span class="font-bold">${escapeHtml(s.subjectName)} — <span class="text-indigo-400">${escapeHtml(s.studyType || 'مطالعه')}</span> ${s.topic ? `(${escapeHtml(s.topic)})` : ''}</span>
-                <span class="font-extrabold text-emerald-400">${toPersianDigits(s.minutes)} دقیقه ${s.testCount ? `• ${toPersianDigits(s.testCount)} تست` : ''}</span>
+                <span class="font-extrabold text-emerald-400">${toPersianDigits(s.actualMinutes || 0)} دقیقه ${s.testCount ? `• ${toPersianDigits(s.testCount)} تست` : ''}</span>
               </li>
             `).join('')}</ul>`
         }
@@ -571,7 +602,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
         return;
       }
 
-      // انتقال رمزهای قدیمی به ستون‌های جداگانه passwordHash و passwordSalt
       if (!user.passwordHash || !user.passwordSalt) {
         const creds = await createPasswordCredentials(password);
         user.passwordHash = creds.passwordHash;
@@ -761,7 +791,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     onToast('اتصال دانش‌آموز قطع شد.', 'info');
   });
 
-  // مدیریت نشست‌ها (حذف نشست‌های قبلی یا بستن سایر نشست‌ها)
+  // مدیریت نشست‌ها
   document.getElementById('accSessionsListContainer')?.addEventListener('click', e => {
     const revokeId = e.target.closest('[data-revoke-session]')?.dataset.revokeSession;
     const user = store.currentUser;
