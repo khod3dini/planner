@@ -121,13 +121,3 @@ export function calcSleepDurationMinutes(sleepHHMM, wakeHHMM) {
   if (end <= start) end += 24 * 60;
   return end - start;
 }
-```[cite: 22]
-
-3. در مرورگر **`Ctrl + Shift + R`** بزن تا کش قدیمی پاک شود؛ خطای ۴۰۴ روی `favicon.ico` هم بی‌اهمیت است و روی عملکرد سایت اثر نمی‌گذارد[cite: 30].
-
----
-
-### Commit Message برای `js/jalali.js`
-
-```text
-fix(jalali): remove stray trailing characters causing syntax error in jalali.js
