@@ -1,10 +1,11 @@
 import { getTodayISO, jalaliToISO, isoToJalaliObj } from './jalali.js';
 
-export const ACCOUNTS_DB_KEY = 'adhd_planner_accounts_db_v3';
-export const SESSION_KEY = 'adhd_planner_active_session_v3';
-export const SESSIONS_LOG_KEY = 'adhd_planner_sessions_history_v3';
+export const ACCOUNTS_DB_KEY = 'adhd_planner_accounts_db_v4';
+export const SESSION_KEY = 'adhd_planner_active_session_v4';
+export const SESSIONS_LOG_KEY = 'adhd_planner_sessions_history_v4';
 export const GLOBAL_CONFIG_KEY = 'adhd_planner_global_cfg_v2';
 export const LEGACY_KEYS = [
+  'adhd_planner_accounts_db_v3',
   'adhd_planner_accounts_db_v2',
   'adhd_planner_github_accounts_db_v1',
   'adhd_personal_planner_persistent_store',
@@ -130,12 +131,37 @@ export function getTrackLabel(trackId = '12_math') {
   return (GRADE_TRACKS[trackId] || GRADE_TRACKS['12_math']).label;
 }
 
-export const CATEGORIES = {
-  study: { label: '📚 درس', badge: 'bg-emerald-500/15 text-emerald-400' },
-  music: { label: '🎵 موزیک', badge: 'bg-purple-500/15 text-purple-400' },
-  out: { label: '🚶 بیرون', badge: 'bg-sky-500/15 text-sky-400' },
-  content: { label: '🎬 محتوا', badge: 'bg-pink-500/15 text-pink-400' },
-  general: { label: '⚡ روزمره', badge: 'bg-amber-500/15 text-amber-400' }
+// دسته‌بندی‌های پایه و پیشنهادی + پالت رنگ
+export const COLOR_PALETTES = {
+  emerald: { label: 'سبز زمردی', badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', dot: 'bg-emerald-400' },
+  purple: { label: 'بنفش', badge: 'bg-purple-500/15 text-purple-400 border-purple-500/30', dot: 'bg-purple-400' },
+  sky: { label: 'آبی آسمانی', badge: 'bg-sky-500/15 text-sky-400 border-sky-500/30', dot: 'bg-sky-400' },
+  pink: { label: 'صورتی', badge: 'bg-pink-500/15 text-pink-400 border-pink-500/30', dot: 'bg-pink-400' },
+  amber: { label: 'کهربایی', badge: 'bg-amber-500/15 text-amber-400 border-amber-500/30', dot: 'bg-amber-400' },
+  rose: { label: 'قرمز رز', badge: 'bg-rose-500/15 text-rose-400 border-rose-500/30', dot: 'bg-rose-400' },
+  indigo: { label: 'نیلی', badge: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30', dot: 'bg-indigo-400' },
+  teal: { label: 'فیروزه‌ای', badge: 'bg-teal-500/15 text-teal-400 border-teal-500/30', dot: 'bg-teal-400' }
+};
+
+export const BASE_CATEGORIES = {
+  study: { id: 'study', name: 'درس', icon: '📚', color: 'emerald', badge: COLOR_PALETTES.emerald.badge },
+  general: { id: 'general', name: 'روزمره', icon: '⚡', color: 'amber', badge: COLOR_PALETTES.amber.badge }
+};
+
+export const SUGGESTED_CATEGORIES = [
+  { id: 'music', name: 'موسیقی', icon: '🎵', color: 'purple' },
+  { id: 'out', name: 'بیرون رفتن', icon: '🚶', color: 'sky' },
+  { id: 'food', name: 'خوردن و تغذیه', icon: '🍽️', color: 'teal' },
+  { id: 'content', name: 'محتوا و ادیت', icon: '🎬', color: 'pink' },
+  { id: 'sport', name: 'ورزش و باشگاه', icon: '🏋️', color: 'rose' },
+  { id: 'rest', name: 'استراحت و ریکاوری', icon: '🛋️', color: 'indigo' }
+];
+
+export const PRIORITY_LEVELS = {
+  4: { level: 4, label: 'اولویت ۴ (فوری و حیاتی)', short: 'سطح ۴ 🔥', badge: 'bg-rose-500/20 text-rose-300 border border-rose-500/35' },
+  3: { level: 3, label: 'اولویت ۳ (مهم)', short: 'سطح ۳ ⚡', badge: 'bg-amber-500/20 text-amber-300 border border-amber-500/35' },
+  2: { level: 2, label: 'اولویت ۲ (متوسط)', short: 'سطح ۲ 🔹', badge: 'bg-sky-500/20 text-sky-300 border border-sky-500/35' },
+  1: { level: 1, label: 'اولویت ۱ (عادی)', short: 'سطح ۱ ▫️', badge: 'bg-slate-500/20 text-slate-300 border border-slate-500/35' }
 };
 
 export function normalizeUsername(raw = '') {
@@ -220,6 +246,7 @@ export function createDefaultStudentPlannerData(defaultGoalMinutes = 180, gradeT
     dailyStudyGoalMinutes: Number(defaultGoalMinutes) || 180,
     schoolStartTime: '07:00',
     schoolEndTime: '15:00',
+    customCategories: [],
     lastUpdated: now,
     dailyLogs: {},
     ideas: [
@@ -232,11 +259,11 @@ export function createDefaultStudentPlannerData(defaultGoalMinutes = 180, gradeT
       { id: 'rem-1', title: '💧 آب خوردن', type: 'interval', intervalHours: 2, exactTime: '', days: [0,1,2,3,4,5,6], enabled: true, lastTriggeredAt: 0, updatedAt: now },
       { id: 'rem-2', title: '🎬 ادیت ویدیو / تیک‌تاک', type: 'time', intervalHours: 2, exactTime: '19:00', days: [6,1,3], enabled: true, lastTriggeredAt: 0, updatedAt: now }
     ],
-    notifications: []
+    notifications: [],
+    dismissedBroadcastIds: []
   };
 }
 
-// ادغام لیست‌های دارای id با پشتیبانی از مهر زمان تغییر (updatedAt) و حذف منطقی (deleted / deletedAt)
 export function mergeById(primaryArr = [], secondaryArr = []) {
   const map = new Map();
   const applyItem = item => {
@@ -270,36 +297,32 @@ export function mergeDailyLogs(localLogs = {}, remoteLogs = {}) {
   allDates.forEach(dateKey => {
     const loc = localLogs?.[dateKey];
     const rem = remoteLogs?.[dateKey];
+    const normalizeDay = src => ({
+      school: src.school ?? null,
+      schoolUpdatedAt: Number(src.schoolUpdatedAt) || 0,
+      sleepTime: src.sleepTime || '',
+      wakeTime: src.wakeTime || '',
+      sleepMinutes: Number(src.sleepMinutes) || 0,
+      sleepUpdatedAt: Number(src.sleepUpdatedAt) || 0,
+      plannedSleepStart: src.plannedSleepStart || '',
+      plannedSleepEnd: src.plannedSleepEnd || '',
+      plannedSleepUpdatedAt: Number(src.plannedSleepUpdatedAt) || 0,
+      studyGoalMinutes: src.studyGoalMinutes !== undefined && src.studyGoalMinutes !== null ? Number(src.studyGoalMinutes) : null,
+      studyGoalUpdatedAt: Number(src.studyGoalUpdatedAt) || 0,
+      studyMinutes: Number(src.studyMinutes) || 0,
+      studySessions: Array.isArray(src.studySessions) ? src.studySessions : [],
+      studyPlan: Array.isArray(src.studyPlan) ? src.studyPlan : [],
+      freeHours: Number(src.freeHours) || 0,
+      tasks: Array.isArray(src.tasks) ? src.tasks : [],
+      scheduleBlocks: Array.isArray(src.scheduleBlocks) ? src.scheduleBlocks : []
+    });
+
     if (!loc && rem) {
-      result[dateKey] = {
-        school: rem.school ?? null,
-        schoolUpdatedAt: Number(rem.schoolUpdatedAt) || 0,
-        sleepTime: rem.sleepTime || '',
-        wakeTime: rem.wakeTime || '',
-        sleepMinutes: Number(rem.sleepMinutes) || 0,
-        sleepUpdatedAt: Number(rem.sleepUpdatedAt) || 0,
-        studyMinutes: Number(rem.studyMinutes) || 0,
-        studySessions: Array.isArray(rem.studySessions) ? rem.studySessions : [],
-        freeHours: Number(rem.freeHours) || 0,
-        tasks: Array.isArray(rem.tasks) ? rem.tasks : [],
-        scheduleBlocks: Array.isArray(rem.scheduleBlocks) ? rem.scheduleBlocks : []
-      };
+      result[dateKey] = normalizeDay(rem);
       return;
     }
     if (loc && !rem) {
-      result[dateKey] = {
-        school: loc.school ?? null,
-        schoolUpdatedAt: Number(loc.schoolUpdatedAt) || 0,
-        sleepTime: loc.sleepTime || '',
-        wakeTime: loc.wakeTime || '',
-        sleepMinutes: Number(loc.sleepMinutes) || 0,
-        sleepUpdatedAt: Number(loc.sleepUpdatedAt) || 0,
-        studyMinutes: Number(loc.studyMinutes) || 0,
-        studySessions: Array.isArray(loc.studySessions) ? loc.studySessions : [],
-        freeHours: Number(loc.freeHours) || 0,
-        tasks: Array.isArray(loc.tasks) ? loc.tasks : [],
-        scheduleBlocks: Array.isArray(loc.scheduleBlocks) ? loc.scheduleBlocks : []
-      };
+      result[dateKey] = normalizeDay(loc);
       return;
     }
 
@@ -316,8 +339,17 @@ export function mergeDailyLogs(localLogs = {}, remoteLogs = {}) {
     const remSlpTs = Number(rem.sleepUpdatedAt) || 0;
     const sleepWinner = locSlpTs >= remSlpTs ? loc : rem;
 
+    const locPlanSlpTs = Number(loc.plannedSleepUpdatedAt) || 0;
+    const remPlanSlpTs = Number(rem.plannedSleepUpdatedAt) || 0;
+    const planSleepWinner = locPlanSlpTs >= remPlanSlpTs ? loc : rem;
+
+    const locGoalTs = Number(loc.studyGoalUpdatedAt) || 0;
+    const remGoalTs = Number(rem.studyGoalUpdatedAt) || 0;
+    const goalWinner = locGoalTs >= remGoalTs ? loc : rem;
+
     const mergedTasks = mergeById(loc.tasks, rem.tasks);
     const mergedSessions = mergeById(loc.studySessions, rem.studySessions);
+    const mergedStudyPlan = mergeById(loc.studyPlan, rem.studyPlan);
     const mergedBlocks = mergeById(loc.scheduleBlocks, rem.scheduleBlocks);
 
     const activeSessions = getActiveItems(mergedSessions);
@@ -330,8 +362,14 @@ export function mergeDailyLogs(localLogs = {}, remoteLogs = {}) {
       wakeTime: sleepWinner.wakeTime || '',
       sleepMinutes: Number(sleepWinner.sleepMinutes) || 0,
       sleepUpdatedAt: Math.max(locSlpTs, remSlpTs),
+      plannedSleepStart: planSleepWinner.plannedSleepStart || '',
+      plannedSleepEnd: planSleepWinner.plannedSleepEnd || '',
+      plannedSleepUpdatedAt: Math.max(locPlanSlpTs, remPlanSlpTs),
+      studyGoalMinutes: goalWinner.studyGoalMinutes !== undefined && goalWinner.studyGoalMinutes !== null ? Number(goalWinner.studyGoalMinutes) : null,
+      studyGoalUpdatedAt: Math.max(locGoalTs, remGoalTs),
       studyMinutes: computedStudyMins,
       studySessions: mergedSessions,
+      studyPlan: mergedStudyPlan,
       freeHours: (loc.freeHours !== undefined && loc.freeHours !== null) ? Number(loc.freeHours) : (Number(rem.freeHours) || 0),
       tasks: mergedTasks,
       scheduleBlocks: mergedBlocks
@@ -356,7 +394,11 @@ function sbHeaders(prefer = '') {
 export const store = {
   accountsDB: {
     users: {},
-    systemConfig: { defaultStudyGoalMinutes: 180, broadcastMessage: '' },
+    systemConfig: {
+      defaultStudyGoalMinutes: 180,
+      broadcastMessage: '',
+      broadcasts: []
+    },
     updatedAt: 0
   },
   globalConfig: { theme: 'dark' },
@@ -369,7 +411,7 @@ export const store = {
     } catch (e) {}
 
     try {
-      const rawDb = localStorage.getItem(ACCOUNTS_DB_KEY) || localStorage.getItem('adhd_planner_accounts_db_v2');
+      const rawDb = localStorage.getItem(ACCOUNTS_DB_KEY) || localStorage.getItem('adhd_planner_accounts_db_v3');
       if (rawDb) {
         const parsed = JSON.parse(rawDb);
         if (parsed && parsed.users) {
@@ -377,7 +419,8 @@ export const store = {
             users: parsed.users,
             systemConfig: {
               defaultStudyGoalMinutes: Number(parsed.systemConfig?.defaultStudyGoalMinutes) || 180,
-              broadcastMessage: parsed.systemConfig?.broadcastMessage || ''
+              broadcastMessage: parsed.systemConfig?.broadcastMessage || '',
+              broadcasts: Array.isArray(parsed.systemConfig?.broadcasts) ? parsed.systemConfig.broadcasts : []
             },
             updatedAt: Number(parsed.updatedAt) || 0
           };
@@ -410,6 +453,27 @@ export const store = {
   async saveAndSync(onToast) {
     this.saveAccountsLocal();
     await this.syncWithSupabase(onToast, false);
+  },
+
+  parseBroadcastsFromConfigRow(c) {
+    const rawMsg = String(c.broadcast_message || '').trim();
+    if (rawMsg.startsWith('{') || rawMsg.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(rawMsg);
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && Array.isArray(parsed.broadcasts)) return parsed.broadcasts;
+      } catch (e) {}
+    }
+    if (rawMsg) {
+      return [{
+        id: `bc-legacy-${Number(c.updated_at) || 1}`,
+        text: rawMsg,
+        targetRole: 'all',
+        createdAt: Number(c.updated_at) || Date.now(),
+        updatedAt: Number(c.updated_at) || Date.now()
+      }];
+    }
+    return [];
   },
 
   async fetchRemoteFromSupabase() {
@@ -460,9 +524,11 @@ export const store = {
       if (Array.isArray(cfgRows) && cfgRows[0]) {
         const c = cfgRows[0];
         maxUpdated = Math.max(maxUpdated, Number(c.updated_at) || 0);
+        const broadcasts = this.parseBroadcastsFromConfigRow(c);
         systemConfig = {
           defaultStudyGoalMinutes: Number(c.default_study_goal_minutes) || 180,
-          broadcastMessage: c.broadcast_message || ''
+          broadcastMessage: '',
+          broadcasts
         };
       }
     }
@@ -513,6 +579,39 @@ export const store = {
     return true;
   },
 
+  async deleteUserFromSupabase(username) {
+    const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    if (!base || !SUPABASE_ANON_KEY || !username) return false;
+    const res = await fetch(`${base}/rest/v1/planner_users?username=eq.${encodeURIComponent(username)}`, {
+      method: 'DELETE',
+      headers: sbHeaders('return=minimal')
+    });
+    if (!res.ok) throw new Error(`Supabase user delete HTTP ${res.status}`);
+    return true;
+  },
+
+  async pushSystemConfigToSupabase() {
+    const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    if (!base || !SUPABASE_ANON_KEY) return false;
+    const nowTs = Date.now();
+    const cfg = this.accountsDB.systemConfig || { defaultStudyGoalMinutes: 180, broadcasts: [] };
+    const serializedBroadcasts = JSON.stringify({ broadcasts: cfg.broadcasts || [] });
+
+    const cfgRes = await fetch(`${base}/rest/v1/system_config?on_conflict=id`, {
+      method: 'POST',
+      headers: sbHeaders('resolution=merge-duplicates,return=minimal'),
+      body: JSON.stringify({
+        id: 'global',
+        default_study_goal_minutes: Number(cfg.defaultStudyGoalMinutes) || 180,
+        broadcast_message: serializedBroadcasts,
+        updated_at: nowTs
+      })
+    });
+    if (!cfgRes.ok) throw new Error(`Supabase config HTTP ${cfgRes.status}`);
+    this.saveAccountsLocal();
+    return true;
+  },
+
   async pushToSupabase() {
     const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
     if (!base || !SUPABASE_ANON_KEY) return false;
@@ -531,26 +630,23 @@ export const store = {
       if (!upRes.ok) throw new Error(`Supabase upsert HTTP ${upRes.status}`);
     }
 
-    const cfg = this.accountsDB.systemConfig || { defaultStudyGoalMinutes: 180, broadcastMessage: '' };
-    const cfgRes = await fetch(`${base}/rest/v1/system_config?on_conflict=id`, {
-      method: 'POST',
-      headers: sbHeaders('resolution=merge-duplicates,return=minimal'),
-      body: JSON.stringify({
-        id: 'global',
-        default_study_goal_minutes: Number(cfg.defaultStudyGoalMinutes) || 180,
-        broadcast_message: cfg.broadcastMessage || '',
-        updated_at: nowTs
-      })
-    });
-    if (!cfgRes.ok) throw new Error(`Supabase config HTTP ${cfgRes.status}`);
-
+    await this.pushSystemConfigToSupabase();
     return true;
   },
 
   mergeRemoteUsers(remoteDb) {
     if (!remoteDb || !remoteDb.users) return;
+
+    // حذف کاربرانی که در سرور حذف شده‌اند (اگر قبلاً از سرور گرفته شده بودند)
+    Object.keys(this.accountsDB.users).forEach(uname => {
+      if (!remoteDb.users[uname] && this.accountsDB.users[uname]._syncedFromRemote) {
+        delete this.accountsDB.users[uname];
+      }
+    });
+
     Object.keys(remoteDb.users).forEach(uname => {
       const rUser = remoteDb.users[uname];
+      rUser._syncedFromRemote = true;
       const lUser = this.accountsDB.users[uname];
       if (!lUser) {
         this.accountsDB.users[uname] = rUser;
@@ -559,6 +655,7 @@ export const store = {
         const rTs = Number(rUser.updatedAt || rUser.plannerData?.lastUpdated || 0);
         const localNewer = lTs >= rTs;
 
+        lUser._syncedFromRemote = true;
         lUser.fullName = localNewer ? (lUser.fullName || rUser.fullName) : (rUser.fullName || lUser.fullName);
         lUser.role = localNewer ? (lUser.role || rUser.role) : (rUser.role || lUser.role);
         lUser.passwordHash = localNewer ? (lUser.passwordHash || rUser.passwordHash) : (rUser.passwordHash || lUser.passwordHash);
@@ -591,6 +688,13 @@ export const store = {
             lUser.plannerData.countdowns = mergeById(lUser.plannerData.countdowns, rUser.plannerData.countdowns);
             lUser.plannerData.reminders = mergeById(lUser.plannerData.reminders, rUser.plannerData.reminders);
             lUser.plannerData.notifications = mergeById(lUser.plannerData.notifications, rUser.plannerData.notifications);
+            lUser.plannerData.customCategories = mergeById(lUser.plannerData.customCategories, rUser.plannerData.customCategories);
+            if (Array.isArray(rUser.plannerData.dismissedBroadcastIds)) {
+              lUser.plannerData.dismissedBroadcastIds = Array.from(new Set([
+                ...(lUser.plannerData.dismissedBroadcastIds || []),
+                ...rUser.plannerData.dismissedBroadcastIds
+              ]));
+            }
             if (!localNewer && rUser.plannerData.dailyStudyGoalMinutes) {
               lUser.plannerData.dailyStudyGoalMinutes = Number(rUser.plannerData.dailyStudyGoalMinutes);
             }
@@ -610,9 +714,14 @@ export const store = {
     });
 
     if (remoteDb.systemConfig) {
+      const mergedBroadcasts = mergeById(
+        this.accountsDB.systemConfig?.broadcasts || [],
+        remoteDb.systemConfig.broadcasts || []
+      );
       this.accountsDB.systemConfig = {
         defaultStudyGoalMinutes: Number(remoteDb.systemConfig.defaultStudyGoalMinutes) || this.accountsDB.systemConfig.defaultStudyGoalMinutes || 180,
-        broadcastMessage: remoteDb.systemConfig.broadcastMessage ?? this.accountsDB.systemConfig.broadcastMessage ?? ''
+        broadcastMessage: '',
+        broadcasts: mergedBroadcasts
       };
     }
 
