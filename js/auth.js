@@ -5,7 +5,7 @@ import {
   validateUsernameOrEmail, createPasswordCredentials, verifyUserPassword
 } from './storage.js';
 import {
-  formatJalaliFull, formatMinutesReadable, formatJalaliShort,
+  formatJalaliFull, formatMinutesReadable, formatJalaliShort, formatTime24, formatDateTime24,
   toPersianDigits, escapeHtml, getTodayISO, dateObjToISO, isoToDateObj
 } from './jalali.js';
 
@@ -179,7 +179,7 @@ export function renderAccountSessionsList(user) {
 
   container.innerHTML = history.map(ses => {
     const isCurrent = currentSes && ses.sessionId === currentSes.sessionId;
-    const timeStr = new Date(ses.loggedInAt).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' });
+    const timeStr = formatDateTime24(ses.loggedInAt);
     return `
       <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 text-xs">
         <div class="min-w-0">
@@ -202,7 +202,7 @@ export function renderAccountSessionsList(user) {
   }).join('');
 }
 
-export function openAccountModal(onToast) {
+export function openAccountModal() {
   const user = store.currentUser;
   if (!user) return;
 
@@ -229,10 +229,8 @@ export function openAccountModal(onToast) {
   }
 
   const session = getSavedSession();
-  const loginTimeText = session?.loggedInAt
-    ? new Date(session.loggedInAt).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' })
-    : 'نشست فعال';
-  document.getElementById('accSessionInfoText').textContent = `شناسه نشست: ${session?.sessionId || '—'} • ورود: ${loginTimeText}`;
+  const loginTimeText = session?.loggedInAt ? formatDateTime24(session.loggedInAt) : 'نشست فعال';
+  document.getElementById('accSessionInfoText').textContent = `شناسه نشست: ${session?.sessionId || '—'} • ورود (۲۴ ساعته): ${loginTimeText}`;
 
   const studentSection = document.getElementById('accStudentToolsSection');
   const counselorSection = document.getElementById('accCounselorToolsSection');
@@ -300,8 +298,8 @@ export function getGlobalNotificationsForUser(user) {
       id: bc.id,
       isBroadcast: true,
       title: `📢 ${bc.text}`,
-      time: bc.createdAt ? new Date(bc.createdAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) : '',
-      jalaliDate: bc.createdAt ? new Date(bc.createdAt).toLocaleDateString('fa-IR') : 'اعلان مدیریت',
+      time: bc.createdAt ? formatTime24(bc.createdAt) : '',
+      jalaliDate: bc.createdAt ? formatJalaliShort(dateObjToISO(new Date(bc.createdAt))) : 'اعلان مدیریت',
       read: false
     }));
 }
@@ -313,7 +311,6 @@ export function renderCounselorDashboard() {
   document.getElementById('counselorNameBadge').textContent = counselor.fullName;
   document.getElementById('counselorHeaderDate').textContent = formatJalaliFull(getTodayISO());
 
-  // نوتیف‌های سراسری مخصوص مشاور
   const cBadge = document.getElementById('counselorNotifBadgeCount');
   const cBroadcasts = getGlobalNotificationsForUser(counselor);
   if (cBadge) {
@@ -491,7 +488,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     });
   });
 
-  // ثبت‌نام
   document.getElementById('registerForm').addEventListener('submit', async e => {
     e.preventDefault();
     const fullName = document.getElementById('regFullNameInput').value.trim();
@@ -566,7 +562,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     }
   });
 
-  // ورود
   document.getElementById('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const userCheck = validateUsernameOrEmail(document.getElementById('loginUsernameInput').value);
@@ -639,7 +634,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     }
   });
 
-  // اتصال دانش‌آموز در پنل مشاور
   document.getElementById('addStudentToCounselorForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (!store.currentUser || store.currentUser.role !== 'counselor') return;
@@ -682,7 +676,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     onToast('اطلاعات دانش‌آموزان بروزرسانی شد ✓', 'success');
   });
 
-  // ویرایش نام نمایشی در حساب کاربری
   document.getElementById('accProfileForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const user = store.currentUser;
@@ -710,7 +703,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     onToast('نام پروفایل به‌روز شد ✓', 'success');
   });
 
-  // تغییر پایه و رشته تحصیلی دانش‌آموز در حساب کاربری
   document.getElementById('accSaveGradeTrackBtn')?.addEventListener('click', async () => {
     const user = store.currentUser;
     if (!user || user.role !== 'student') return;
@@ -727,7 +719,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     onToast(`پایه و رشته تحصیلی به «${getTrackLabel(newTrack)}» تغییر کرد ✓`, 'success');
   });
 
-  // تغییر رمز عبور با ذخیره جداگانه passwordHash و passwordSalt
   document.getElementById('accPasswordForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const user = store.currentUser;
@@ -769,7 +760,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     onToast('رمز عبور حساب شما با موفقیت تغییر کرد ✓', 'success');
   });
 
-  // بازتولید کد اتصال دانش‌آموز
   document.getElementById('regenerateStudentCodeBtn')?.addEventListener('click', async () => {
     const user = store.currentUser;
     if (!user || user.role !== 'student') return;
@@ -780,7 +770,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     onToast(`کد اتصال جدید ساخته شد: ${user.shareCode}`, 'success');
   });
 
-  // قطع اتصال دانش‌آموز در حساب مشاور
   document.getElementById('accCounselorLinkedList')?.addEventListener('click', async e => {
     const targetUsername = e.target.closest('[data-acc-unlink-stu]')?.dataset.accUnlinkStu;
     if (!targetUsername || !store.currentUser || store.currentUser.role !== 'counselor') return;
@@ -791,7 +780,6 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
     onToast('اتصال دانش‌آموز قطع شد.', 'info');
   });
 
-  // مدیریت نشست‌ها
   document.getElementById('accSessionsListContainer')?.addEventListener('click', e => {
     const revokeId = e.target.closest('[data-revoke-session]')?.dataset.revokeSession;
     const user = store.currentUser;
