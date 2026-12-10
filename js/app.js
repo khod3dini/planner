@@ -27,8 +27,6 @@ function openSettingsModal() {
   if (!store.currentUser || store.currentUser.role !== 'student') return;
   const pd = store.currentUser.plannerData || createDefaultStudentPlannerData();
   document.getElementById('geminiKeyInput').value = pd.geminiApiKey || '';
-  document.getElementById('settingsGistIdInput').value = store.globalConfig.gistId || '';
-  document.getElementById('settingsGithubTokenInput').value = store.globalConfig.githubToken || '';
   document.getElementById('studentShareCodeDisplay').textContent = store.currentUser.shareCode || '';
   const modal = document.getElementById('settingsModal');
   modal.classList.remove('hidden');
@@ -56,9 +54,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   tickClockAndReminders(showToast);
   setInterval(() => tickClockAndReminders(showToast), 1000);
 
-  if (store.globalConfig.gistId) {
-    await store.pullFromGithubGist(showToast);
-  }
+  await store.pullFromWorker();
 
   const savedUsername = localStorage.getItem(SESSION_KEY);
   if (savedUsername && store.accountsDB.users[savedUsername]) {
@@ -149,16 +145,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
     if (!store.currentUser || store.currentUser.role !== 'student') return;
     store.currentUser.plannerData.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
-    store.globalConfig.gistId = document.getElementById('settingsGistIdInput').value.trim();
-    store.globalConfig.githubToken = document.getElementById('settingsGithubTokenInput').value.trim();
-    store.saveGlobalConfig();
-
     modal.classList.add('hidden');
     modal.classList.remove('flex');
-
-    await store.pullFromGithubGist(showToast);
     await saveStudentState(showToast);
     renderAllStudent();
-    showToast('تنظیمات ذخیره و با GitHub همگام شد ✓', 'success');
+    showToast('تنظیمات ذخیره شد ✓', 'success');
   });
 });
