@@ -53,11 +53,15 @@ export function ensureDayEntry(dateStr = selectedDateISO) {
   return pd.dailyLogs[dateStr];
 }
 
-export async function saveStudentState(onToast) {
-  if (!store.currentUser || store.currentUser.role !== 'student') return;
+export function saveStudentState(onToast, immediatePush = false) {
+  if (!store.currentUser || store.currentUser.role !== 'student') return Promise.resolve();
   store.currentUser.plannerData.lastUpdated = Date.now();
   store.accountsDB.users[store.currentUser.username] = store.currentUser;
-  await store.saveAndSync(onToast);
+  if (immediatePush) {
+    return store.saveAndSync(onToast);
+  }
+  store.scheduleBackgroundPush(onToast);
+  return Promise.resolve();
 }
 
 export function pushNotification(title, playAudio = true, onToast) {
@@ -700,7 +704,7 @@ export function renderAllStudent() {
   renderTasks();
   renderIdeas();
   renderCountdowns();
-  renderCalendarView();
+  if (uiState.activeTab === 'logs') renderCalendarView();
   renderReminders();
   renderNotifications();
 }
@@ -735,10 +739,16 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
   });
 
   document.querySelectorAll('.main-tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchMainTab(btn.dataset.mainTab));
+    btn.addEventListener('click', () => {
+      switchMainTab(btn.dataset.mainTab);
+      if (btn.dataset.mainTab === 'logs') if (uiState.activeTab === 'logs') renderCalendarView();
+    });
   });
   document.querySelectorAll('[data-jump-tab]').forEach(btn => {
-    btn.addEventListener('click', () => switchMainTab(btn.dataset.jumpTab));
+    btn.addEventListener('click', () => {
+      switchMainTab(btn.dataset.jumpTab);
+      if (btn.dataset.jumpTab === 'logs') if (uiState.activeTab === 'logs') renderCalendarView();
+    });
   });
 
   document.getElementById('calendarWeeksContainer').addEventListener('click', e => {
@@ -751,7 +761,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
 
   document.getElementById('openNotifDrawerBtn').addEventListener('click', async () => {
     getStudentData().notifications.forEach(n => n.read = true);
-    await saveStudentState();
+    saveStudentState(onToast);
     renderNotifications();
     switchMainTab('reminders');
   });
@@ -814,7 +824,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     if (!t) return;
     t.completed = true;
     if (uiState.focusTaskId === taskId) uiState.focusTaskId = null;
-    await saveStudentState();
+    saveStudentState(onToast);
     renderAllStudent();
     onToast('انجام شد 👏', 'success');
   });
@@ -846,7 +856,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     const now = new Date();
     const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
     ensureDayEntry(selectedDateISO).sleepTime = hhmm;
-    await saveStudentState(); renderSleepAndFreeTime(); renderCalendarView();
+    saveStudentState(onToast); renderSleepAndFreeTime(); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast(`ساعت خواب ثبت شد: ${toPersianDigits(hhmm)}`, 'info');
   });
 
@@ -856,7 +866,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     const log = ensureDayEntry(selectedDateISO);
     log.wakeTime = hhmm;
     if (log.sleepTime) log.sleepMinutes = calcSleepDurationMinutes(log.sleepTime, log.wakeTime);
-    await saveStudentState(); renderSleepAndFreeTime(); renderCalendarView();
+    saveStudentState(onToast); renderSleepAndFreeTime(); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast(`ساعت بیداری ثبت شد: ${toPersianDigits(hhmm)}`, 'success');
   });
 
@@ -866,14 +876,14 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     const log = ensureDayEntry(selectedDateISO);
     log.sleepTime = s; log.wakeTime = w;
     log.sleepMinutes = calcSleepDurationMinutes(s, w);
-    await saveStudentState(); renderSleepAndFreeTime(); renderCalendarView();
+    saveStudentState(onToast); renderSleepAndFreeTime(); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast('ساعت خواب و بیداری ذخیره شد.', 'success');
   });
 
   document.getElementById('resetSleepBtn').addEventListener('click', async () => {
     const log = ensureDayEntry(selectedDateISO);
     log.sleepTime = ''; log.wakeTime = ''; log.sleepMinutes = 0;
-    await saveStudentState(); renderSleepAndFreeTime(); renderCalendarView();
+    saveStudentState(onToast); renderSleepAndFreeTime(); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast('ساعت خواب و بیداری این روز ریست شد ↺', 'info');
   });
 
@@ -882,7 +892,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     const val = Number(document.getElementById('dailyStudyGoalInput').value);
     if (!val || val < 10) return;
     getStudentData().dailyStudyGoalMinutes = val;
-    await saveStudentState();
+    saveStudentState(onToast);
     renderStudySection(ensureDayEntry(selectedDateISO));
     onToast('هدف مطالعه روزانه به‌روز شد ✓', 'success');
   });
@@ -900,7 +910,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     recalcDayStudyMinutes(log);
     document.getElementById('dashStudyMinutesInput').value = '';
     document.getElementById('dashStudyTopicInput').value = '';
-    await saveStudentState(); renderStudySection(log); renderCalendarView();
+    saveStudentState(onToast); renderStudySection(log); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast(`${toPersianDigits(minutes)} دقیقه ${sub.name} ثبت شد 📚`, 'success');
   });
 
@@ -919,7 +929,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     document.getElementById('fullStudyMinutesInput').value = '';
     document.getElementById('fullStudyCountInput').value = '';
     document.getElementById('fullStudyTopicInput').value = '';
-    await saveStudentState(); renderStudySection(log); renderCalendarView();
+    saveStudentState(onToast); renderStudySection(log); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast(`پارت درسی ${sub.name} ثبت شد ✓`, 'success');
   });
 
@@ -948,7 +958,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     log.studySessions.unshift({ id: `st-${Date.now()}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes: mins, testCount: 0, topic });
     recalcDayStudyMinutes(log);
     document.getElementById('swTopicInput').value = '';
-    await saveStudentState(); renderStudySection(log); renderCalendarView();
+    saveStudentState(onToast); renderStudySection(log); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast(`${toPersianDigits(mins)} دقیقه ${sub.name} ثبت شد ✓`, 'success');
   });
 
@@ -958,14 +968,14 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     const log = ensureDayEntry(selectedDateISO);
     log.studySessions = log.studySessions.filter(s => s.id !== delId);
     recalcDayStudyMinutes(log);
-    await saveStudentState(); renderStudySection(log); renderCalendarView();
+    saveStudentState(onToast); renderStudySection(log); if (uiState.activeTab === 'logs') renderCalendarView();
   });
 
   document.getElementById('saveFreeTimeBtn').addEventListener('click', async () => {
     const val = Number(document.getElementById('freeTimeHoursInput').value);
     if (isNaN(val) || val < 0) return;
     ensureDayEntry(selectedDateISO).freeHours = val;
-    await saveStudentState(); renderCalendarView();
+    saveStudentState(onToast); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast('تایم آزاد ثبت شد.', 'success');
   });
 
@@ -980,7 +990,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     dayEntry.tasks.unshift(item);
     if (!uiState.focusTaskId) uiState.focusTaskId = item.id;
     document.getElementById('quickDashTaskTitle').value = '';
-    await saveStudentState(); renderAllStudent();
+    saveStudentState(onToast); renderAllStudent();
   });
 
   document.getElementById('manualTaskForm').addEventListener('submit', async e => {
@@ -995,7 +1005,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     if (!uiState.focusTaskId) uiState.focusTaskId = item.id;
     document.getElementById('newTaskTitle').value = '';
     document.getElementById('newTaskEstMin').value = '';
-    await saveStudentState(); renderAllStudent();
+    saveStudentState(onToast); renderAllStudent();
   });
 
   async function handleTaskClick(e) {
@@ -1007,12 +1017,12 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
       if (t) {
         t.completed = !t.completed;
         if (t.completed && uiState.focusTaskId === t.id) uiState.focusTaskId = null;
-        await saveStudentState(); renderAllStudent();
+        saveStudentState(onToast); renderAllStudent();
       }
     } else if (delId) {
       dayEntry.tasks = dayEntry.tasks.filter(x => x.id !== delId);
       if (uiState.focusTaskId === delId) uiState.focusTaskId = null;
-      await saveStudentState(); renderAllStudent();
+      saveStudentState(onToast); renderAllStudent();
     }
   }
   document.getElementById('taskListContainer').addEventListener('click', handleTaskClick);
@@ -1033,7 +1043,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
   document.getElementById('clearCompletedBtn').addEventListener('click', async () => {
     const dayEntry = ensureDayEntry(selectedDateISO);
     dayEntry.tasks = dayEntry.tasks.filter(t => !t.completed);
-    await saveStudentState(); renderAllStudent();
+    saveStudentState(onToast); renderAllStudent();
   });
 
   document.getElementById('copyUnfinishedToTomorrowBtn').addEventListener('click', async () => {
@@ -1044,7 +1054,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     nextD.setDate(nextD.getDate() + 1);
     const nextEntry = ensureDayEntry(dateObjToISO(nextD));
     unfinished.forEach((t, idx) => nextEntry.tasks.unshift({ ...t, id: `cp-${Date.now()}-${idx}` }));
-    await saveStudentState();
+    saveStudentState(onToast);
     onToast(`${toPersianDigits(unfinished.length)} کار به روز بعد کپی شد.`, 'success');
   });
 
@@ -1056,7 +1066,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     if (!text) return;
     getStudentData().ideas.unshift({ id: `id-${Date.now()}`, text, tag: '', createdAtISO: getTodayISO() });
     inp.value = '';
-    await saveStudentState(); renderIdeas();
+    saveStudentState(onToast); renderIdeas();
     onToast('ایده در پارکینگ ایده‌ها ذخیره شد 💡', 'info');
   });
 
@@ -1068,7 +1078,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     if (!text) return;
     getStudentData().ideas.unshift({ id: `id-${Date.now()}`, text, tag: tagInp.value.trim(), createdAtISO: getTodayISO() });
     inp.value = ''; tagInp.value = '';
-    await saveStudentState(); renderIdeas();
+    saveStudentState(onToast); renderIdeas();
     onToast('ایده ثبت شد 💡', 'info');
   });
 
@@ -1077,7 +1087,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     if (!delId) return;
     const pd = getStudentData();
     pd.ideas = pd.ideas.filter(i => i.id !== delId);
-    await saveStudentState(); renderIdeas();
+    saveStudentState(onToast); renderIdeas();
   });
 
   // روزشمارها و تقویم
@@ -1090,7 +1100,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     const jd = Number(document.getElementById('cdJalaliDay').value);
     getStudentData().countdowns.unshift({ id: `cd-${Date.now()}`, title, targetDate: jalaliToISO(jy, jm, jd) });
     document.getElementById('countdownTitleInput').value = '';
-    await saveStudentState(); renderCountdowns();
+    saveStudentState(onToast); renderCountdowns();
   });
 
   document.getElementById('countdownGrid').addEventListener('click', async e => {
@@ -1098,7 +1108,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     if (!delId) return;
     const pd = getStudentData();
     pd.countdowns = pd.countdowns.filter(c => c.id !== delId);
-    await saveStudentState(); renderCountdowns();
+    saveStudentState(onToast); renderCountdowns();
   });
 
   document.getElementById('calendarMonthSelect').addEventListener('change', renderCalendarView);
@@ -1127,7 +1137,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
       id: `rem-${Date.now()}`, title, type, intervalHours, exactTime, days, enabled: true, lastTriggeredAt: Date.now()
     });
     document.getElementById('remTitleInput').value = '';
-    await saveStudentState(); renderReminders();
+    saveStudentState(onToast); renderReminders();
     onToast('ریمایندر ثبت شد.', 'success');
   });
 
@@ -1137,10 +1147,10 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     const pd = getStudentData();
     if (togId) {
       const r = pd.reminders.find(x => x.id === togId);
-      if (r) { r.enabled = !r.enabled; await saveStudentState(); renderReminders(); }
+      if (r) { r.enabled = !r.enabled; saveStudentState(onToast); renderReminders(); }
     } else if (delId) {
       pd.reminders = pd.reminders.filter(x => x.id !== delId);
-      await saveStudentState(); renderReminders();
+      saveStudentState(onToast); renderReminders();
     }
   });
 
@@ -1149,12 +1159,12 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     if (!delId) return;
     const pd = getStudentData();
     pd.notifications = pd.notifications.filter(n => n.id !== delId);
-    await saveStudentState(); renderNotifications();
+    saveStudentState(onToast); renderNotifications();
   });
 
   document.getElementById('clearAllNotifsBtn').addEventListener('click', async () => {
     getStudentData().notifications = [];
-    await saveStudentState(); renderNotifications();
+    saveStudentState(onToast); renderNotifications();
   });
 
   document.getElementById('dismissLiveBannerBtn').addEventListener('click', () => {
