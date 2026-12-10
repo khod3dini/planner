@@ -247,12 +247,12 @@ function renderSchoolCard() {
     btn.type = 'button';
     btn.className = `p-1 rounded-xl flex flex-col items-center text-[10px] font-bold cursor-pointer ${cellStyle} ${isSel ? 'ring-2 ring-indigo-500' : ''}`;
     btn.innerHTML = `<span>${weekLabels[i]}</span><span class="text-xs font-black">${statusIcon}</span>`;
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => {
       const targetLog = ensureDayEntry(iso);
       targetLog.school = targetLog.school === null ? true : (targetLog.school === true ? false : null);
-      await saveStudentState();
       renderSchoolCard();
-      renderCalendarView();
+      if (uiState.activeTab === 'logs') renderCalendarView();
+      saveStudentState(onToast);
     });
     strip.appendChild(btn);
   }
@@ -828,13 +828,17 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
   });
 
   // مدرسه
-  document.getElementById('schoolGoBtn').addEventListener('click', async () => {
+  document.getElementById('schoolGoBtn').addEventListener('click', () => {
     ensureDayEntry(selectedDateISO).school = true;
-    await saveStudentState(); renderSchoolCard(); renderCalendarView();
+    renderSchoolCard();
+    if (uiState.activeTab === 'logs') renderCalendarView();
+    saveStudentState(onToast);
   });
-  document.getElementById('schoolSkipBtn').addEventListener('click', async () => {
+  document.getElementById('schoolSkipBtn').addEventListener('click', () => {
     ensureDayEntry(selectedDateISO).school = false;
-    await saveStudentState(); renderSchoolCard(); renderCalendarView();
+    renderSchoolCard();
+    if (uiState.activeTab === 'logs') renderCalendarView();
+    saveStudentState(onToast);
   });
 
   // خواب و بیداری + دکمه ریست
