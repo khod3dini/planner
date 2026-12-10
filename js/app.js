@@ -1,9 +1,9 @@
-import { store, SESSION_KEY, createDefaultStudentPlannerData, mergeDailyLogs, mergeById } from './storage.js';
+import { store, SESSION_KEY, createDefaultStudentPlannerData } from './storage.js';
 import { getTodayISO } from './jalali.js';
 import { showMainView, openAuthScreen, renderCounselorDashboard, bindAuthEvents, migrateLegacyIntoStudent, openAccountModal, getSavedSession } from './auth.js';
 import { renderAdminDashboard, bindAdminEvents } from './admin.js';
 import { populateSubjectDropdowns } from './study.js';
-import { initJalaliCountdownSelects, renderAllStudent, bindPlannerEvents, tickClockAndReminders, saveStudentState, ensureDayEntry } from './planner.js';
+import { initJalaliCountdownSelects, renderAllStudent, bindPlannerEvents, tickClockAndReminders, ensureDayEntry } from './planner.js';
 
 function showToast(msg, type = 'info') {
   const colors = {
@@ -47,12 +47,13 @@ function applyActiveSessionView() {
   const savedUsername = session?.username;
   if (savedUsername && store.accountsDB.users[savedUsername]) {
     const user = store.accountsDB.users[savedUsername];
-    if (user.disabled) {
+    if (user.status === 'disabled' || user.disabled) {
       logoutSession();
-      showToast('این حساب کاربری غیرفعال شده است.', 'error');
+      showToast('این حساب کاربری توسط مدیر غیرفعال شده است.', 'error');
       return;
     }
     store.currentUser = user;
+    window.__plannerCurrentUser = user;
     if (user.role === 'admin') {
       showMainView('admin');
       renderAdminDashboard();
@@ -60,7 +61,12 @@ function applyActiveSessionView() {
       showMainView('counselor');
       renderCounselorDashboard();
     } else {
-      if (!user.plannerData) user.plannerData = createDefaultStudentPlannerData();
+      if (!user.plannerData) {
+        user.plannerData = createDefaultStudentPlannerData(
+          store.accountsDB.systemConfig?.defaultStudyGoalMinutes || 180,
+          user.gradeTrack || '12_math'
+        );
+      }
       migrateLegacyIntoStudent(user, showToast);
       renderSystemBroadcast();
       showMainView('student');
@@ -77,6 +83,11 @@ document.addEventListener('DOMContentLoaded', () => {
   populateSubjectDropdowns();
   initJalaliCountdownSelects();
 
+  window.addEventListener('planner:force-logout', () => {
+    logoutSession();
+    showToast('حساب کاربری شما غیرفعال شده است.', 'error');
+  });
+
   bindAuthEvents({
     onStudentLoginSuccess: () => {
       renderSystemBroadcast();
@@ -85,6 +96,10 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     onAdminLoginSuccess: () => {
       renderAdminDashboard();
+    },
+    onStudentTrackChanged: () => {
+      populateSubjectDropdowns();
+      renderAllStudent(showToast);
     },
     onToast: showToast
   });
@@ -140,41 +155,5 @@ document.addEventListener('DOMContentLoaded', () => {
     const code = store.currentUser?.shareCode || '';
     navigator.clipboard?.writeText(code);
     showToast(`کد اتصال ${code} کپی شد ✓`, 'success');
-  });
-
-  document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
-    const pd = store.currentUser?.plannerData || {};
-    const blob = new Blob([JSON.stringify(pd, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `planner-${store.currentUser?.username || 'backup'}-${getTodayISO()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('فایل پشتیبان دانلود شد ✓', 'success');
-  });
-
-  document.getElementById('importBackupInput')?.addEventListener('change', e => {
-    const file = e.target.files?.[0];
-    if (!file || !store.currentUser || store.currentUser.role !== 'student') return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try {
-        const imported = JSON.parse(ev.target.result);
-        const pd = store.currentUser.plannerData;
-        if (imported.dailyLogs) pd.dailyLogs = mergeDailyLogs(pd.dailyLogs, imported.dailyLogs);
-        if (Array.isArray(imported.ideas)) pd.ideas = mergeById(pd.ideas, imported.ideas);
-        if (Array.isArray(imported.countdowns)) pd.countdowns = mergeById(pd.countdowns, imported.countdowns);
-        if (Array.isArray(imported.reminders)) pd.reminders = mergeById(pd.reminders, imported.reminders);
-        if (imported.dailyStudyGoalMinutes) pd.dailyStudyGoalMinutes = Number(imported.dailyStudyGoalMinutes);
-        saveStudentState(showToast, true);
-        renderAllStudent(showToast);
-        showToast('فایل پشتیبان بازیابی و ادغام شد ✓', 'success');
-      } catch (err) {
-        showToast('فایل پشتیبان معتبر نیست.', 'error');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
   });
 });
