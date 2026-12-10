@@ -1,5 +1,5 @@
-import { store, createDefaultStudentPlannerData, getActiveItems } from './storage.js';
-import { formatJalaliFull, formatMinutesReadable, toPersianDigits, escapeHtml, getTodayISO } from './jalali.js';
+import { store, getActiveItems } from './storage.js';
+import { formatJalaliFull, formatMinutesReadable, formatDateTime24, toPersianDigits, escapeHtml, getTodayISO } from './jalali.js';
 
 let currentRoleFilter = 'all';
 
@@ -57,7 +57,6 @@ export function renderAdminDashboard() {
     </div>
   `;
 
-  // رندر لیست نوتیف‌های سراسری ارسال‌شده
   const bcListEl = document.getElementById('adminBroadcastsList');
   if (bcListEl) {
     const activeBroadcasts = getActiveItems(store.accountsDB.systemConfig.broadcasts);
@@ -70,15 +69,13 @@ export function renderAdminDashboard() {
       bcListEl.innerHTML = '<p class="text-xs text-slate-400 py-2">هنوز نوتیف سراسری ارسال نشده است.</p>';
     } else {
       bcListEl.innerHTML = activeBroadcasts.map(bc => {
-        const timeStr = bc.createdAt
-          ? new Date(bc.createdAt).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' })
-          : '';
+        const timeStr = bc.createdAt ? formatDateTime24(bc.createdAt) : '';
         return `
           <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3 text-xs">
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">${targetLabels[bc.targetRole] || 'همه کاربران'}</span>
-                ${timeStr ? `<span class="text-[10px] text-slate-400">${timeStr}</span>` : ''}
+                ${timeStr ? `<span class="text-[10px] text-slate-400" dir="ltr">${timeStr}</span>` : ''}
               </div>
               <p class="font-bold text-slate-100">${escapeHtml(bc.text)}</p>
             </div>
@@ -92,7 +89,6 @@ export function renderAdminDashboard() {
     }
   }
 
-  // پر کردن لیست مشاوران برای مدیریت اتصال‌ها
   const cSel = document.getElementById('adminCounselorSelect');
   const prevC = cSel.value;
   cSel.innerHTML = '';
@@ -111,7 +107,6 @@ export function renderAdminDashboard() {
     if (prevC && counselors.some(c => c.username === prevC)) cSel.value = prevC;
   }
 
-  // نمایش فهرست اتصال‌های مشاور و دانش‌آموز
   const linksBox = document.getElementById('adminLinksList');
   linksBox.innerHTML = '';
   const allPairs = [];
@@ -144,7 +139,6 @@ export function renderAdminDashboard() {
     });
   }
 
-  // جدول کاربران با فیلتر نقش
   const tbody = document.getElementById('adminUsersTableBody');
   tbody.innerHTML = '';
   const filteredUsers = allUsers.filter(u => currentRoleFilter === 'all' || u.role === currentRoleFilter);
@@ -199,7 +193,6 @@ export function bindAdminEvents({ onToast }) {
     onToast('اطلاعات پنل ادمین بروزرسانی شد ✓', 'success');
   });
 
-  // ذخیره هدف مطالعه پیش‌فرض سیستم
   document.getElementById('adminSystemSettingsForm').addEventListener('submit', async e => {
     e.preventDefault();
     const goalMins = Number(document.getElementById('adminDefaultStudyGoalInput').value) || 180;
@@ -209,7 +202,6 @@ export function bindAdminEvents({ onToast }) {
     onToast('هدف مطالعه پیش‌فرض سیستم ذخیره شد ✓', 'success');
   });
 
-  // ارسال نوتیف سراسری به گروه هدف (دانش‌آموزان / مشاوران / همه)
   document.getElementById('adminBroadcastForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const text = document.getElementById('adminBroadcastMsgInput').value.trim();
@@ -234,7 +226,6 @@ export function bindAdminEvents({ onToast }) {
     onToast('نوتیف سراسری ارسال و ثبت شد ✓', 'success');
   });
 
-  // حذف نوتیف سراسری
   document.getElementById('adminBroadcastsList')?.addEventListener('click', async e => {
     const delId = e.target.closest('[data-admin-del-broadcast]')?.dataset.adminDelBroadcast;
     if (!delId) return;
@@ -309,7 +300,6 @@ export function bindAdminEvents({ onToast }) {
     });
   });
 
-  // فعال/غیرفعال کردن و حذف کاربر با رفع کامل باگ همگام‌سازی
   document.getElementById('adminUsersTableBody').addEventListener('click', async e => {
     const toggleBtn = e.target.closest('[data-admin-toggle-user]');
     const deleteBtn = e.target.closest('[data-admin-delete-user]');
