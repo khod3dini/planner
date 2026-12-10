@@ -11,7 +11,8 @@ export const LEGACY_KEYS = [
   'adhd_personal_planner_v2'
 ];
 
-export const WORKER_API_URL = 'https://planner-sync.a-dinpoor7.workers.dev';
+export const SUPABASE_URL = 'https://mwucmagvjetbsbnfnxar.supabase.co';
+export const SUPABASE_ANON_KEY = 'sb_publishable_m9J-QNHsVPJDz0e1AQ1QHQ_q09p4_zp';
 
 export const GRADE12_MATH_SUBJECTS = [
   { id: 'hesaban2', name: 'حسابان ۲', icon: '📐' },
@@ -65,42 +66,62 @@ export function mergeById(primaryArr = [], secondaryArr = []) {
   return Array.from(map.values());
 }
 
-export function mergeDailyLogs(targetLogs = {}, sourceLogs = {}) {
-  const result = { ...targetLogs };
-  Object.keys(sourceLogs || {}).forEach(dateKey => {
-    const src = sourceLogs[dateKey];
-    if (!src || typeof src !== 'object') return;
-    if (!result[dateKey]) {
+export function mergeDailyLogs(localLogs = {}, remoteLogs = {}) {
+  const result = { ...remoteLogs };
+  Object.keys(localLogs || {}).forEach(dateKey => {
+    const loc = localLogs[dateKey];
+    if (!loc || typeof loc !== 'object') return;
+    const rem = remoteLogs?.[dateKey];
+    if (!rem || typeof rem !== 'object') {
       result[dateKey] = {
-        school: src.school ?? null,
-        sleepTime: src.sleepTime || '',
-        wakeTime: src.wakeTime || '',
-        sleepMinutes: Number(src.sleepMinutes) || 0,
-        studyMinutes: Number(src.studyMinutes) || 0,
-        studySessions: Array.isArray(src.studySessions) ? src.studySessions : [],
-        freeHours: Number(src.freeHours) || 0,
-        tasks: Array.isArray(src.tasks) ? src.tasks : []
+        school: loc.school ?? null,
+        sleepTime: loc.sleepTime || '',
+        wakeTime: loc.wakeTime || '',
+        sleepMinutes: Number(loc.sleepMinutes) || 0,
+        studyMinutes: Number(loc.studyMinutes) || 0,
+        studySessions: Array.isArray(loc.studySessions) ? loc.studySessions : [],
+        freeHours: Number(loc.freeHours) || 0,
+        tasks: Array.isArray(loc.tasks) ? loc.tasks : []
       };
     } else {
-      const tgt = result[dateKey];
-      if (tgt.school === null && src.school !== null && src.school !== undefined) tgt.school = src.school;
-      if (!tgt.sleepTime && src.sleepTime) tgt.sleepTime = src.sleepTime;
-      if (!tgt.wakeTime && src.wakeTime) tgt.wakeTime = src.wakeTime;
-      if (!tgt.sleepMinutes && src.sleepMinutes) tgt.sleepMinutes = Number(src.sleepMinutes);
-      if (!tgt.freeHours && src.freeHours) tgt.freeHours = Number(src.freeHours);
-      tgt.tasks = mergeById(tgt.tasks, src.tasks);
-      tgt.studySessions = mergeById(tgt.studySessions, src.studySessions);
-      if (tgt.studySessions.length > 0) {
-        tgt.studyMinutes = tgt.studySessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
-      } else {
-        tgt.studyMinutes = Math.max(Number(tgt.studyMinutes) || 0, Number(src.studyMinutes) || 0);
-      }
+      const schoolVal = (loc.school !== null && loc.school !== undefined) ? loc.school : (rem.school ?? null);
+      const sleepTimeVal = loc.sleepTime !== undefined ? loc.sleepTime : (rem.sleepTime || '');
+      const wakeTimeVal = loc.wakeTime !== undefined ? loc.wakeTime : (rem.wakeTime || '');
+      const sleepMinutesVal = (loc.sleepMinutes !== undefined && loc.sleepMinutes !== null) ? Number(loc.sleepMinutes) : (Number(rem.sleepMinutes) || 0);
+      const freeHoursVal = (loc.freeHours !== undefined && loc.freeHours !== null) ? Number(loc.freeHours) : (Number(rem.freeHours) || 0);
+
+      const mergedTasks = mergeById(loc.tasks, rem.tasks);
+      const mergedSessions = mergeById(loc.studySessions, rem.studySessions);
+      const computedStudyMins = mergedSessions.length > 0
+        ? mergedSessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0)
+        : Math.max(Number(loc.studyMinutes) || 0, Number(rem.studyMinutes) || 0);
+
+      result[dateKey] = {
+        school: schoolVal,
+        sleepTime: sleepTimeVal,
+        wakeTime: wakeTimeVal,
+        sleepMinutes: sleepMinutesVal,
+        studyMinutes: computedStudyMins,
+        studySessions: mergedSessions,
+        freeHours: freeHoursVal,
+        tasks: mergedTasks
+      };
     }
   });
   return result;
 }
 
 let pushDebounceTimer = null;
+
+function sbHeaders(prefer = '') {
+  const headers = {
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+    'Content-Type': 'application/json'
+  };
+  if (prefer) headers['Prefer'] = prefer;
+  return headers;
+}
 
 export const store = {
   accountsDB: {
@@ -154,13 +175,101 @@ export const store = {
     if (pushDebounceTimer) clearTimeout(pushDebounceTimer);
     pushDebounceTimer = setTimeout(() => {
       pushDebounceTimer = null;
-      this.pushToWorker(onToast);
+      this.syncWithSupabase(onToast, false);
     }, delayMs);
   },
 
   async saveAndSync(onToast) {
     this.saveAccountsLocal();
-    await this.pushToWorker(onToast);
+    await this.syncWithSupabase(onToast, false);
+  },
+
+  async fetchRemoteFromSupabase() {
+    const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    if (!base || !SUPABASE_ANON_KEY) return null;
+
+    const [usersRes, cfgRes] = await Promise.all([
+      fetch(`${base}/rest/v1/planner_users?select=*`, { headers: sbHeaders() }),
+      fetch(`${base}/rest/v1/system_config?id=eq.global&select=*`, { headers: sbHeaders() })
+    ]);
+
+    if (!usersRes.ok) throw new Error(`Supabase users HTTP ${usersRes.status}`);
+    const rows = await usersRes.json();
+
+    const usersObj = {};
+    let maxUpdated = 0;
+    (Array.isArray(rows) ? rows : []).forEach(r => {
+      if (!r || !r.username) return;
+      const uUpdated = Number(r.updated_at) || 0;
+      if (uUpdated > maxUpdated) maxUpdated = uUpdated;
+      usersObj[r.username] = {
+        username: r.username,
+        fullName: r.full_name || r.username,
+        password: r.password || '',
+        role: r.role || 'student',
+        disabled: Boolean(r.disabled),
+        shareCode: r.share_code || '',
+        linkedStudents: Array.isArray(r.linked_students) ? r.linked_students : [],
+        plannerData: r.planner_data || null
+      };
+    });
+
+    let systemConfig = null;
+    if (cfgRes.ok) {
+      const cfgRows = await cfgRes.json();
+      if (Array.isArray(cfgRows) && cfgRows[0]) {
+        const c = cfgRows[0];
+        maxUpdated = Math.max(maxUpdated, Number(c.updated_at) || 0);
+        systemConfig = {
+          defaultStudyGoalMinutes: Number(c.default_study_goal_minutes) || 180,
+          broadcastMessage: c.broadcast_message || ''
+        };
+      }
+    }
+
+    return { users: usersObj, systemConfig, updatedAt: maxUpdated };
+  },
+
+  async pushToSupabase() {
+    const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    if (!base || !SUPABASE_ANON_KEY) return false;
+
+    const nowTs = Date.now();
+    const userPayload = Object.values(this.accountsDB.users || {}).map(u => ({
+      username: u.username,
+      full_name: u.fullName || u.username,
+      password: u.password || '',
+      role: u.role || 'student',
+      disabled: Boolean(u.disabled),
+      share_code: u.shareCode || '',
+      linked_students: Array.isArray(u.linkedStudents) ? u.linkedStudents : [],
+      planner_data: u.plannerData || null,
+      updated_at: Number(u.plannerData?.lastUpdated) || nowTs
+    }));
+
+    if (userPayload.length > 0) {
+      const upRes = await fetch(`${base}/rest/v1/planner_users?on_conflict=username`, {
+        method: 'POST',
+        headers: sbHeaders('resolution=merge-duplicates,return=minimal'),
+        body: JSON.stringify(userPayload)
+      });
+      if (!upRes.ok) throw new Error(`Supabase upsert HTTP ${upRes.status}`);
+    }
+
+    const cfg = this.accountsDB.systemConfig || { defaultStudyGoalMinutes: 180, broadcastMessage: '' };
+    const cfgRes = await fetch(`${base}/rest/v1/system_config?on_conflict=id`, {
+      method: 'POST',
+      headers: sbHeaders('resolution=merge-duplicates,return=minimal'),
+      body: JSON.stringify({
+        id: 'global',
+        default_study_goal_minutes: Number(cfg.defaultStudyGoalMinutes) || 180,
+        broadcast_message: cfg.broadcastMessage || '',
+        updated_at: nowTs
+      })
+    });
+    if (!cfgRes.ok) throw new Error(`Supabase config HTTP ${cfgRes.status}`);
+
+    return true;
   },
 
   mergeRemoteUsers(remoteDb) {
@@ -171,20 +280,34 @@ export const store = {
       if (!lUser) {
         this.accountsDB.users[uname] = rUser;
       } else {
-        lUser.fullName = rUser.fullName || lUser.fullName;
-        lUser.role = rUser.role || lUser.role;
-        lUser.disabled = Boolean(rUser.disabled);
+        const localNewer = Number(lUser.plannerData?.lastUpdated || 0) >= Number(rUser.plannerData?.lastUpdated || 0);
+        lUser.fullName = localNewer ? (lUser.fullName || rUser.fullName) : (rUser.fullName || lUser.fullName);
+        lUser.role = localNewer ? (lUser.role || rUser.role) : (rUser.role || lUser.role);
         if (rUser.shareCode) lUser.shareCode = rUser.shareCode;
+
         if (rUser.role === 'counselor') {
           lUser.linkedStudents = Array.from(new Set([...(lUser.linkedStudents || []), ...(rUser.linkedStudents || [])]));
         }
-        if (rUser.role === 'student' && rUser.plannerData && lUser.plannerData) {
-          lUser.plannerData.dailyLogs = mergeDailyLogs(rUser.plannerData.dailyLogs, lUser.plannerData.dailyLogs);
-          lUser.plannerData.ideas = mergeById(rUser.plannerData.ideas, lUser.plannerData.ideas);
-          lUser.plannerData.countdowns = mergeById(rUser.plannerData.countdowns, lUser.plannerData.countdowns);
-          lUser.plannerData.reminders = mergeById(rUser.plannerData.reminders, lUser.plannerData.reminders);
-          if (rUser.plannerData.dailyStudyGoalMinutes) {
-            lUser.plannerData.dailyStudyGoalMinutes = Number(rUser.plannerData.dailyStudyGoalMinutes);
+
+        if (rUser.role === 'student' && rUser.plannerData) {
+          if (!lUser.plannerData) {
+            lUser.plannerData = rUser.plannerData;
+          } else {
+            lUser.plannerData.dailyLogs = mergeDailyLogs(lUser.plannerData.dailyLogs, rUser.plannerData.dailyLogs);
+            lUser.plannerData.ideas = mergeById(lUser.plannerData.ideas, rUser.plannerData.ideas);
+            lUser.plannerData.countdowns = mergeById(lUser.plannerData.countdowns, rUser.plannerData.countdowns);
+            lUser.plannerData.reminders = mergeById(lUser.plannerData.reminders, rUser.plannerData.reminders);
+            lUser.plannerData.notifications = mergeById(lUser.plannerData.notifications, rUser.plannerData.notifications);
+            if (!localNewer && rUser.plannerData.dailyStudyGoalMinutes) {
+              lUser.plannerData.dailyStudyGoalMinutes = Number(rUser.plannerData.dailyStudyGoalMinutes);
+            }
+            if (!lUser.plannerData.geminiApiKey && rUser.plannerData.geminiApiKey) {
+              lUser.plannerData.geminiApiKey = rUser.plannerData.geminiApiKey;
+            }
+            lUser.plannerData.lastUpdated = Math.max(
+              Number(lUser.plannerData.lastUpdated || 0),
+              Number(rUser.plannerData.lastUpdated || 0)
+            );
           }
         }
       }
@@ -198,64 +321,51 @@ export const store = {
     }
 
     this.accountsDB.updatedAt = Math.max(Number(this.accountsDB.updatedAt || 0), Number(remoteDb.updatedAt || 0));
-    this.accountsDB.lastSyncStatus = `همگام (${new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })})`;
+    this.accountsDB.lastSyncStatus = `Supabase ✓ (${new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })})`;
     localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
+
     if (this.currentUser && this.accountsDB.users[this.currentUser.username]) {
       this.currentUser = this.accountsDB.users[this.currentUser.username];
+      window.__plannerCurrentUser = this.currentUser;
     }
   },
 
-  async pullFromWorker(onToast) {
-    const endpoint = (WORKER_API_URL || '').trim().replace(/\/+$/, '');
+  async syncWithSupabase(onToast, showErrorToast = false) {
+    const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
     const badge = document.getElementById('syncStatusBadge');
-    if (!endpoint) {
+    if (!base || !SUPABASE_ANON_KEY) {
       this.accountsDB.lastSyncStatus = 'ذخیره محلی';
       if (badge) badge.textContent = 'ذخیره محلی';
       return false;
     }
 
     try {
-      const res = await fetch(`${endpoint}/db`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const remoteDb = await res.json();
+      const remoteDb = await this.fetchRemoteFromSupabase();
       if (remoteDb && remoteDb.users) {
         this.mergeRemoteUsers(remoteDb);
       }
-      if (badge) badge.textContent = 'همگام ✓';
-      return true;
-    } catch (e) {
-      this.accountsDB.lastSyncStatus = 'آفلاین / محلی';
-      if (badge) badge.textContent = 'آفلاین / محلی';
-      if (onToast) onToast('عدم دسترسی به سرور همگام‌سازی؛ اطلاعات محلی در دسترس است.', 'info');
-      return false;
-    }
-  },
 
-  async pushToWorker(onToast) {
-    const endpoint = (WORKER_API_URL || '').trim().replace(/\/+$/, '');
-    const badge = document.getElementById('syncStatusBadge');
-    if (!endpoint) {
-      this.accountsDB.lastSyncStatus = 'ذخیره محلی';
-      if (badge) badge.textContent = 'ذخیره محلی';
-      return false;
-    }
+      await this.pushToSupabase();
 
-    try {
-      const res = await fetch(`${endpoint}/db`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(this.accountsDB)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      this.accountsDB.lastSyncStatus = `همگام ✓`;
+      this.accountsDB.lastSyncStatus = 'همگام با Supabase ✓';
       localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
       if (badge) badge.textContent = 'همگام ✓';
       return true;
     } catch (e) {
       this.accountsDB.lastSyncStatus = 'آفلاین / محلی';
       if (badge) badge.textContent = 'آفلاین / محلی';
-      if (onToast) onToast('تغییر به‌صورت محلی ذخیره شد و پس از اتصال ارسال می‌شود.', 'info');
+      if (showErrorToast && onToast) {
+        onToast('همگام‌سازی با Supabase انجام نشد؛ اطلاعات محلی شما محفوظ است.', 'info');
+      }
       return false;
     }
+  },
+
+  async pullFromWorker(onToast) {
+    return this.syncWithSupabase(onToast, false);
+  },
+
+  async pushToWorker(onToast) {
+    return this.syncWithSupabase(onToast, false);
   }
 };
