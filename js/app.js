@@ -102,10 +102,8 @@ document.addEventListener('DOMContentLoaded', () => {
   tickClockAndReminders(showToast);
   setInterval(() => tickClockAndReminders(showToast), 1000);
 
-  // رندر فوری از کش محلی برای جلوگیری از کندی اولیه
   applyActiveSessionView();
 
-  // همگام‌سازی پس‌زمینه با سرور بدون قفل کردن صفحه
   store.pullFromWorker().then(synced => {
     if (synced) applyActiveSessionView();
   });
