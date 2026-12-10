@@ -35,11 +35,58 @@ export const CATEGORIES = {
   general: { label: '⚡ روزمره', badge: 'bg-amber-500/15 text-amber-400' }
 };
 
+export function normalizeUsername(raw = '') {
+  return String(raw || '').trim().toLowerCase();
+}
+
+export function generateSalt(length = 16) {
+  const bytes = new Uint8Array(length);
+  if (window.crypto && window.crypto.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function hashPasswordWithSalt(password, salt) {
+  const text = `${salt}:${String(password || '')}`;
+  if (window.crypto && window.crypto.subtle) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await window.crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 0;
+  for (let i = 0; i < text.length; i++) {
+    h = ((h << 5) - h) + text.charCodeAt(i);
+    h |= 0;
+  }
+  return `fb_${Math.abs(h).toString(16)}`;
+}
+
+export async function createPasswordCredentials(plainPassword) {
+  const salt = generateSalt(16);
+  const hash = await hashPasswordWithSalt(plainPassword, salt);
+  return `sha256$${salt}$${hash}`;
+}
+
+export async function verifyUserPassword(user, plainPassword) {
+  if (!user) return false;
+  const stored = String(user.password || '');
+  if (stored.startsWith('sha256$')) {
+    const parts = stored.split('$');
+    if (parts.length !== 3) return false;
+    const [, salt, expectedHash] = parts;
+    const actualHash = await hashPasswordWithSalt(plainPassword, salt);
+    return actualHash === expectedHash;
+  }
+  return stored === String(plainPassword || '');
+}
+
 export function createDefaultStudentPlannerData(defaultGoalMinutes = 180) {
   return {
     dailyStudyGoalMinutes: Number(defaultGoalMinutes) || 180,
     lastUpdated: Date.now(),
-    geminiApiKey: '',
     dailyLogs: {},
     ideas: [
       { id: 'id-1', text: 'ایده تیک‌تاک کوتاه از پشت صحنه ساخت موزیک', tag: 'محتوا', createdAtISO: getTodayISO() }
@@ -136,8 +183,7 @@ export const store = {
   accountsDB: {
     users: {},
     systemConfig: { defaultStudyGoalMinutes: 180, broadcastMessage: '' },
-    updatedAt: 0,
-    lastSyncStatus: 'محلی'
+    updatedAt: 0
   },
   globalConfig: { theme: 'dark' },
   currentUser: null,
@@ -159,8 +205,7 @@ export const store = {
               defaultStudyGoalMinutes: Number(parsed.systemConfig?.defaultStudyGoalMinutes) || 180,
               broadcastMessage: parsed.systemConfig?.broadcastMessage || ''
             },
-            updatedAt: Number(parsed.updatedAt) || 0,
-            lastSyncStatus: parsed.lastSyncStatus || 'محلی'
+            updatedAt: Number(parsed.updatedAt) || 0
           };
         }
       }
@@ -219,7 +264,8 @@ export const store = {
         disabled: Boolean(r.disabled),
         shareCode: r.share_code || '',
         linkedStudents: Array.isArray(r.linked_students) ? r.linked_students : [],
-        plannerData: r.planner_data || null
+        plannerData: r.planner_data || null,
+        updatedAt: uUpdated
       };
     });
 
@@ -239,6 +285,36 @@ export const store = {
     return { users: usersObj, systemConfig, updatedAt: maxUpdated };
   },
 
+  async pushSingleUserToSupabase(user) {
+    const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
+    if (!base || !SUPABASE_ANON_KEY || !user || !user.username) return false;
+
+    const nowTs = Date.now();
+    user.updatedAt = nowTs;
+    if (user.plannerData) user.plannerData.lastUpdated = nowTs;
+
+    const payload = {
+      username: user.username,
+      full_name: user.fullName || user.username,
+      password: user.password || '',
+      role: user.role || 'student',
+      disabled: Boolean(user.disabled),
+      share_code: user.shareCode || '',
+      linked_students: Array.isArray(user.linkedStudents) ? user.linkedStudents : [],
+      planner_data: user.plannerData || null,
+      updated_at: nowTs
+    };
+
+    const res = await fetch(`${base}/rest/v1/planner_users?on_conflict=username`, {
+      method: 'POST',
+      headers: sbHeaders('resolution=merge-duplicates,return=minimal'),
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`Supabase user upsert HTTP ${res.status}`);
+    this.saveAccountsLocal();
+    return true;
+  },
+
   async pushToSupabase() {
     const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
     if (!base || !SUPABASE_ANON_KEY) return false;
@@ -253,7 +329,7 @@ export const store = {
       share_code: u.shareCode || '',
       linked_students: Array.isArray(u.linkedStudents) ? u.linkedStudents : [],
       planner_data: u.plannerData || null,
-      updated_at: Number(u.plannerData?.lastUpdated) || nowTs
+      updated_at: Number(u.updatedAt || u.plannerData?.lastUpdated) || nowTs
     }));
 
     if (userPayload.length > 0) {
@@ -289,15 +365,21 @@ export const store = {
       if (!lUser) {
         this.accountsDB.users[uname] = rUser;
       } else {
-        const lTs = Number(lUser.plannerData?.lastUpdated || 0);
-        const rTs = Number(rUser.plannerData?.lastUpdated || 0);
+        const lTs = Number(lUser.updatedAt || lUser.plannerData?.lastUpdated || 0);
+        const rTs = Number(rUser.updatedAt || rUser.plannerData?.lastUpdated || 0);
         const localNewer = lTs >= rTs;
+
         lUser.fullName = localNewer ? (lUser.fullName || rUser.fullName) : (rUser.fullName || lUser.fullName);
         lUser.role = localNewer ? (lUser.role || rUser.role) : (rUser.role || lUser.role);
-        if (rUser.shareCode) lUser.shareCode = rUser.shareCode;
+        lUser.password = localNewer ? (lUser.password || rUser.password) : (rUser.password || lUser.password);
+        lUser.disabled = Boolean(rUser.disabled);
+        lUser.shareCode = localNewer ? (lUser.shareCode || rUser.shareCode) : (rUser.shareCode || lUser.shareCode);
+        lUser.updatedAt = Math.max(lTs, rTs);
 
         if (rUser.role === 'counselor') {
-          lUser.linkedStudents = Array.from(new Set([...(lUser.linkedStudents || []), ...(rUser.linkedStudents || [])]));
+          lUser.linkedStudents = localNewer
+            ? Array.from(new Set([...(lUser.linkedStudents || []), ...(rUser.linkedStudents || [])]))
+            : Array.from(new Set([...(rUser.linkedStudents || []), ...(lUser.linkedStudents || [])]));
         }
 
         if (rUser.role === 'student' && rUser.plannerData) {
@@ -311,9 +393,6 @@ export const store = {
             lUser.plannerData.notifications = mergeById(lUser.plannerData.notifications, rUser.plannerData.notifications);
             if (!localNewer && rUser.plannerData.dailyStudyGoalMinutes) {
               lUser.plannerData.dailyStudyGoalMinutes = Number(rUser.plannerData.dailyStudyGoalMinutes);
-            }
-            if (!lUser.plannerData.geminiApiKey && rUser.plannerData.geminiApiKey) {
-              lUser.plannerData.geminiApiKey = rUser.plannerData.geminiApiKey;
             }
             lUser.plannerData.lastUpdated = Math.max(
               Number(lUser.plannerData.lastUpdated || 0),
@@ -332,7 +411,6 @@ export const store = {
     }
 
     this.accountsDB.updatedAt = Math.max(Number(this.accountsDB.updatedAt || 0), Number(remoteDb.updatedAt || 0));
-    this.accountsDB.lastSyncStatus = `Supabase ✓ (${new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })})`;
     localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
 
     if (this.currentUser && this.accountsDB.users[this.currentUser.username]) {
@@ -343,12 +421,7 @@ export const store = {
 
   async syncWithSupabase(onToast, showErrorToast = false) {
     const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
-    const badge = document.getElementById('syncStatusBadge');
-    if (!base || !SUPABASE_ANON_KEY) {
-      this.accountsDB.lastSyncStatus = 'ذخیره محلی';
-      if (badge) badge.textContent = 'ذخیره محلی';
-      return false;
-    }
+    if (!base || !SUPABASE_ANON_KEY) return false;
 
     try {
       const remoteDb = await this.fetchRemoteFromSupabase();
@@ -356,17 +429,17 @@ export const store = {
         this.mergeRemoteUsers(remoteDb);
       }
 
-      await this.pushToSupabase();
+      if (this.currentUser) {
+        await this.pushSingleUserToSupabase(this.currentUser);
+      } else {
+        await this.pushToSupabase();
+      }
 
-      this.accountsDB.lastSyncStatus = 'همگام با Supabase ✓';
       localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
-      if (badge) badge.textContent = 'همگام ✓';
       return true;
     } catch (e) {
-      this.accountsDB.lastSyncStatus = 'آفلاین / محلی';
-      if (badge) badge.textContent = 'آفلاین / محلی';
       if (showErrorToast && onToast) {
-        onToast('همگام‌سازی با Supabase انجام نشد؛ اطلاعات محلی شما محفوظ است.', 'info');
+        onToast('همگام‌سازی انجام نشد؛ تغییرات شما به‌صورت محلی ذخیره شد.', 'info');
       }
       return false;
     }
