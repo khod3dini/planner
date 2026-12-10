@@ -34,9 +34,9 @@ export const CATEGORIES = {
   general: { label: '⚡ روزمره', badge: 'bg-amber-500/15 text-amber-400' }
 };
 
-export function createDefaultStudentPlannerData() {
+export function createDefaultStudentPlannerData(defaultGoalMinutes = 180) {
   return {
-    dailyStudyGoalMinutes: 180,
+    dailyStudyGoalMinutes: Number(defaultGoalMinutes) || 180,
     lastUpdated: Date.now(),
     geminiApiKey: '',
     dailyLogs: {},
@@ -101,7 +101,12 @@ export function mergeDailyLogs(targetLogs = {}, sourceLogs = {}) {
 }
 
 export const store = {
-  accountsDB: { users: {}, updatedAt: 0 },
+  accountsDB: {
+    users: {},
+    systemConfig: { defaultStudyGoalMinutes: 180, broadcastMessage: '' },
+    updatedAt: 0,
+    lastSyncStatus: 'محلی'
+  },
   globalConfig: { theme: 'dark' },
   currentUser: null,
 
@@ -115,7 +120,17 @@ export const store = {
       const rawDb = localStorage.getItem(ACCOUNTS_DB_KEY);
       if (rawDb) {
         const parsed = JSON.parse(rawDb);
-        if (parsed && parsed.users) this.accountsDB = parsed;
+        if (parsed && parsed.users) {
+          this.accountsDB = {
+            users: parsed.users,
+            systemConfig: {
+              defaultStudyGoalMinutes: Number(parsed.systemConfig?.defaultStudyGoalMinutes) || 180,
+              broadcastMessage: parsed.systemConfig?.broadcastMessage || ''
+            },
+            updatedAt: Number(parsed.updatedAt) || 0,
+            lastSyncStatus: parsed.lastSyncStatus || 'محلی'
+          };
+        }
       }
     } catch (e) {}
 
@@ -147,6 +162,7 @@ export const store = {
       } else {
         lUser.fullName = rUser.fullName || lUser.fullName;
         lUser.role = rUser.role || lUser.role;
+        lUser.disabled = Boolean(rUser.disabled);
         if (rUser.shareCode) lUser.shareCode = rUser.shareCode;
         if (rUser.role === 'counselor') {
           lUser.linkedStudents = Array.from(new Set([...(lUser.linkedStudents || []), ...(rUser.linkedStudents || [])]));
@@ -162,7 +178,16 @@ export const store = {
         }
       }
     });
+
+    if (remoteDb.systemConfig) {
+      this.accountsDB.systemConfig = {
+        defaultStudyGoalMinutes: Number(remoteDb.systemConfig.defaultStudyGoalMinutes) || this.accountsDB.systemConfig.defaultStudyGoalMinutes || 180,
+        broadcastMessage: remoteDb.systemConfig.broadcastMessage ?? this.accountsDB.systemConfig.broadcastMessage ?? ''
+      };
+    }
+
     this.accountsDB.updatedAt = Math.max(Number(this.accountsDB.updatedAt || 0), Number(remoteDb.updatedAt || 0));
+    this.accountsDB.lastSyncStatus = `همگام (${new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })})`;
     localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
     if (this.currentUser && this.accountsDB.users[this.currentUser.username]) {
       this.currentUser = this.accountsDB.users[this.currentUser.username];
@@ -173,6 +198,7 @@ export const store = {
     const endpoint = (WORKER_API_URL || '').trim().replace(/\/+$/, '');
     const badge = document.getElementById('syncStatusBadge');
     if (!endpoint) {
+      this.accountsDB.lastSyncStatus = 'ذخیره محلی';
       if (badge) badge.textContent = 'ذخیره محلی';
       return false;
     }
@@ -187,6 +213,7 @@ export const store = {
       if (badge) badge.textContent = 'همگام ✓';
       return true;
     } catch (e) {
+      this.accountsDB.lastSyncStatus = 'آفلاین / محلی';
       if (badge) badge.textContent = 'آفلاین / محلی';
       if (onToast) onToast('عدم دسترسی به سرور همگام‌سازی؛ اطلاعات محلی در دسترس است.', 'info');
       return false;
@@ -197,6 +224,7 @@ export const store = {
     const endpoint = (WORKER_API_URL || '').trim().replace(/\/+$/, '');
     const badge = document.getElementById('syncStatusBadge');
     if (!endpoint) {
+      this.accountsDB.lastSyncStatus = 'ذخیره محلی';
       if (badge) badge.textContent = 'ذخیره محلی';
       return false;
     }
@@ -208,9 +236,12 @@ export const store = {
         body: JSON.stringify(this.accountsDB)
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      this.accountsDB.lastSyncStatus = `همگام ✓`;
+      localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
       if (badge) badge.textContent = 'همگام ✓';
       return true;
     } catch (e) {
+      this.accountsDB.lastSyncStatus = 'آفلاین / محلی';
       if (badge) badge.textContent = 'آفلاین / محلی';
       if (onToast) onToast('تغییر به‌صورت محلی ذخیره شد و پس از اتصال ارسال می‌شود.', 'info');
       return false;
