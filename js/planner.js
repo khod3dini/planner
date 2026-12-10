@@ -757,8 +757,8 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
   });
 
   document.getElementById('manualSyncNowBtn').addEventListener('click', async () => {
-    await store.pullFromGithubGist(onToast);
-    await store.pushToGithubGist(onToast);
+    await store.pullFromWorker(onToast);
+    await store.pushToWorker(onToast);
     renderAllStudent();
     onToast('همگام‌سازی با GitHub Gist انجام شد ✓', 'success');
   });
