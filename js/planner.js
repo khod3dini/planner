@@ -254,6 +254,7 @@ function renderSchoolCard(onToast) {
     btn.addEventListener('click', () => {
       const targetLog = ensureDayEntry(iso);
       targetLog.school = targetLog.school === null ? true : (targetLog.school === true ? false : null);
+      targetLog.schoolUpdatedAt = Date.now();
       renderSchoolCard(onToast);
       if (uiState.activeTab === 'logs') renderCalendarView();
       saveStudentState(onToast);
@@ -841,13 +842,17 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
 
   // مدرسه
   document.getElementById('schoolGoBtn').addEventListener('click', () => {
-    ensureDayEntry(selectedDateISO).school = true;
+    const log = ensureDayEntry(selectedDateISO);
+    log.school = true;
+    log.schoolUpdatedAt = Date.now();
     renderSchoolCard(onToast);
     if (uiState.activeTab === 'logs') renderCalendarView();
     saveStudentState(onToast);
   });
   document.getElementById('schoolSkipBtn').addEventListener('click', () => {
-    ensureDayEntry(selectedDateISO).school = false;
+    const log = ensureDayEntry(selectedDateISO);
+    log.school = false;
+    log.schoolUpdatedAt = Date.now();
     renderSchoolCard(onToast);
     if (uiState.activeTab === 'logs') renderCalendarView();
     saveStudentState(onToast);
