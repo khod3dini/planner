@@ -6,7 +6,6 @@ import {
 } from './jalali.js';
 import { store, CATEGORIES, GRADE12_MATH_SUBJECTS } from './storage.js';
 import { getStudentData, recalcDayStudyMinutes, renderStudySection } from './study.js';
-import { bindGeminiEvents } from './gemini.js';
 
 let selectedDateISO = getTodayISO();
 let calDrawerYM = (() => {
@@ -710,7 +709,7 @@ export function renderAllStudent(onToast) {
   renderNotifications();
 }
 
-export function bindPlannerEvents({ onToast, onOpenSettings }) {
+export function bindPlannerEvents({ onToast }) {
   renderFocusTimer();
   renderStudyStopwatch();
 
@@ -772,7 +771,7 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     const ok = await store.syncWithSupabase(onToast, true);
     renderAllStudent(onToast);
     if (ok) {
-      onToast('تغییرات شما با Supabase همگام‌سازی شد ✓', 'success');
+      onToast('تغییرات شما ذخیره و همگام‌سازی شد ✓', 'success');
     }
   });
 
@@ -1178,12 +1177,5 @@ export function bindPlannerEvents({ onToast, onOpenSettings }) {
     document.getElementById('liveReminderBanner').classList.add('hidden');
   });
 
-  bindGeminiEvents({
-    getSelectedDateISO: () => selectedDateISO,
-    ensureDayEntry,
-    saveStudent: () => saveStudentState(onToast),
-    renderAll: () => renderAllStudent(onToast),
-    onToast,
-    onOpenSettings
-  });
+
 }
