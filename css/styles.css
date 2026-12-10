@@ -17,3 +17,10 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Force 24-hour format hints & clean alignment for time inputs */
+input[type="time"] {
+  direction: ltr;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
