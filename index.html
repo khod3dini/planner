@@ -57,7 +57,7 @@
           ورود به حساب
         </button>
         <button type="button" data-open-auth="register" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/25 transition-all cursor-pointer">
-          ثبت‌نام رایگان
+          ثبت‌نام
         </button>
       </div>
     </header>
@@ -65,21 +65,21 @@
     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
       <div class="text-center max-w-3xl mx-auto space-y-5">
         <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-extrabold">
-          سینک حساب کاربری با GitHub Gist • تقویم شمسی • پایه دوازدهم ریاضی
+          حساب کاربری واقعی • تقویم شمسی • پایه دوازدهم ریاضی
         </span>
         <h1 class="text-3xl sm:text-5xl font-black leading-tight">
           برنامه‌ریزی روزمره، لاگ دروس دوازدهم و
           <span class="text-transparent bg-clip-text bg-gradient-to-l from-indigo-400 to-emerald-400">هماهنگی بین سیستم و گوشی</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-8">
-          حساب کاربری واقعی با نقش دانش‌آموز و مشاور؛ هر جا ثبت‌نام کنی یا لاگ ثبت کنی، از طریق دیتابیس GitHub روی دستگاه‌های دیگر هم در دسترس است و مشاور می‌تواند لاگ دانش‌آموزانش را ببیند.
+          حساب کاربری بسازید، نقش دانش‌آموز یا مشاور را انتخاب کنید و بدون هیچ تنظیمات پیچیده‌ای از هر دستگاهی به حساب و لاگ‌های خود دسترسی داشته باشید.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button type="button" data-open-auth="register" class="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-extrabold shadow-xl cursor-pointer">
-            ساخت حساب کاربری (دانش‌آموز / مشاور) ←
+            ساخت حساب کاربری ←
           </button>
           <button type="button" data-open-auth="login" class="px-6 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-bold hover:border-indigo-500 cursor-pointer">
-            ورود به حساب قبلی
+            ورود به حساب
           </button>
         </div>
       </div>
@@ -108,7 +108,7 @@
     </main>
 
     <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-slate-200/60 dark:border-slate-800/60 text-center text-xs text-slate-400">
-      معماری ماژولار • دیتابیس حساب‌ها و لاگ‌ها روی GitHub Gist + کش محلی پایدار
+      پلنر هوشمند دوازدهم ریاضی • همگام‌سازی خودکار حساب و لاگ‌ها
     </footer>
   </div>
 
@@ -124,10 +124,10 @@
 
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
         <button type="button" id="authTabLoginBtn" class="py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white cursor-pointer">
-          ورود به حساب
+          ورود
         </button>
         <button type="button" id="authTabRegisterBtn" class="py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-300 cursor-pointer">
-          ثبت‌نام جدید
+          ثبت‌نام
         </button>
       </div>
 
@@ -135,7 +135,7 @@
       <form id="loginForm" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold mb-1">نام کاربری یا ایمیل</label>
-          <input type="text" id="loginUsernameInput" required placeholder="مثلاً: amirhossein"
+          <input type="text" id="loginUsernameInput" required placeholder="نام کاربری یا ایمیل خود را وارد کنید"
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm" />
         </div>
         <div>
@@ -144,7 +144,7 @@
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm" />
         </div>
         <button type="submit" id="loginSubmitBtn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-lg cursor-pointer">
-          ورود به پلنر
+          ورود به حساب
         </button>
       </form>
 
@@ -152,12 +152,12 @@
       <form id="registerForm" class="hidden space-y-3.5">
         <div>
           <label class="block text-xs font-bold mb-1">نام و نام خانوادگی</label>
-          <input type="text" id="regFullNameInput" required placeholder="مثلاً: امیرحسین"
+          <input type="text" id="regFullNameInput" required placeholder="نام و نام خانوادگی"
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">نام کاربری (انگلیسی یا ایمیل)</label>
-          <input type="text" id="regUsernameInput" required placeholder="مثلاً: amir12"
+          <label class="block text-xs font-bold mb-1">نام کاربری یا ایمیل</label>
+          <input type="text" id="regUsernameInput" required placeholder="مثلاً: ali_math یا ali@example.com"
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
         </div>
         <div>
@@ -189,31 +189,9 @@
         </div>
 
         <button type="submit" id="registerSubmitBtn" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg cursor-pointer">
-          تکمیل ثبت‌نام و ورود
+          ساخت حساب کاربری
         </button>
       </form>
-
-      <!-- تنظیم دیتابیس GitHub Gist برای همگام‌سازی بین سیستم و گوشی -->
-      <details id="authGithubGistBox" class="pt-2 border-t border-slate-200/60 dark:border-slate-800 text-xs">
-        <summary class="cursor-pointer font-bold text-indigo-400 hover:underline">
-          🐙 تنظیم دیتابیس GitHub Gist (برای هماهنگی حساب بین سیستم و گوشی)
-        </summary>
-        <div class="mt-2.5 space-y-2 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/70">
-          <div>
-            <label class="block text-[11px] font-bold mb-1">Gist ID (شناسه Gist دیتابیس)</label>
-            <input type="text" id="authGistIdInput" dir="ltr" placeholder="مثلاً: a1b2c3d4e5f6..."
-              class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold mb-1">GitHub Personal Access Token (با دسترسی gist)</label>
-            <input type="password" id="authGithubTokenInput" dir="ltr" placeholder="ghp_..."
-              class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs" />
-          </div>
-          <p class="text-[10px] text-slate-400 leading-5">
-            اگر روی سیستم ثبت‌نام کردی، همین Gist ID و Token را روی گوشی هم وارد کن تا حساب و لاگ‌ها روی گوشی هم بیایند. اگر Gist ID خالی باشد و Token بدهی، خودکار یک Gist خصوصی ساخته می‌شود.
-          </p>
-        </div>
-      </details>
     </div>
   </div>
 
@@ -236,7 +214,7 @@
 
         <div class="flex items-center gap-2">
           <button type="button" id="counselorSyncBtn" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
-            🔄 همگام‌سازی
+            🔄 بروزرسانی لاگ‌ها
           </button>
           <button type="button" id="counselorLogoutBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold cursor-pointer">
             خروج
@@ -248,9 +226,9 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3">
         <h2 class="text-sm sm:text-base font-extrabold">➕ اتصال به دانش‌آموز جدید</h2>
-        <p class="text-xs text-slate-400">کد اتصال دانش‌آموز (یا نام کاربری دانش‌آموز ثبت‌شده) را وارد کنید تا فقط لاگ‌های عملکرد او را ببینید.</p>
+        <p class="text-xs text-slate-400">کد اتصال دانش‌آموز را وارد کنید تا لاگ‌های عملکرد او را مشاهده کنید.</p>
         <form id="addStudentToCounselorForm" class="flex flex-wrap gap-2">
-          <input type="text" id="studentConnectCodeInput" required placeholder="کد اتصال یا نام کاربری دانش‌آموز (مثلاً: STU-123456)"
+          <input type="text" id="studentConnectCodeInput" required placeholder="کد اتصال دانش‌آموز (مثلاً: STU-123456)"
             class="flex-1 min-w-[220px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
           <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
             افزودن به لیست من
@@ -285,7 +263,7 @@
             <div class="flex items-center gap-2">
               <h1 id="studentWelcomeTitle" class="text-sm sm:text-base font-extrabold truncate">پلنر شخصی من</h1>
               <span id="syncStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">
-                ذخیره محلی
+                همگام
               </span>
             </div>
             <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-300 mt-0.5">
@@ -297,7 +275,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button id="manualSyncNowBtn" type="button" title="همگام‌سازی با GitHub Gist"
+          <button id="manualSyncNowBtn" type="button" title="همگام‌سازی"
             class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition-all cursor-pointer">
             🔄
           </button>
@@ -312,7 +290,7 @@
 
           <button id="openSettingsBtn" type="button"
             class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white text-xs font-bold transition-all cursor-pointer">
-            ⚙️ <span class="hidden sm:inline">تنظیمات و GitHub</span>
+            ⚙️ <span class="hidden sm:inline">تنظیمات و کد مشاور</span>
           </button>
 
           <button id="themeToggleBtn" type="button" title="تغییر تم"
@@ -915,11 +893,11 @@
     </div>
   </div>
 
-  <!-- مودال تنظیمات دانش‌آموز (کد اتصال مشاور + GitHub Gist + Gemini API + پشتیبان‌گیری) -->
+  <!-- مودال تنظیمات دانش‌آموز (کد اتصال مشاور + Gemini API + پشتیبان‌گیری) -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">تنظیمات حساب، اتصال مشاور و GitHub Gist</h3>
+        <h3 class="text-base font-extrabold">تنظیمات حساب، اتصال مشاور و پشتیبان‌گیری</h3>
         <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
 
@@ -937,21 +915,6 @@
         <p class="text-[11px] text-slate-400">
           مشاور شما با وارد کردن این کد در پنل مشاور، فقط لاگ‌های مطالعه، خواب، مدرسه و کارهای شما را می‌بیند.
         </p>
-      </div>
-
-      <!-- تنظیمات GitHub Gist برای همگام‌سازی واقعی بین سیستم و گوشی -->
-      <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-2.5">
-        <p class="text-xs font-extrabold text-emerald-400">🐙 دیتابیس GitHub Gist (همگام‌سازی بین سیستم و گوشی)</p>
-        <div>
-          <label class="block text-[11px] font-bold mb-1">Gist ID</label>
-          <input type="text" id="settingsGistIdInput" dir="ltr" placeholder="شناسه Gist (اگر خالی باشد با Token ساخته می‌شود)"
-            class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold mb-1">GitHub Personal Access Token</label>
-          <input type="password" id="settingsGithubTokenInput" dir="ltr" placeholder="ghp_..."
-            class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs" />
-        </div>
       </div>
 
       <div>
@@ -976,7 +939,7 @@
 
       <div class="flex justify-end gap-2 pt-2">
         <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
-          ذخیره و همگام‌سازی
+          ذخیره تنظیمات
         </button>
       </div>
     </div>
