@@ -4,8 +4,8 @@ import {
   getJalaliMonthDays, dateObjToISO, formatJalaliFull, formatJalaliShort,
   toPersianDigits, escapeHtml, formatMinutesReadable, calcSleepDurationMinutes
 } from './jalali.js';
-import { store, CATEGORIES, GRADE12_MATH_SUBJECTS } from './storage.js';
-import { getStudentData, recalcDayStudyMinutes, renderStudySection } from './study.js';
+import { store, CATEGORIES, getActiveItems } from './storage.js';
+import { getStudentData, getCurrentStudentSubjects, recalcDayStudyMinutes, renderStudySection } from './study.js';
 
 let selectedDateISO = getTodayISO();
 let calDrawerYM = (() => {
@@ -39,28 +39,286 @@ function playChimeSound() {
   } catch (e) {}
 }
 
+function timeToMinutes(hhmm = '') {
+  if (!hhmm || !hhmm.includes(':')) return null;
+  const [h, m] = hhmm.split(':').map(Number);
+  if (isNaN(h) || isNaN(m)) return null;
+  return h * 60 + m;
+}
+
 export function ensureDayEntry(dateStr = selectedDateISO) {
   const pd = getStudentData();
   if (!pd.dailyLogs[dateStr]) {
     pd.dailyLogs[dateStr] = {
-      school: null, sleepTime: '', wakeTime: '', sleepMinutes: 0,
-      studyMinutes: 0, studySessions: [], freeHours: 0, tasks: []
+      school: null,
+      schoolUpdatedAt: 0,
+      sleepTime: '',
+      wakeTime: '',
+      sleepMinutes: 0,
+      sleepUpdatedAt: 0,
+      studyMinutes: 0,
+      studySessions: [],
+      freeHours: 0,
+      tasks: [],
+      scheduleBlocks: []
     };
   }
-  if (!Array.isArray(pd.dailyLogs[dateStr].tasks)) pd.dailyLogs[dateStr].tasks = [];
-  if (!Array.isArray(pd.dailyLogs[dateStr].studySessions)) pd.dailyLogs[dateStr].studySessions = [];
-  return pd.dailyLogs[dateStr];
+  const entry = pd.dailyLogs[dateStr];
+  if (!Array.isArray(entry.tasks)) entry.tasks = [];
+  if (!Array.isArray(entry.studySessions)) entry.studySessions = [];
+  if (!Array.isArray(entry.scheduleBlocks)) entry.scheduleBlocks = [];
+  return entry;
 }
 
 export function saveStudentState(onToast, immediatePush = false) {
   if (!store.currentUser || store.currentUser.role !== 'student') return Promise.resolve();
-  store.currentUser.plannerData.lastUpdated = Date.now();
+  const now = Date.now();
+  store.currentUser.updatedAt = now;
+  store.currentUser.plannerData.lastUpdated = now;
   store.accountsDB.users[store.currentUser.username] = store.currentUser;
   if (immediatePush) {
     return store.saveAndSync(onToast);
   }
   store.scheduleBackgroundPush(onToast);
   return Promise.resolve();
+}
+
+// ساختن بازه‌های زمانی ۲۴ ساعته روز شامل بلوک خودکار مدرسه، خواب و برنامه‌های سفارشی
+function buildComputedTimelineBlocks(dayEntry) {
+  const pd = getStudentData();
+  const schoolStart = pd.schoolStartTime || '07:00';
+  const schoolEnd = pd.schoolEndTime || '15:00';
+  const blocks = [];
+
+  // ۱. بلوک خودکار خواب
+  if (dayEntry.sleepTime && dayEntry.wakeTime) {
+    const sMin = timeToMinutes(dayEntry.sleepTime);
+    const wMin = timeToMinutes(dayEntry.wakeTime);
+    if (sMin !== null && wMin !== null && sMin !== wMin) {
+      if (wMin < sMin) {
+        // خواب شب قبل تا بیداری امروز (مثلاً 00:00 تا 06:30) و شروع خواب امشب (مثلاً 23:30 تا 24:00)
+        if (wMin > 0) {
+          blocks.push({
+            id: 'auto-sleep-morning',
+            start: '00:00',
+            end: dayEntry.wakeTime,
+            startMin: 0,
+            endMin: wMin,
+            title: '😴 خواب (بیداری صبح)',
+            type: 'sleep',
+            auto: true
+          });
+        }
+        blocks.push({
+          id: 'auto-sleep-night',
+          start: dayEntry.sleepTime,
+          end: '24:00',
+          startMin: sMin,
+          endMin: 1440,
+          title: '😴 خواب شب',
+          type: 'sleep',
+          auto: true
+        });
+      } else {
+        blocks.push({
+          id: 'auto-sleep-day',
+          start: dayEntry.sleepTime,
+          end: dayEntry.wakeTime,
+          startMin: sMin,
+          endMin: wMin,
+          title: '😴 خواب',
+          type: 'sleep',
+          auto: true
+        });
+      }
+    }
+  } else if (dayEntry.sleepTime) {
+    const sMin = timeToMinutes(dayEntry.sleepTime);
+    if (sMin !== null) {
+      blocks.push({
+        id: 'auto-sleep-start',
+        start: dayEntry.sleepTime,
+        end: '24:00',
+        startMin: sMin,
+        endMin: 1440,
+        title: `😴 شروع خواب از ${toPersianDigits(dayEntry.sleepTime)}`,
+        type: 'sleep',
+        auto: true
+      });
+    }
+  }
+
+  // ۲. بلوک خودکار مدرسه (پیش‌فرض ۰۷:۰۰ تا ۱۵:۰۰ و قابل تغییر)
+  if (dayEntry.school === true) {
+    const scStartMin = timeToMinutes(schoolStart) ?? 420;
+    const scEndMin = timeToMinutes(schoolEnd) ?? 900;
+    if (scEndMin > scStartMin) {
+      blocks.push({
+        id: 'auto-school',
+        start: schoolStart,
+        end: schoolEnd,
+        startMin: scStartMin,
+        endMin: scEndMin,
+        title: '🏫 مدرسه',
+        type: 'school',
+        auto: true
+      });
+    }
+  }
+
+  // ۳. بلوک‌های سفارشی کاربر برای همان روز
+  getActiveItems(dayEntry.scheduleBlocks).forEach(b => {
+    const bStart = timeToMinutes(b.start);
+    const bEnd = timeToMinutes(b.end);
+    if (bStart !== null && bEnd !== null && bEnd > bStart) {
+      blocks.push({
+        id: b.id,
+        start: b.start,
+        end: b.end,
+        startMin: bStart,
+        endMin: bEnd,
+        title: b.title,
+        type: b.type || 'custom',
+        auto: false
+      });
+    }
+  });
+
+  blocks.sort((a, b) => a.startMin - b.startMin);
+  return blocks;
+}
+
+function renderDailyScheduleView() {
+  const pd = getStudentData();
+  const dayEntry = ensureDayEntry(selectedDateISO);
+  const schoolStart = pd.schoolStartTime || '07:00';
+  const schoolEnd = pd.schoolEndTime || '15:00';
+
+  const startInp = document.getElementById('schoolStartTimeInput');
+  const endInp = document.getElementById('schoolEndTimeInput');
+  if (startInp) startInp.value = schoolStart;
+  if (endInp) endInp.value = schoolEnd;
+
+  const dateLabel = selectedDateISO === getTodayISO() ? 'امروز' : formatJalaliFull(selectedDateISO);
+  const tabTitle = document.getElementById('scheduleTabDateLabel');
+  if (tabTitle) tabTitle.textContent = dateLabel;
+
+  const blocks = buildComputedTimelineBlocks(dayEntry);
+
+  // محاسبه مجموع ساعات پر و خالی در ۲۴ ساعت
+  const occupied = new Uint8Array(1440);
+  blocks.forEach(b => {
+    const s = Math.max(0, Math.min(1440, b.startMin));
+    const e = Math.max(0, Math.min(1440, b.endMin));
+    for (let m = s; m < e; m++) occupied[m] = 1;
+  });
+  let busyMins = 0;
+  for (let m = 0; m < 1440; m++) if (occupied[m]) busyMins++;
+  const freeMins = 1440 - busyMins;
+
+  const busySummaryEl = document.getElementById('scheduleBusySummaryText');
+  const freeSummaryEl = document.getElementById('scheduleFreeSummaryText');
+  if (busySummaryEl) busySummaryEl.textContent = formatMinutesReadable(busyMins);
+  if (freeSummaryEl) freeSummaryEl.textContent = formatMinutesReadable(freeMins);
+
+  // پیش‌نمایش در داشبورد
+  const dashPreview = document.getElementById('dashSchedulePreviewList');
+  if (dashPreview) {
+    if (blocks.length === 0) {
+      dashPreview.innerHTML = '<p class="text-[11px] text-slate-400">هنوز بازه‌ای برای امروز پر نشده است.</p>';
+    } else {
+      dashPreview.innerHTML = blocks.slice(0, 4).map(b => {
+        const badgeCls = b.type === 'school'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : (b.type === 'sleep'
+            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+            : 'bg-amber-500/15 text-amber-300 border-amber-500/30');
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-xs ${badgeCls}">
+            <span class="font-bold truncate">${escapeHtml(b.title)}</span>
+            <span class="font-black tabular-nums shrink-0" dir="ltr">${toPersianDigits(b.start)} - ${toPersianDigits(b.end)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // لیست بلوک‌های فعال امروز در تب برنامه ۲۴ ساعته
+  const blocksListEl = document.getElementById('scheduleBlocksListContainer');
+  if (blocksListEl) {
+    if (blocks.length === 0) {
+      blocksListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">کل ۲۴ ساعت این روز فعلاً خالی است.</p>';
+    } else {
+      blocksListEl.innerHTML = blocks.map(b => {
+        const styleMap = {
+          school: 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300',
+          sleep: 'bg-indigo-500/10 border-indigo-500/35 text-indigo-300',
+          study: 'bg-sky-500/10 border-sky-500/35 text-sky-300',
+          custom: 'bg-amber-500/10 border-amber-500/35 text-amber-300'
+        };
+        const cls = styleMap[b.type] || styleMap.custom;
+        return `
+          <li class="p-3 rounded-2xl border ${cls} flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs sm:text-sm font-extrabold">${escapeHtml(b.title)}</span>
+                ${b.auto ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-bold">خودکار</span>' : ''}
+              </div>
+              <p class="text-[11px] opacity-80 mt-0.5" dir="ltr">
+                ${toPersianDigits(b.start)} تا ${toPersianDigits(b.end)} (${formatMinutesReadable(b.endMin - b.startMin)})
+              </p>
+            </div>
+            ${!b.auto ? `
+              <button type="button" data-del-schedule-block="${b.id}" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1 cursor-pointer">✕</button>
+            ` : ''}
+          </li>
+        `;
+      }).join('');
+    }
+  }
+
+  // جدول ۲۴ ساعته ساعت‌به‌ساعت (۰۰:۰۰ تا ۲۴:۰۰)
+  const hourlyGrid = document.getElementById('hourly24TimelineContainer');
+  if (hourlyGrid) {
+    const rowsHtml = [];
+    for (let hour = 0; hour < 24; hour++) {
+      const hStart = hour * 60;
+      const hEnd = (hour + 1) * 60;
+      const hLabel = `${String(hour).padStart(2, '0')}:00`;
+      const overlapping = blocks.filter(b => b.startMin < hEnd && b.endMin > hStart);
+
+      let slotContent = '<span class="text-[11px] text-slate-500">آزاد</span>';
+      let rowBg = 'bg-slate-100/40 dark:bg-slate-800/30 border-slate-200/40 dark:border-slate-800/70';
+
+      if (overlapping.length > 0) {
+        const primary = overlapping[0];
+        if (primary.type === 'school') {
+          rowBg = 'bg-emerald-500/12 border-emerald-500/35';
+        } else if (primary.type === 'sleep') {
+          rowBg = 'bg-indigo-500/12 border-indigo-500/35';
+        } else if (primary.type === 'study') {
+          rowBg = 'bg-sky-500/12 border-sky-500/35';
+        } else {
+          rowBg = 'bg-amber-500/12 border-amber-500/35';
+        }
+
+        slotContent = overlapping.map(b => `
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold">
+            <span>${escapeHtml(b.title)}</span>
+            <span class="text-[10px] opacity-75" dir="ltr">(${toPersianDigits(b.start)} - ${toPersianDigits(b.end)})</span>
+          </span>
+        `).join(' • ');
+      }
+
+      rowsHtml.push(`
+        <div class="flex items-center gap-3 px-3 py-2 rounded-xl border ${rowBg}">
+          <span dir="ltr" class="w-14 text-xs font-black tabular-nums text-slate-400 shrink-0">${toPersianDigits(hLabel)}</span>
+          <div class="flex-1 min-w-0 truncate">${slotContent}</div>
+        </div>
+      `);
+    }
+    hourlyGrid.innerHTML = rowsHtml.join('');
+  }
 }
 
 export function pushNotification(title, playAudio = true, onToast) {
@@ -70,7 +328,7 @@ export function pushNotification(title, playAudio = true, onToast) {
   const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
   pd.notifications.unshift({
     id: `nt-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
-    title, time: timeStr, jalaliDate: formatJalaliShort(getTodayISO()), read: false
+    title, time: timeStr, jalaliDate: formatJalaliShort(getTodayISO()), read: false, updatedAt: Date.now()
   });
   if (pd.notifications.length > 40) pd.notifications.length = 40;
 
@@ -93,15 +351,16 @@ export function tickClockAndReminders(onToast) {
 
   if (!store.currentUser || store.currentUser.role !== 'student') return;
   const pd = getStudentData();
-  if (now.getSeconds() === 0 || now.getSeconds() === 30) {
+  if (now.seconds === 0 || now.getSeconds() === 30) {
     const dayOfWeek = now.getDay();
     const currentHHMM = `${hh}:${mm}`;
     const nowMs = Date.now();
-    (pd.reminders || []).forEach(rem => {
+    getActiveItems(pd.reminders).forEach(rem => {
       if (!rem.enabled || !Array.isArray(rem.days) || !rem.days.includes(dayOfWeek)) return;
       if (rem.type === 'time') {
         if (rem.exactTime === currentHHMM && (nowMs - (rem.lastTriggeredAt || 0) > 65000)) {
           rem.lastTriggeredAt = nowMs;
+          rem.updatedAt = nowMs;
           pushNotification(rem.title, true, onToast);
         }
       } else if (rem.type === 'interval') {
@@ -109,6 +368,7 @@ export function tickClockAndReminders(onToast) {
         if (!rem.lastTriggeredAt) rem.lastTriggeredAt = nowMs;
         else if (nowMs - rem.lastTriggeredAt >= intervalMs) {
           rem.lastTriggeredAt = nowMs;
+          rem.updatedAt = nowMs;
           pushNotification(rem.title, true, onToast);
         }
       }
@@ -147,7 +407,8 @@ function renderDaySwitcherAndCalDrawer() {
   for (let d = 1; d <= daysCount; d++) {
     const dISO = jalaliToISO(jy, jm, d);
     const entry = pd.dailyLogs[dISO];
-    const hasActivity = entry && ((entry.tasks && entry.tasks.length > 0) || entry.school !== null || entry.studyMinutes > 0 || entry.sleepMinutes > 0);
+    const hasTasks = entry && getActiveItems(entry.tasks).length > 0;
+    const hasActivity = entry && (hasTasks || entry.school !== null || entry.studyMinutes > 0 || entry.sleepMinutes > 0);
     const isSelected = dISO === selectedDateISO;
     const isCurrentToday = dISO === todayISO;
 
@@ -183,7 +444,7 @@ function renderStudyStopwatch() {
 function renderNowFocus() {
   const box = document.getElementById('currentFocusContent');
   const dayEntry = ensureDayEntry(selectedDateISO);
-  const pending = dayEntry.tasks.filter(t => !t.completed);
+  const pending = getActiveItems(dayEntry.tasks).filter(t => !t.completed);
   if (pending.length === 0) {
     box.innerHTML = '<p class="text-xs sm:text-sm font-bold text-emerald-400">همه کارهای این روز انجام شد یا کاری ثبت نشده است.</p>';
     return;
@@ -211,8 +472,8 @@ function renderSchoolCard(onToast) {
   const badge = document.getElementById('schoolTodayBadge');
 
   if (log.school === true) {
-    badge.textContent = 'می‌رم ✓';
-    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
+    badge.textContent = `می‌رم (${toPersianDigits(pd.schoolStartTime || '07:00')} تا ${toPersianDigits(pd.schoolEndTime || '15:00')})`;
+    badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
   } else if (log.school === false) {
     badge.textContent = 'نمی‌رم';
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400';
@@ -255,6 +516,7 @@ function renderSchoolCard(onToast) {
       targetLog.school = targetLog.school === null ? true : (targetLog.school === true ? false : null);
       targetLog.schoolUpdatedAt = Date.now();
       renderSchoolCard(onToast);
+      renderDailyScheduleView();
       if (uiState.activeTab === 'logs') renderCalendarView();
       saveStudentState(onToast);
     });
@@ -288,7 +550,7 @@ function renderSleepAndFreeTime() {
 
 function renderTasks() {
   const dayEntry = ensureDayEntry(selectedDateISO);
-  const tasks = dayEntry.tasks;
+  const tasks = getActiveItems(dayEntry.tasks);
 
   const dashUl = document.getElementById('dashTasksPreviewList');
   dashUl.innerHTML = '';
@@ -356,12 +618,13 @@ function renderTasks() {
 
 function renderIdeas() {
   const pd = getStudentData();
+  const activeIdeas = getActiveItems(pd.ideas);
   const dashUl = document.getElementById('dashIdeasPreviewList');
   dashUl.innerHTML = '';
-  if (pd.ideas.length === 0) {
+  if (activeIdeas.length === 0) {
     dashUl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">ایده‌ای ثبت نشده.</p>';
   } else {
-    pd.ideas.slice(0, 4).forEach(idea => {
+    activeIdeas.slice(0, 4).forEach(idea => {
       const li = document.createElement('li');
       li.className = 'p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-medium truncate';
       li.textContent = `💡 ${idea.text}`;
@@ -371,11 +634,11 @@ function renderIdeas() {
 
   const ul = document.getElementById('ideaListContainer');
   ul.innerHTML = '';
-  if (pd.ideas.length === 0) {
+  if (activeIdeas.length === 0) {
     ul.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 col-span-full">هنوز ایده‌ای در بانک ایده‌ها ذخیره نشده است.</p>';
     return;
   }
-  pd.ideas.forEach(idea => {
+  activeIdeas.forEach(idea => {
     const jDate = idea.createdAtISO ? formatJalaliShort(idea.createdAtISO) : '';
     const li = document.createElement('li');
     li.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start justify-between gap-2';
@@ -435,14 +698,15 @@ export function initJalaliCountdownSelects() {
 
 function renderCountdowns() {
   const pd = getStudentData();
+  const activeCds = getActiveItems(pd.countdowns);
   const today = isoToDateObj(getTodayISO());
 
   const dashCd = document.getElementById('dashCountdownsPreview');
   dashCd.innerHTML = '';
-  if (pd.countdowns.length === 0) {
+  if (activeCds.length === 0) {
     dashCd.innerHTML = '<p class="text-[11px] text-slate-400">روزشماری نیست.</p>';
   } else {
-    pd.countdowns.slice(0, 2).forEach(cd => {
+    activeCds.slice(0, 2).forEach(cd => {
       const diff = Math.ceil((isoToDateObj(cd.targetDate) - today) / (1000 * 60 * 60 * 24));
       const div = document.createElement('div');
       div.className = 'flex items-center justify-between text-xs p-2 rounded-xl bg-indigo-500/10';
@@ -453,11 +717,11 @@ function renderCountdowns() {
 
   const grid = document.getElementById('countdownGrid');
   grid.innerHTML = '';
-  if (pd.countdowns.length === 0) {
+  if (activeCds.length === 0) {
     grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full">روزشماری ثبت نشده است.</p>';
     return;
   }
-  pd.countdowns.forEach(cd => {
+  activeCds.forEach(cd => {
     const diffDays = Math.ceil((isoToDateObj(cd.targetDate) - today) / (1000 * 60 * 60 * 24));
     const label = diffDays > 0
       ? `${toPersianDigits(diffDays)} روز باقی‌مانده`
@@ -570,8 +834,9 @@ function renderCalendarView() {
                 : (lg.sleepTime ? `خواب: ${toPersianDigits(lg.sleepTime)}` : '—');
               const std = lg.studyMinutes ? formatMinutesReadable(lg.studyMinutes) : '—';
               const fr = lg.freeHours ? `${toPersianDigits(lg.freeHours)} ساعت` : '—';
-              const tCount = Array.isArray(lg.tasks) ? lg.tasks.length : 0;
-              const tDone = Array.isArray(lg.tasks) ? lg.tasks.filter(t => t.completed).length : 0;
+              const activeT = getActiveItems(lg.tasks);
+              const tCount = activeT.length;
+              const tDone = activeT.filter(t => t.completed).length;
               const isSelRow = wd.iso === selectedDateISO;
 
               return `
@@ -595,13 +860,14 @@ function renderCalendarView() {
 
 function renderReminders() {
   const pd = getStudentData();
+  const activeReminders = getActiveItems(pd.reminders);
   const dashRem = document.getElementById('dashRemindersPreview');
   dashRem.innerHTML = '';
-  const activeRems = pd.reminders.filter(r => r.enabled);
-  if (activeRems.length === 0) {
+  const enabledRems = activeReminders.filter(r => r.enabled);
+  if (enabledRems.length === 0) {
     dashRem.innerHTML = '<p class="text-[11px] text-slate-400">ریمایندر فعالی نیست.</p>';
   } else {
-    activeRems.slice(0, 2).forEach(rem => {
+    enabledRems.slice(0, 2).forEach(rem => {
       const div = document.createElement('div');
       div.className = 'flex items-center justify-between text-xs p-2 rounded-xl bg-slate-100 dark:bg-slate-800/70';
       div.innerHTML = `<span class="truncate font-bold">${escapeHtml(rem.title)}</span><span class="text-[10px] text-indigo-400 shrink-0">${rem.type === 'interval' ? 'هر ' + toPersianDigits(rem.intervalHours) + 'س' : toPersianDigits(rem.exactTime)}</span>`;
@@ -611,11 +877,11 @@ function renderReminders() {
 
   const ul = document.getElementById('reminderListContainer');
   ul.innerHTML = '';
-  if (pd.reminders.length === 0) {
+  if (activeReminders.length === 0) {
     ul.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ریمایندری ثبت نشده است.</p>';
     return;
   }
-  pd.reminders.forEach(rem => {
+  activeReminders.forEach(rem => {
     const scheduleText = rem.type === 'interval'
       ? `هر ${toPersianDigits(rem.intervalHours)} ساعت یک‌بار`
       : `ساعت ${toPersianDigits(rem.exactTime)}`;
@@ -642,9 +908,10 @@ function renderReminders() {
 
 function renderNotifications() {
   const pd = getStudentData();
+  const activeNotifs = getActiveItems(pd.notifications);
   const ul = document.getElementById('notifListContainer');
   const badge = document.getElementById('notifBadgeCount');
-  const unread = pd.notifications.filter(n => !n.read).length;
+  const unread = activeNotifs.filter(n => !n.read).length;
 
   if (unread > 0) {
     badge.classList.remove('hidden');
@@ -654,12 +921,12 @@ function renderNotifications() {
   }
 
   ul.innerHTML = '';
-  if (pd.notifications.length === 0) {
+  if (activeNotifs.length === 0) {
     ul.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">نوتیفیکیشنی وجود ندارد.</p>';
     return;
   }
 
-  pd.notifications.forEach(nt => {
+  activeNotifs.forEach(nt => {
     const li = document.createElement('li');
     li.className = `p-3 rounded-2xl border flex items-start justify-between gap-2 ${
       nt.read
@@ -693,13 +960,15 @@ export function renderAllStudent(onToast) {
   if (!store.currentUser || store.currentUser.role !== 'student') return;
   window.__plannerCurrentUser = store.currentUser;
   document.getElementById('studentWelcomeTitle').textContent = `پلنر ${store.currentUser.fullName}`;
-  document.getElementById('studentShareCodeDisplay').textContent = store.currentUser.shareCode || '';
+  const shareEl = document.getElementById('studentShareCodeDisplay');
+  if (shareEl) shareEl.textContent = store.currentUser.shareCode || '';
 
   const dayEntry = ensureDayEntry(selectedDateISO);
   renderDaySwitcherAndCalDrawer();
   renderNowFocus();
   renderSchoolCard(onToast);
   renderSleepAndFreeTime();
+  renderDailyScheduleView();
   renderStudySection(dayEntry);
   renderTasks();
   renderIdeas();
@@ -742,12 +1011,14 @@ export function bindPlannerEvents({ onToast }) {
     btn.addEventListener('click', () => {
       switchMainTab(btn.dataset.mainTab);
       if (btn.dataset.mainTab === 'logs') renderCalendarView();
+      if (btn.dataset.mainTab === 'schedule') renderDailyScheduleView();
     });
   });
   document.querySelectorAll('[data-jump-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       switchMainTab(btn.dataset.jumpTab);
       if (btn.dataset.jumpTab === 'logs') renderCalendarView();
+      if (btn.dataset.jumpTab === 'schedule') renderDailyScheduleView();
     });
   });
 
@@ -760,7 +1031,11 @@ export function bindPlannerEvents({ onToast }) {
   });
 
   document.getElementById('openNotifDrawerBtn').addEventListener('click', () => {
-    getStudentData().notifications.forEach(n => n.read = true);
+    const now = Date.now();
+    getStudentData().notifications.forEach(n => {
+      n.read = true;
+      n.updatedAt = now;
+    });
     saveStudentState(onToast);
     renderNotifications();
     switchMainTab('reminders');
@@ -773,6 +1048,73 @@ export function bindPlannerEvents({ onToast }) {
     if (ok) {
       onToast('تغییرات شما ذخیره و همگام‌سازی شد ✓', 'success');
     }
+  });
+
+  // سیستم برنامه ۲۴ ساعته روزانه (تنظیم ساعات مدرسه + افزودن/حذف بلوک زمانی)
+  document.getElementById('schoolHoursConfigForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const sTime = document.getElementById('schoolStartTimeInput').value || '07:00';
+    const eTime = document.getElementById('schoolEndTimeInput').value || '15:00';
+    const sMin = timeToMinutes(sTime);
+    const eMin = timeToMinutes(eTime);
+    if (sMin === null || eMin === null || eMin <= sMin) {
+      onToast('ساعت پایان مدرسه باید بعد از ساعت شروع باشد.', 'error');
+      return;
+    }
+    const pd = getStudentData();
+    pd.schoolStartTime = sTime;
+    pd.schoolEndTime = eTime;
+    saveStudentState(onToast);
+    renderSchoolCard(onToast);
+    renderDailyScheduleView();
+    onToast(`ساعات مدرسه روی ${toPersianDigits(sTime)} تا ${toPersianDigits(eTime)} تنظیم شد ✓`, 'success');
+  });
+
+  document.getElementById('addScheduleBlockForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('schedBlockTitleInput').value.trim();
+    const start = document.getElementById('schedBlockStartInput').value;
+    const end = document.getElementById('schedBlockEndInput').value;
+    const type = document.getElementById('schedBlockTypeSelect').value || 'custom';
+
+    const sMin = timeToMinutes(start);
+    const eMin = timeToMinutes(end);
+    if (!title) return;
+    if (sMin === null || eMin === null || eMin <= sMin) {
+      onToast('ساعت پایان باید بزرگ‌تر از ساعت شروع باشد.', 'error');
+      return;
+    }
+
+    const dayEntry = ensureDayEntry(selectedDateISO);
+    const now = Date.now();
+    dayEntry.scheduleBlocks.push({
+      id: `sb-${now}-${Math.random().toString(36).slice(2,5)}`,
+      title,
+      start,
+      end,
+      type,
+      updatedAt: now
+    });
+    document.getElementById('schedBlockTitleInput').value = '';
+    saveStudentState(onToast);
+    renderDailyScheduleView();
+    onToast('بازه زمانی به برنامه امروز اضافه شد ✓', 'success');
+  });
+
+  document.getElementById('scheduleBlocksListContainer')?.addEventListener('click', e => {
+    const delId = e.target.closest('[data-del-schedule-block]')?.dataset.delScheduleBlock;
+    if (!delId) return;
+    const dayEntry = ensureDayEntry(selectedDateISO);
+    const now = Date.now();
+    const target = dayEntry.scheduleBlocks.find(b => b.id === delId);
+    if (target) {
+      target.deleted = true;
+      target.deletedAt = now;
+      target.updatedAt = now;
+    }
+    saveStudentState(onToast);
+    renderDailyScheduleView();
+    onToast('بازه زمانی حذف شد.', 'info');
   });
 
   // تایمر فوکوس
@@ -822,9 +1164,10 @@ export function bindPlannerEvents({ onToast }) {
   document.getElementById('currentFocusContent').addEventListener('click', e => {
     const taskId = e.target.closest('[data-complete-focus]')?.dataset.completeFocus;
     if (!taskId) return;
-    const t = ensureDayEntry(selectedDateISO).tasks.find(x => x.id === taskId);
+    const t = getActiveItems(ensureDayEntry(selectedDateISO).tasks).find(x => x.id === taskId);
     if (!t) return;
     t.completed = true;
+    t.updatedAt = Date.now();
     if (uiState.focusTaskId === taskId) uiState.focusTaskId = null;
     saveStudentState(onToast);
     renderAllStudent(onToast);
@@ -832,7 +1175,7 @@ export function bindPlannerEvents({ onToast }) {
   });
 
   document.getElementById('skipCurrentTaskBtn').addEventListener('click', () => {
-    const pending = ensureDayEntry(selectedDateISO).tasks.filter(t => !t.completed);
+    const pending = getActiveItems(ensureDayEntry(selectedDateISO).tasks).filter(t => !t.completed);
     if (pending.length <= 1) return;
     const idx = pending.findIndex(t => t.id === uiState.focusTaskId);
     uiState.focusTaskId = pending[(idx + 1) % pending.length].id;
@@ -845,6 +1188,7 @@ export function bindPlannerEvents({ onToast }) {
     log.school = true;
     log.schoolUpdatedAt = Date.now();
     renderSchoolCard(onToast);
+    renderDailyScheduleView();
     if (uiState.activeTab === 'logs') renderCalendarView();
     saveStudentState(onToast);
   });
@@ -853,16 +1197,19 @@ export function bindPlannerEvents({ onToast }) {
     log.school = false;
     log.schoolUpdatedAt = Date.now();
     renderSchoolCard(onToast);
+    renderDailyScheduleView();
     if (uiState.activeTab === 'logs') renderCalendarView();
     saveStudentState(onToast);
   });
 
-  // خواب و بیداری + دکمه ریست
+  // خواب و بیداری + همگام‌سازی خودکار با برنامه ۲۴ ساعته
   document.getElementById('sleepNowBtn').addEventListener('click', () => {
     const now = new Date();
     const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    ensureDayEntry(selectedDateISO).sleepTime = hhmm;
-    saveStudentState(onToast); renderSleepAndFreeTime(); if (uiState.activeTab === 'logs') renderCalendarView();
+    const log = ensureDayEntry(selectedDateISO);
+    log.sleepTime = hhmm;
+    log.sleepUpdatedAt = Date.now();
+    saveStudentState(onToast); renderSleepAndFreeTime(); renderDailyScheduleView(); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast(`ساعت خواب ثبت شد: ${toPersianDigits(hhmm)}`, 'info');
   });
 
@@ -872,7 +1219,8 @@ export function bindPlannerEvents({ onToast }) {
     const log = ensureDayEntry(selectedDateISO);
     log.wakeTime = hhmm;
     if (log.sleepTime) log.sleepMinutes = calcSleepDurationMinutes(log.sleepTime, log.wakeTime);
-    saveStudentState(onToast); renderSleepAndFreeTime(); if (uiState.activeTab === 'logs') renderCalendarView();
+    log.sleepUpdatedAt = Date.now();
+    saveStudentState(onToast); renderSleepAndFreeTime(); renderDailyScheduleView(); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast(`ساعت بیداری ثبت شد: ${toPersianDigits(hhmm)}`, 'success');
   });
 
@@ -882,18 +1230,20 @@ export function bindPlannerEvents({ onToast }) {
     const log = ensureDayEntry(selectedDateISO);
     log.sleepTime = s; log.wakeTime = w;
     log.sleepMinutes = calcSleepDurationMinutes(s, w);
-    saveStudentState(onToast); renderSleepAndFreeTime(); if (uiState.activeTab === 'logs') renderCalendarView();
+    log.sleepUpdatedAt = Date.now();
+    saveStudentState(onToast); renderSleepAndFreeTime(); renderDailyScheduleView(); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast('ساعت خواب و بیداری ذخیره شد.', 'success');
   });
 
   document.getElementById('resetSleepBtn').addEventListener('click', () => {
     const log = ensureDayEntry(selectedDateISO);
     log.sleepTime = ''; log.wakeTime = ''; log.sleepMinutes = 0;
-    saveStudentState(onToast); renderSleepAndFreeTime(); if (uiState.activeTab === 'logs') renderCalendarView();
+    log.sleepUpdatedAt = Date.now();
+    saveStudentState(onToast); renderSleepAndFreeTime(); renderDailyScheduleView(); if (uiState.activeTab === 'logs') renderCalendarView();
     onToast('ساعت خواب و بیداری این روز ریست شد ↺', 'info');
   });
 
-  // درس دوازدهم ریاضی
+  // درس و مطالعه (متناسب با پایه تحصیلی کاربر)
   document.getElementById('saveDailyStudyGoalBtn').addEventListener('click', () => {
     const val = Number(document.getElementById('dailyStudyGoalInput').value);
     if (!val || val < 10) return;
@@ -905,14 +1255,16 @@ export function bindPlannerEvents({ onToast }) {
 
   document.getElementById('dashQuickStudyLogForm').addEventListener('submit', e => {
     e.preventDefault();
-    const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === document.getElementById('dashStudySubjectSelect').value) || GRADE12_MATH_SUBJECTS[0];
+    const subjects = getCurrentStudentSubjects();
+    const sub = subjects.find(s => s.id === document.getElementById('dashStudySubjectSelect').value) || subjects[0];
     const studyType = document.getElementById('dashStudyTypeSelect').value;
     const minutes = Number(document.getElementById('dashStudyMinutesInput').value);
     const topic = document.getElementById('dashStudyTopicInput').value.trim();
     if (!minutes || minutes < 1) return;
 
+    const now = Date.now();
     const log = ensureDayEntry(selectedDateISO);
-    log.studySessions.unshift({ id: `st-${Date.now()}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes, testCount: 0, topic });
+    log.studySessions.unshift({ id: `st-${now}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes, testCount: 0, topic, updatedAt: now });
     recalcDayStudyMinutes(log);
     document.getElementById('dashStudyMinutesInput').value = '';
     document.getElementById('dashStudyTopicInput').value = '';
@@ -922,15 +1274,17 @@ export function bindPlannerEvents({ onToast }) {
 
   document.getElementById('fullStudyLogForm').addEventListener('submit', e => {
     e.preventDefault();
-    const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === document.getElementById('fullStudySubjectSelect').value) || GRADE12_MATH_SUBJECTS[0];
+    const subjects = getCurrentStudentSubjects();
+    const sub = subjects.find(s => s.id === document.getElementById('fullStudySubjectSelect').value) || subjects[0];
     const studyType = document.getElementById('fullStudyTypeSelect').value;
     const minutes = Number(document.getElementById('fullStudyMinutesInput').value);
     const testCount = Number(document.getElementById('fullStudyCountInput').value) || 0;
     const topic = document.getElementById('fullStudyTopicInput').value.trim();
     if (!minutes || minutes < 1) return;
 
+    const now = Date.now();
     const log = ensureDayEntry(selectedDateISO);
-    log.studySessions.unshift({ id: `st-${Date.now()}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes, testCount, topic });
+    log.studySessions.unshift({ id: `st-${now}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes, testCount, topic, updatedAt: now });
     recalcDayStudyMinutes(log);
     document.getElementById('fullStudyMinutesInput').value = '';
     document.getElementById('fullStudyCountInput').value = '';
@@ -956,12 +1310,14 @@ export function bindPlannerEvents({ onToast }) {
     document.getElementById('studyToggleBtn').textContent = 'شروع کرنومتر درس';
     studySeconds = 0; renderStudyStopwatch();
 
-    const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === document.getElementById('swSubjectSelect').value) || GRADE12_MATH_SUBJECTS[0];
+    const subjects = getCurrentStudentSubjects();
+    const sub = subjects.find(s => s.id === document.getElementById('swSubjectSelect').value) || subjects[0];
     const studyType = document.getElementById('swTypeSelect').value;
     const topic = document.getElementById('swTopicInput').value.trim();
 
+    const now = Date.now();
     const log = ensureDayEntry(selectedDateISO);
-    log.studySessions.unshift({ id: `st-${Date.now()}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes: mins, testCount: 0, topic });
+    log.studySessions.unshift({ id: `st-${now}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes: mins, testCount: 0, topic, updatedAt: now });
     recalcDayStudyMinutes(log);
     document.getElementById('swTopicInput').value = '';
     saveStudentState(onToast); renderStudySection(log); if (uiState.activeTab === 'logs') renderCalendarView();
@@ -972,7 +1328,13 @@ export function bindPlannerEvents({ onToast }) {
     const delId = e.target.closest('[data-del-study-ses]')?.dataset.delStudySes;
     if (!delId) return;
     const log = ensureDayEntry(selectedDateISO);
-    log.studySessions = log.studySessions.filter(s => s.id !== delId);
+    const now = Date.now();
+    const ses = log.studySessions.find(s => s.id === delId);
+    if (ses) {
+      ses.deleted = true;
+      ses.deletedAt = now;
+      ses.updatedAt = now;
+    }
     recalcDayStudyMinutes(log);
     saveStudentState(onToast); renderStudySection(log); if (uiState.activeTab === 'logs') renderCalendarView();
   });
@@ -985,14 +1347,15 @@ export function bindPlannerEvents({ onToast }) {
     onToast('تایم آزاد ثبت شد.', 'success');
   });
 
-  // کارها
+  // کارها (با حفظ حذف و تغییر پس از رفرش)
   document.getElementById('quickDashTaskForm').addEventListener('submit', e => {
     e.preventDefault();
     const title = document.getElementById('quickDashTaskTitle').value.trim();
     if (!title) return;
     const category = document.getElementById('quickDashTaskCat').value;
     const dayEntry = ensureDayEntry(selectedDateISO);
-    const item = { id: `m-${Date.now()}`, title, category, estMinutes: 30, completed: false };
+    const now = Date.now();
+    const item = { id: `m-${now}`, title, category, estMinutes: 30, completed: false, updatedAt: now };
     dayEntry.tasks.unshift(item);
     if (!uiState.focusTaskId) uiState.focusTaskId = item.id;
     document.getElementById('quickDashTaskTitle').value = '';
@@ -1006,7 +1369,8 @@ export function bindPlannerEvents({ onToast }) {
     const category = document.getElementById('newTaskCategory').value;
     const estMinutes = Number(document.getElementById('newTaskEstMin').value) || 30;
     const dayEntry = ensureDayEntry(selectedDateISO);
-    const item = { id: `m-${Date.now()}`, title, category, estMinutes, completed: false };
+    const now = Date.now();
+    const item = { id: `m-${now}`, title, category, estMinutes, completed: false, updatedAt: now };
     dayEntry.tasks.unshift(item);
     if (!uiState.focusTaskId) uiState.focusTaskId = item.id;
     document.getElementById('newTaskTitle').value = '';
@@ -1018,15 +1382,22 @@ export function bindPlannerEvents({ onToast }) {
     const toggleId = e.target.closest('[data-toggle-task]')?.dataset.toggleTask;
     const delId = e.target.closest('[data-del-task]')?.dataset.delTask;
     const dayEntry = ensureDayEntry(selectedDateISO);
+    const now = Date.now();
     if (toggleId) {
-      const t = dayEntry.tasks.find(x => x.id === toggleId);
+      const t = dayEntry.tasks.find(x => x.id === toggleId && !x.deleted);
       if (t) {
         t.completed = !t.completed;
+        t.updatedAt = now;
         if (t.completed && uiState.focusTaskId === t.id) uiState.focusTaskId = null;
         saveStudentState(onToast); renderAllStudent(onToast);
       }
     } else if (delId) {
-      dayEntry.tasks = dayEntry.tasks.filter(x => x.id !== delId);
+      const t = dayEntry.tasks.find(x => x.id === delId);
+      if (t) {
+        t.deleted = true;
+        t.deletedAt = now;
+        t.updatedAt = now;
+      }
       if (uiState.focusTaskId === delId) uiState.focusTaskId = null;
       saveStudentState(onToast); renderAllStudent(onToast);
     }
@@ -1048,29 +1419,38 @@ export function bindPlannerEvents({ onToast }) {
 
   document.getElementById('clearCompletedBtn').addEventListener('click', () => {
     const dayEntry = ensureDayEntry(selectedDateISO);
-    dayEntry.tasks = dayEntry.tasks.filter(t => !t.completed);
+    const now = Date.now();
+    dayEntry.tasks.forEach(t => {
+      if (t.completed && !t.deleted) {
+        t.deleted = true;
+        t.deletedAt = now;
+        t.updatedAt = now;
+      }
+    });
     saveStudentState(onToast); renderAllStudent(onToast);
   });
 
   document.getElementById('copyUnfinishedToTomorrowBtn').addEventListener('click', () => {
     const dayEntry = ensureDayEntry(selectedDateISO);
-    const unfinished = dayEntry.tasks.filter(t => !t.completed);
+    const unfinished = getActiveItems(dayEntry.tasks).filter(t => !t.completed);
     if (unfinished.length === 0) { onToast('کار انجام‌نشده‌ای وجود ندارد.', 'info'); return; }
     const nextD = isoToDateObj(selectedDateISO);
     nextD.setDate(nextD.getDate() + 1);
     const nextEntry = ensureDayEntry(dateObjToISO(nextD));
-    unfinished.forEach((t, idx) => nextEntry.tasks.unshift({ ...t, id: `cp-${Date.now()}-${idx}` }));
+    const now = Date.now();
+    unfinished.forEach((t, idx) => nextEntry.tasks.unshift({ ...t, id: `cp-${now}-${idx}`, updatedAt: now }));
     saveStudentState(onToast);
     onToast(`${toPersianDigits(unfinished.length)} کار به روز بعد کپی شد.`, 'success');
   });
 
-  // پارکینگ ایده‌ها
+  // پارکینگ ایده‌ها (با حفظ افزودن و حذف پس از رفرش)
   document.getElementById('quickDashIdeaForm').addEventListener('submit', e => {
     e.preventDefault();
     const inp = document.getElementById('quickDashIdeaInput');
     const text = inp.value.trim();
     if (!text) return;
-    getStudentData().ideas.unshift({ id: `id-${Date.now()}`, text, tag: '', createdAtISO: getTodayISO() });
+    const now = Date.now();
+    getStudentData().ideas.unshift({ id: `id-${now}`, text, tag: '', createdAtISO: getTodayISO(), updatedAt: now });
     inp.value = '';
     saveStudentState(onToast); renderIdeas();
     onToast('ایده در پارکینگ ایده‌ها ذخیره شد 💡', 'info');
@@ -1082,7 +1462,8 @@ export function bindPlannerEvents({ onToast }) {
     const tagInp = document.getElementById('ideaTagInput');
     const text = inp.value.trim();
     if (!text) return;
-    getStudentData().ideas.unshift({ id: `id-${Date.now()}`, text, tag: tagInp.value.trim(), createdAtISO: getTodayISO() });
+    const now = Date.now();
+    getStudentData().ideas.unshift({ id: `id-${now}`, text, tag: tagInp.value.trim(), createdAtISO: getTodayISO(), updatedAt: now });
     inp.value = ''; tagInp.value = '';
     saveStudentState(onToast); renderIdeas();
     onToast('ایده ثبت شد 💡', 'info');
@@ -1092,11 +1473,17 @@ export function bindPlannerEvents({ onToast }) {
     const delId = e.target.closest('[data-del-idea]')?.dataset.delIdea;
     if (!delId) return;
     const pd = getStudentData();
-    pd.ideas = pd.ideas.filter(i => i.id !== delId);
+    const now = Date.now();
+    const target = pd.ideas.find(i => i.id === delId);
+    if (target) {
+      target.deleted = true;
+      target.deletedAt = now;
+      target.updatedAt = now;
+    }
     saveStudentState(onToast); renderIdeas();
   });
 
-  // روزشمارها و تقویم
+  // روزشمارها (با حفظ افزودن و حذف پس از رفرش)
   document.getElementById('countdownForm').addEventListener('submit', e => {
     e.preventDefault();
     const title = document.getElementById('countdownTitleInput').value.trim();
@@ -1104,7 +1491,8 @@ export function bindPlannerEvents({ onToast }) {
     const jy = Number(document.getElementById('cdJalaliYear').value);
     const jm = Number(document.getElementById('cdJalaliMonth').value);
     const jd = Number(document.getElementById('cdJalaliDay').value);
-    getStudentData().countdowns.unshift({ id: `cd-${Date.now()}`, title, targetDate: jalaliToISO(jy, jm, jd) });
+    const now = Date.now();
+    getStudentData().countdowns.unshift({ id: `cd-${now}`, title, targetDate: jalaliToISO(jy, jm, jd), updatedAt: now });
     document.getElementById('countdownTitleInput').value = '';
     saveStudentState(onToast); renderCountdowns();
   });
@@ -1113,13 +1501,19 @@ export function bindPlannerEvents({ onToast }) {
     const delId = e.target.closest('[data-del-cd]')?.dataset.delCd;
     if (!delId) return;
     const pd = getStudentData();
-    pd.countdowns = pd.countdowns.filter(c => c.id !== delId);
+    const now = Date.now();
+    const target = pd.countdowns.find(c => c.id === delId);
+    if (target) {
+      target.deleted = true;
+      target.deletedAt = now;
+      target.updatedAt = now;
+    }
     saveStudentState(onToast); renderCountdowns();
   });
 
   document.getElementById('calendarMonthSelect').addEventListener('change', renderCalendarView);
 
-  // ریمایندرها و نوتیفیکیشن‌ها
+  // ریمایندرها و نوتیفیکیشن‌ها (با حفظ افزودن، تغییر وضعیت و حذف پس از رفرش)
   document.getElementById('remTypeSelect').addEventListener('change', e => {
     const isInterval = e.target.value === 'interval';
     document.getElementById('remIntervalBox').classList.toggle('hidden', !isInterval);
@@ -1138,9 +1532,10 @@ export function bindPlannerEvents({ onToast }) {
     const intervalHours = Number(document.getElementById('remIntervalHours').value) || 2;
     const exactTime = document.getElementById('remExactTime').value || '18:00';
     const days = Array.from(document.querySelectorAll('#remDaysSelector input:checked')).map(c => Number(c.value));
+    const now = Date.now();
 
     getStudentData().reminders.unshift({
-      id: `rem-${Date.now()}`, title, type, intervalHours, exactTime, days, enabled: true, lastTriggeredAt: Date.now()
+      id: `rem-${now}`, title, type, intervalHours, exactTime, days, enabled: true, lastTriggeredAt: now, updatedAt: now
     });
     document.getElementById('remTitleInput').value = '';
     saveStudentState(onToast); renderReminders();
@@ -1151,11 +1546,21 @@ export function bindPlannerEvents({ onToast }) {
     const togId = e.target.closest('[data-toggle-rem]')?.dataset.toggleRem;
     const delId = e.target.closest('[data-del-rem]')?.dataset.delRem;
     const pd = getStudentData();
+    const now = Date.now();
     if (togId) {
-      const r = pd.reminders.find(x => x.id === togId);
-      if (r) { r.enabled = !r.enabled; saveStudentState(onToast); renderReminders(); }
+      const r = pd.reminders.find(x => x.id === togId && !x.deleted);
+      if (r) {
+        r.enabled = !r.enabled;
+        r.updatedAt = now;
+        saveStudentState(onToast); renderReminders();
+      }
     } else if (delId) {
-      pd.reminders = pd.reminders.filter(x => x.id !== delId);
+      const r = pd.reminders.find(x => x.id === delId);
+      if (r) {
+        r.deleted = true;
+        r.deletedAt = now;
+        r.updatedAt = now;
+      }
       saveStudentState(onToast); renderReminders();
     }
   });
@@ -1164,18 +1569,30 @@ export function bindPlannerEvents({ onToast }) {
     const delId = e.target.closest('[data-del-notif]')?.dataset.delNotif;
     if (!delId) return;
     const pd = getStudentData();
-    pd.notifications = pd.notifications.filter(n => n.id !== delId);
+    const now = Date.now();
+    const n = pd.notifications.find(x => x.id === delId);
+    if (n) {
+      n.deleted = true;
+      n.deletedAt = now;
+      n.updatedAt = now;
+    }
     saveStudentState(onToast); renderNotifications();
   });
 
   document.getElementById('clearAllNotifsBtn').addEventListener('click', () => {
-    getStudentData().notifications = [];
+    const pd = getStudentData();
+    const now = Date.now();
+    pd.notifications.forEach(n => {
+      if (!n.deleted) {
+        n.deleted = true;
+        n.deletedAt = now;
+        n.updatedAt = now;
+      }
+    });
     saveStudentState(onToast); renderNotifications();
   });
 
   document.getElementById('dismissLiveBannerBtn').addEventListener('click', () => {
     document.getElementById('liveReminderBanner').classList.add('hidden');
   });
-
-
 }
