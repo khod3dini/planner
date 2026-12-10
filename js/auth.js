@@ -29,10 +29,11 @@ export function migrateLegacyIntoStudent(studentUser, onToast) {
 }
 
 export function showMainView(viewName) {
-  ['view-landing', 'view-auth', 'view-counselor', 'view-student'].forEach(id => {
-    document.getElementById(id).classList.add('hidden');
+  ['view-landing', 'view-auth', 'view-admin', 'view-counselor', 'view-student'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
   });
-  document.getElementById(`view-${viewName}`).classList.remove('hidden');
+  document.getElementById(`view-${viewName}`)?.classList.remove('hidden');
 }
 
 export function openAuthScreen(mode = 'login') {
@@ -214,7 +215,7 @@ function renderSelectedStudentLog(stuUsername) {
   `;
 }
 
-export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
+export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onToast }) {
   document.getElementById('registerForm').addEventListener('submit', async e => {
     e.preventDefault();
     const fullName = document.getElementById('regFullNameInput').value.trim();
@@ -234,14 +235,16 @@ export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
       return;
     }
 
+    const defaultGoal = Number(store.accountsDB.systemConfig?.defaultStudyGoalMinutes) || 180;
     const newUser = {
       username,
       fullName,
       password,
       role,
+      disabled: false,
       shareCode: role === 'student' ? `STU-${Math.floor(100000 + Math.random() * 900000)}` : '',
       linkedStudents: role === 'counselor' ? [] : undefined,
-      plannerData: role === 'student' ? createDefaultStudentPlannerData() : undefined
+      plannerData: role === 'student' ? createDefaultStudentPlannerData(defaultGoal) : undefined
     };
 
     store.accountsDB.users[username] = newUser;
@@ -272,12 +275,19 @@ export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
       onToast('نام کاربری یا رمز عبور اشتباه است.', 'error');
       return;
     }
+    if (user.disabled) {
+      onToast('این حساب کاربری توسط ادمین غیرفعال شده است.', 'error');
+      return;
+    }
 
     store.currentUser = user;
     localStorage.setItem(SESSION_KEY, username);
     onToast(`خوش آمدی ${user.fullName} 👋`, 'success');
 
-    if (user.role === 'counselor') {
+    if (user.role === 'admin') {
+      showMainView('admin');
+      if (onAdminLoginSuccess) onAdminLoginSuccess();
+    } else if (user.role === 'counselor') {
       showMainView('counselor');
       renderCounselorDashboard();
     } else {
@@ -302,7 +312,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
 
     const inputVal = document.getElementById('studentConnectCodeInput').value.trim();
     const foundUser = Object.values(store.accountsDB.users).find(
-      u => u.role === 'student' && (u.shareCode?.toLowerCase() === inputVal.toLowerCase() || u.username === inputVal.toLowerCase())
+      u => u.role === 'student' && !u.disabled && (u.shareCode?.toLowerCase() === inputVal.toLowerCase() || u.username === inputVal.toLowerCase())
     );
 
     if (!foundUser) {
