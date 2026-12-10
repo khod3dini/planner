@@ -1,6 +1,7 @@
 import { store, SESSION_KEY, createDefaultStudentPlannerData, mergeDailyLogs, mergeById } from './storage.js';
 import { getTodayISO } from './jalali.js';
 import { showMainView, openAuthScreen, renderCounselorDashboard, bindAuthEvents, migrateLegacyIntoStudent } from './auth.js';
+import { renderAdminDashboard, bindAdminEvents } from './admin.js';
 import { populateSubjectDropdowns } from './study.js';
 import { initJalaliCountdownSelects, renderAllStudent, bindPlannerEvents, tickClockAndReminders, saveStudentState, ensureDayEntry } from './planner.js';
 
@@ -15,6 +16,19 @@ function showToast(msg, type = 'info') {
   el.textContent = msg;
   document.getElementById('toastContainer').appendChild(el);
   setTimeout(() => el.remove(), 3000);
+}
+
+function renderSystemBroadcast() {
+  const banner = document.getElementById('adminBroadcastBanner');
+  const textEl = document.getElementById('adminBroadcastText');
+  const msg = (store.accountsDB.systemConfig?.broadcastMessage || '').trim();
+  if (!banner || !textEl) return;
+  if (msg) {
+    textEl.textContent = msg;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
 }
 
 function logoutSession() {
@@ -40,11 +54,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   bindAuthEvents({
     onStudentLoginSuccess: () => {
+      renderSystemBroadcast();
       ensureDayEntry(getTodayISO());
       renderAllStudent();
     },
+    onAdminLoginSuccess: () => {
+      renderAdminDashboard();
+    },
     onToast: showToast
   });
+
+  bindAdminEvents({ onToast: showToast });
 
   bindPlannerEvents({
     onToast: showToast,
@@ -59,16 +79,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   const savedUsername = localStorage.getItem(SESSION_KEY);
   if (savedUsername && store.accountsDB.users[savedUsername]) {
     const user = store.accountsDB.users[savedUsername];
-    store.currentUser = user;
-    if (user.role === 'counselor') {
-      showMainView('counselor');
-      renderCounselorDashboard();
+    if (user.disabled) {
+      logoutSession();
     } else {
-      if (!user.plannerData) user.plannerData = createDefaultStudentPlannerData();
-      migrateLegacyIntoStudent(user, showToast);
-      showMainView('student');
-      ensureDayEntry(getTodayISO());
-      renderAllStudent();
+      store.currentUser = user;
+      if (user.role === 'admin') {
+        showMainView('admin');
+        renderAdminDashboard();
+      } else if (user.role === 'counselor') {
+        showMainView('counselor');
+        renderCounselorDashboard();
+      } else {
+        if (!user.plannerData) user.plannerData = createDefaultStudentPlannerData();
+        migrateLegacyIntoStudent(user, showToast);
+        renderSystemBroadcast();
+        showMainView('student');
+        ensureDayEntry(getTodayISO());
+        renderAllStudent();
+      }
     }
   } else {
     showMainView('landing');
@@ -90,6 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     store.saveGlobalConfig();
   });
 
+  document.getElementById('adminLogoutBtn').addEventListener('click', logoutSession);
   document.getElementById('counselorLogoutBtn').addEventListener('click', logoutSession);
   document.getElementById('studentLogoutBtn').addEventListener('click', logoutSession);
 
