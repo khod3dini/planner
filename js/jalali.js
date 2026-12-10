@@ -96,6 +96,24 @@ export function toPersianDigits(str) {
   return String(str).replace(/\d/g, d => map[Number(d)]);
 }
 
+export function formatTime24(dateOrTs) {
+  const d = dateOrTs instanceof Date ? dateOrTs : new Date(dateOrTs);
+  if (isNaN(d.getTime())) return '';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return toPersianDigits(`${hh}:${mm}`);
+}
+
+export function formatDateTime24(dateOrTs) {
+  const d = dateOrTs instanceof Date ? dateOrTs : new Date(dateOrTs);
+  if (isNaN(d.getTime())) return '';
+  const iso = dateObjToISO(d);
+  const { jy, jm, jd } = isoToJalaliObj(iso);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return toPersianDigits(`${jy}/${String(jm).padStart(2, '0')}/${String(jd).padStart(2, '0')} - ${hh}:${mm}`);
+}
+
 export function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str || '';
