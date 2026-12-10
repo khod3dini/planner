@@ -1,6 +1,6 @@
 import { store, SESSION_KEY, createDefaultStudentPlannerData, mergeDailyLogs, mergeById } from './storage.js';
 import { getTodayISO } from './jalali.js';
-import { showMainView, openAuthScreen, renderCounselorDashboard, bindAuthEvents, migrateLegacyIntoStudent } from './auth.js';
+import { showMainView, openAuthScreen, renderCounselorDashboard, bindAuthEvents, migrateLegacyIntoStudent, openAccountModal, getSavedSession } from './auth.js';
 import { renderAdminDashboard, bindAdminEvents } from './admin.js';
 import { populateSubjectDropdowns } from './study.js';
 import { initJalaliCountdownSelects, renderAllStudent, bindPlannerEvents, tickClockAndReminders, saveStudentState, ensureDayEntry } from './planner.js';
@@ -34,25 +34,22 @@ function renderSystemBroadcast() {
 function logoutSession() {
   store.currentUser = null;
   localStorage.removeItem(SESSION_KEY);
+  const modal = document.getElementById('accountModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
   showMainView('landing');
 }
 
-function openSettingsModal() {
-  if (!store.currentUser || store.currentUser.role !== 'student') return;
-  const pd = store.currentUser.plannerData || createDefaultStudentPlannerData();
-  document.getElementById('geminiKeyInput').value = pd.geminiApiKey || '';
-  document.getElementById('studentShareCodeDisplay').textContent = store.currentUser.shareCode || '';
-  const modal = document.getElementById('settingsModal');
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
-}
-
 function applyActiveSessionView() {
-  const savedUsername = localStorage.getItem(SESSION_KEY);
+  const session = getSavedSession();
+  const savedUsername = session?.username;
   if (savedUsername && store.accountsDB.users[savedUsername]) {
     const user = store.accountsDB.users[savedUsername];
     if (user.disabled) {
       logoutSession();
+      showToast('این حساب کاربری غیرفعال شده است.', 'error');
       return;
     }
     store.currentUser = user;
@@ -68,7 +65,7 @@ function applyActiveSessionView() {
       renderSystemBroadcast();
       showMainView('student');
       ensureDayEntry(getTodayISO());
-      renderAllStudent();
+      renderAllStudent(showToast);
     }
   } else {
     showMainView('landing');
@@ -84,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     onStudentLoginSuccess: () => {
       renderSystemBroadcast();
       ensureDayEntry(getTodayISO());
-      renderAllStudent();
+      renderAllStudent(showToast);
     },
     onAdminLoginSuccess: () => {
       renderAdminDashboard();
@@ -95,8 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bindAdminEvents({ onToast: showToast });
 
   bindPlannerEvents({
-    onToast: showToast,
-    onOpenSettings: openSettingsModal
+    onToast: showToast
   });
 
   tickClockAndReminders(showToast);
@@ -104,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applyActiveSessionView();
 
-  store.pullFromWorker().then(synced => {
+  store.syncWithSupabase(showToast, false).then(synced => {
     if (synced) applyActiveSessionView();
   });
 
@@ -127,21 +123,26 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('adminLogoutBtn').addEventListener('click', logoutSession);
   document.getElementById('counselorLogoutBtn').addEventListener('click', logoutSession);
   document.getElementById('studentLogoutBtn').addEventListener('click', logoutSession);
+  document.getElementById('accModalLogoutBtn')?.addEventListener('click', logoutSession);
 
-  const modal = document.getElementById('settingsModal');
-  document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
-  document.getElementById('closeSettingsBtn').addEventListener('click', () => {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+  // دکمه‌های باز کردن پنل مدیریت حساب کاربری در تمام نقش‌ها
+  document.getElementById('openStudentAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
+  document.getElementById('openCounselorAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
+  document.getElementById('openAdminAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
+
+  const accountModal = document.getElementById('accountModal');
+  document.getElementById('closeAccountModalBtn')?.addEventListener('click', () => {
+    accountModal.classList.add('hidden');
+    accountModal.classList.remove('flex');
   });
 
-  document.getElementById('copyStudentCodeBtn').addEventListener('click', () => {
+  document.getElementById('copyStudentCodeBtn')?.addEventListener('click', () => {
     const code = store.currentUser?.shareCode || '';
     navigator.clipboard?.writeText(code);
     showToast(`کد اتصال ${code} کپی شد ✓`, 'success');
   });
 
-  document.getElementById('exportBackupBtn').addEventListener('click', () => {
+  document.getElementById('exportBackupBtn')?.addEventListener('click', () => {
     const pd = store.currentUser?.plannerData || {};
     const blob = new Blob([JSON.stringify(pd, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -153,9 +154,9 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('فایل پشتیبان دانلود شد ✓', 'success');
   });
 
-  document.getElementById('importBackupInput').addEventListener('change', e => {
+  document.getElementById('importBackupInput')?.addEventListener('change', e => {
     const file = e.target.files?.[0];
-    if (!file || !store.currentUser) return;
+    if (!file || !store.currentUser || store.currentUser.role !== 'student') return;
     const reader = new FileReader();
     reader.onload = ev => {
       try {
@@ -167,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (Array.isArray(imported.reminders)) pd.reminders = mergeById(pd.reminders, imported.reminders);
         if (imported.dailyStudyGoalMinutes) pd.dailyStudyGoalMinutes = Number(imported.dailyStudyGoalMinutes);
         saveStudentState(showToast, true);
-        renderAllStudent();
+        renderAllStudent(showToast);
         showToast('فایل پشتیبان بازیابی و ادغام شد ✓', 'success');
       } catch (err) {
         showToast('فایل پشتیبان معتبر نیست.', 'error');
@@ -175,15 +176,5 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     reader.readAsText(file);
     e.target.value = '';
-  });
-
-  document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-    if (!store.currentUser || store.currentUser.role !== 'student') return;
-    store.currentUser.plannerData.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    saveStudentState(showToast, true);
-    renderAllStudent();
-    showToast('تنظیمات ذخیره شد ✓', 'success');
   });
 });
