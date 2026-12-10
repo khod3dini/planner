@@ -248,10 +248,13 @@ export function bindAdminEvents({ onToast }) {
 
     if (toggleUname && store.accountsDB.users[toggleUname]) {
       const target = store.accountsDB.users[toggleUname];
-      target.disabled = !Boolean(target.disabled);
-      await store.saveAndSync(onToast);
+      const nextDisabled = !Boolean(target.disabled);
+      target.disabled = nextDisabled;
+      target.status = nextDisabled ? 'disabled' : 'active';
+      target.updatedAt = Date.now();
+      await store.pushSingleUserToSupabase(target);
       renderAdminDashboard();
-      onToast(`وضعیت حساب «${target.fullName}» تغییر کرد ✓`, 'info');
+      onToast(`وضعیت حساب «${target.fullName}» به ${nextDisabled ? 'غیرفعال' : 'فعال'} تغییر کرد ✓`, 'info');
     } else if (deleteUname && store.accountsDB.users[deleteUname]) {
       const target = store.accountsDB.users[deleteUname];
       delete store.accountsDB.users[deleteUname];
