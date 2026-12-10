@@ -131,7 +131,6 @@ export function getTrackLabel(trackId = '12_math') {
   return (GRADE_TRACKS[trackId] || GRADE_TRACKS['12_math']).label;
 }
 
-// دسته‌بندی‌های پایه و پیشنهادی + پالت رنگ
 export const COLOR_PALETTES = {
   emerald: { label: 'سبز زمردی', badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', dot: 'bg-emerald-400' },
   purple: { label: 'بنفش', badge: 'bg-purple-500/15 text-purple-400 border-purple-500/30', dot: 'bg-purple-400' },
@@ -637,7 +636,6 @@ export const store = {
   mergeRemoteUsers(remoteDb) {
     if (!remoteDb || !remoteDb.users) return;
 
-    // حذف کاربرانی که در سرور حذف شده‌اند (اگر قبلاً از سرور گرفته شده بودند)
     Object.keys(this.accountsDB.users).forEach(uname => {
       if (!remoteDb.users[uname] && this.accountsDB.users[uname]._syncedFromRemote) {
         delete this.accountsDB.users[uname];
