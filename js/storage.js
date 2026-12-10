@@ -75,6 +75,7 @@ export function mergeDailyLogs(localLogs = {}, remoteLogs = {}) {
     if (!rem || typeof rem !== 'object') {
       result[dateKey] = {
         school: loc.school ?? null,
+        schoolUpdatedAt: Number(loc.schoolUpdatedAt) || 0,
         sleepTime: loc.sleepTime || '',
         wakeTime: loc.wakeTime || '',
         sleepMinutes: Number(loc.sleepMinutes) || 0,
@@ -84,7 +85,14 @@ export function mergeDailyLogs(localLogs = {}, remoteLogs = {}) {
         tasks: Array.isArray(loc.tasks) ? loc.tasks : []
       };
     } else {
-      const schoolVal = (loc.school !== null && loc.school !== undefined) ? loc.school : (rem.school ?? null);
+      const locSchTs = Number(loc.schoolUpdatedAt) || 0;
+      const remSchTs = Number(rem.schoolUpdatedAt) || 0;
+      let schoolVal;
+      if (locSchTs > 0 || remSchTs > 0) {
+        schoolVal = locSchTs >= remSchTs ? (loc.school ?? null) : (rem.school ?? null);
+      } else {
+        schoolVal = (loc.school !== null && loc.school !== undefined) ? loc.school : (rem.school ?? null);
+      }
       const sleepTimeVal = loc.sleepTime !== undefined ? loc.sleepTime : (rem.sleepTime || '');
       const wakeTimeVal = loc.wakeTime !== undefined ? loc.wakeTime : (rem.wakeTime || '');
       const sleepMinutesVal = (loc.sleepMinutes !== undefined && loc.sleepMinutes !== null) ? Number(loc.sleepMinutes) : (Number(rem.sleepMinutes) || 0);
@@ -98,6 +106,7 @@ export function mergeDailyLogs(localLogs = {}, remoteLogs = {}) {
 
       result[dateKey] = {
         school: schoolVal,
+        schoolUpdatedAt: Math.max(locSchTs, remSchTs),
         sleepTime: sleepTimeVal,
         wakeTime: wakeTimeVal,
         sleepMinutes: sleepMinutesVal,
@@ -280,7 +289,9 @@ export const store = {
       if (!lUser) {
         this.accountsDB.users[uname] = rUser;
       } else {
-        const localNewer = Number(lUser.plannerData?.lastUpdated || 0) >= Number(rUser.plannerData?.lastUpdated || 0);
+        const lTs = Number(lUser.plannerData?.lastUpdated || 0);
+        const rTs = Number(rUser.plannerData?.lastUpdated || 0);
+        const localNewer = lTs >= rTs;
         lUser.fullName = localNewer ? (lUser.fullName || rUser.fullName) : (rUser.fullName || lUser.fullName);
         lUser.role = localNewer ? (lUser.role || rUser.role) : (rUser.role || lUser.role);
         if (rUser.shareCode) lUser.shareCode = rUser.shareCode;
