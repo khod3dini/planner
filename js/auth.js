@@ -18,7 +18,7 @@ export function migrateLegacyIntoStudent(studentUser, onToast) {
       if (Array.isArray(old.reminders)) pd.reminders = mergeById(pd.reminders, old.reminders);
       if (old.settings?.geminiApiKey && !pd.geminiApiKey) pd.geminiApiKey = old.settings.geminiApiKey;
       if (old.dailyStudyGoalMinutes) pd.dailyStudyGoalMinutes = Number(old.dailyStudyGoalMinutes);
-      if (k !== 'adhd_planner_github_accounts_db_v1') localStorage.removeItem(k);
+      localStorage.removeItem(k);
       recovered = true;
     } catch (e) {}
   });
@@ -37,9 +37,6 @@ export function showMainView(viewName) {
 
 export function openAuthScreen(mode = 'login') {
   showMainView('auth');
-  document.getElementById('authGistIdInput').value = store.globalConfig.gistId || '';
-  document.getElementById('authGithubTokenInput').value = store.globalConfig.githubToken || '';
-
   const isLogin = mode === 'login';
   document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
   document.getElementById('registerForm').classList.toggle('hidden', isLogin);
@@ -225,19 +222,13 @@ export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
     const password = document.getElementById('regPasswordInput').value;
     const role = document.querySelector('input[name="regRole"]:checked')?.value || 'student';
 
-    const gistId = document.getElementById('authGistIdInput').value.trim();
-    const githubToken = document.getElementById('authGithubTokenInput').value.trim();
-    if (gistId || githubToken) {
-      store.globalConfig.gistId = gistId;
-      store.globalConfig.githubToken = githubToken;
-      store.saveGlobalConfig();
-      await store.pullFromGithubGist(onToast);
-    }
-
     if (!fullName || !username || password.length < 4) {
       onToast('نام، نام کاربری و رمز عبور (حداقل ۴ کاراکتر) را کامل وارد کنید.', 'error');
       return;
     }
+
+    await store.pullFromWorker();
+
     if (store.accountsDB.users[username]) {
       onToast('این نام کاربری قبلاً ثبت شده است. وارد شوید.', 'error');
       return;
@@ -274,14 +265,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
     const username = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
     const password = document.getElementById('loginPasswordInput').value;
 
-    const gistId = document.getElementById('authGistIdInput').value.trim();
-    const githubToken = document.getElementById('authGithubTokenInput').value.trim();
-    if (gistId || githubToken) {
-      store.globalConfig.gistId = gistId;
-      store.globalConfig.githubToken = githubToken;
-      store.saveGlobalConfig();
-      await store.pullFromGithubGist(onToast);
-    }
+    await store.pullFromWorker();
 
     const user = store.accountsDB.users[username];
     if (!user || user.password !== password) {
@@ -305,7 +289,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
   });
 
   document.getElementById('counselorSyncBtn').addEventListener('click', async () => {
-    await store.pullFromGithubGist(onToast);
+    await store.pullFromWorker(onToast);
     renderCounselorDashboard();
     onToast('لاگ‌های دانش‌آموزان به‌روزرسانی شد ✓', 'info');
   });
@@ -314,7 +298,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
     e.preventDefault();
     const user = store.currentUser;
     if (!user || user.role !== 'counselor') return;
-    await store.pullFromGithubGist(onToast);
+    await store.pullFromWorker();
 
     const inputVal = document.getElementById('studentConnectCodeInput').value.trim();
     const foundUser = Object.values(store.accountsDB.users).find(
@@ -322,7 +306,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onToast }) {
     );
 
     if (!foundUser) {
-      onToast('دانش‌آموزی با این کد اتصال یا نام کاربری یافت نشد.', 'error');
+      onToast('دانش‌آموزی با این کد اتصال یافت نشد.', 'error');
       return;
     }
     if (!Array.isArray(user.linkedStudents)) user.linkedStudents = [];
