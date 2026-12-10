@@ -91,7 +91,7 @@
           </div>
           <h2 class="text-lg font-black">پنل دانش‌آموز (پلنر کامل شخصی)</h2>
           <p class="text-xs sm:text-sm text-slate-400 leading-7">
-            سوییچر روزهای شمسی، تایمر فوکوس، ثبت پارت‌های مطالعه دروس دوازدهم ریاضی (حسابان ۲، فیزیک، شیمی و...)، ثبت ساعت خواب و بیداری با دکمه ریست، پارکینگ ایده‌ها، ریمایندر صدادار و دستیار هوشمند Gemini با پیش‌نمایش.
+            سوییچر روزهای شمسی، تایمر فوکوس، ثبت پارت‌های مطالعه دروس دوازدهم ریاضی (حسابان ۲، فیزیک، شیمی و...)، ثبت ساعت خواب و بیداری با دکمه ریست، پارکینگ ایده‌ها و ریمایندرهای شخصی‌سازی‌شده.
           </p>
         </div>
 
@@ -213,8 +213,11 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button type="button" id="openAdminAccountBtn" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold cursor-pointer">
+            👤 حساب کاربری
+          </button>
           <button type="button" id="adminSyncBtn" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
-            🔄 همگام‌سازی دیتابیس
+            🔄 بروزرسانی
           </button>
           <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold cursor-pointer">
             خروج
@@ -314,6 +317,9 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button type="button" id="openCounselorAccountBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold cursor-pointer">
+            👤 حساب کاربری
+          </button>
           <button type="button" id="counselorSyncBtn" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
             🔄 بروزرسانی لاگ‌ها
           </button>
@@ -363,9 +369,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 id="studentWelcomeTitle" class="text-sm sm:text-base font-extrabold truncate">پلنر شخصی من</h1>
-              <span id="syncStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">
-                همگام
-              </span>
+
             </div>
             <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-300 mt-0.5">
               <span id="liveClockHeader" dir="ltr" class="text-indigo-400 font-black tabular-nums">۰۰:۰۰:۰۰</span>
@@ -389,9 +393,9 @@
             </span>
           </button>
 
-          <button id="openSettingsBtn" type="button"
-            class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white text-xs font-bold transition-all cursor-pointer">
-            ⚙️ <span class="hidden sm:inline">تنظیمات و کد مشاور</span>
+          <button id="openStudentAccountBtn" type="button"
+            class="px-3 py-2 rounded-xl bg-indigo-600/15 text-indigo-300 hover:bg-indigo-600 hover:text-white border border-indigo-500/30 text-xs font-bold transition-all cursor-pointer">
+            👤 <span class="hidden sm:inline">حساب کاربری</span>
           </button>
 
           <button id="themeToggleBtn" type="button" title="تغییر تم"
@@ -469,9 +473,7 @@
         <button type="button" data-main-tab="reminders" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
           ⏰ ریمایندر و نوتیف (کامل)
         </button>
-        <button type="button" data-main-tab="assistant" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
-          ✨ دستیار Gemini
-        </button>
+
       </nav>
     </header>
 
@@ -942,50 +944,6 @@
         </div>
       </div>
 
-      <!-- ==================== تب ۷: دستیار هوشمند Gemini ==================== -->
-      <div id="tab-assistant" class="main-tab-panel hidden space-y-6">
-        <section class="max-w-4xl mx-auto rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold">✨ دستیار کامل Gemini (با پیش‌نمایش قبل از اعمال)</h2>
-            <p class="text-xs text-slate-400 mt-1 leading-6">
-              جمنای به تمام بخش‌های پلنر (از جمله دروس دوازدهم ریاضی، خواب، مدرسه، تسک‌ها و ایده‌ها) دسترسی دارد. دستور را بنویس تا پیش‌نمایش نتیجه را ببینی و با تایید تو اعمال شود.
-            </p>
-          </div>
-
-          <div class="relative">
-            <textarea id="aiCommandInput" rows="3"
-              placeholder="دستورت رو بنویس... مثلاً: ۶۰ دقیقه مطالعه حسابان ۲ مبحث مشتق ثبت کن و یه ایده تو پارکینگ ایده‌ها بذار"
-              class="w-full rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 pl-12 text-sm leading-7 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
-            <button id="voiceInputBtn" type="button" title="ورود صوتی"
-              class="absolute left-3 bottom-3 w-9 h-9 rounded-xl bg-white dark:bg-slate-700 hover:bg-indigo-500 hover:text-white flex items-center justify-center cursor-pointer">
-              🎤
-            </button>
-          </div>
-
-          <div class="flex items-center justify-between gap-2">
-            <span id="voiceStatusText" class="text-xs text-slate-400">نتیجه قبل از تغییر در پلنر به تو نمایش داده می‌شود.</span>
-            <button id="aiRunPreviewBtn" type="button"
-              class="px-5 py-2.5 rounded-2xl bg-gradient-to-l from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-lg cursor-pointer disabled:opacity-50">
-              <span id="aiBtnLabel">بررسی و نمایش پیش‌نمایش</span>
-            </button>
-          </div>
-
-          <div id="aiPreviewCard" class="hidden rounded-2xl border-2 border-indigo-500/50 bg-indigo-500/10 p-4 sm:p-5 space-y-3">
-            <span class="text-xs font-extrabold text-indigo-400">🔍 پیش‌نمایش نتیجه Gemini — همینو اعمال کنیم یا نه؟</span>
-            <p id="aiPreviewReply" class="text-sm leading-7 text-slate-800 dark:text-slate-100"></p>
-            <ul id="aiPreviewActionsList" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white/60 dark:bg-slate-900/70 p-3 rounded-xl"></ul>
-            <div id="aiPreviewButtonsRow" class="flex flex-wrap gap-2 pt-2">
-              <button id="aiConfirmApplyBtn" type="button" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
-                ✓ بله، همینو اعمال کن
-              </button>
-              <button id="aiDiscardPreviewBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
-                ✕ لغو
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-
     </main>
   </div>
 
@@ -1000,51 +958,111 @@
     </div>
   </div>
 
-  <!-- مودال تنظیمات دانش‌آموز -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">تنظیمات حساب، اتصال مشاور و پشتیبان‌گیری</h3>
-        <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+  <!-- مودال مدیریت حساب کاربری (برای همه نقش‌ها) -->
+  <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-xl w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-lg font-black">
+            👤
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold">مدیریت حساب کاربری</h3>
+            <p id="accSessionInfoText" class="text-[11px] text-slate-400 mt-0.5">نشست فعال</p>
+          </div>
+        </div>
+        <button id="closeAccountModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-1.5">
-        <p class="text-xs font-extrabold text-indigo-400">🔗 کد اتصال شما برای مشاور</p>
-        <div class="flex items-center justify-between gap-2">
-          <code id="studentShareCodeDisplay" dir="ltr" class="text-sm font-black px-3 py-1.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 select-all">
-            STU-000000
-          </code>
-          <button type="button" id="copyStudentCodeBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
-            کپی کد
+      <!-- کارت مشخصات پایه حساب -->
+      <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] text-slate-400 block">نام کاربری / ایمیل</span>
+            <code id="accProfileUsernameText" dir="ltr" class="text-xs sm:text-sm font-black text-indigo-400"></code>
+          </div>
+          <span id="accProfileRoleBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"></span>
+        </div>
+
+        <form id="accProfileForm" class="flex flex-wrap sm:flex-nowrap gap-2 pt-1">
+          <input type="text" id="accProfileFullNameInput" required placeholder="نام و نام خانوادگی نمایشی"
+            class="flex-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm font-bold" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer shrink-0">
+            ذخیره نام
+          </button>
+        </form>
+      </div>
+
+      <!-- بخش اختصاصی دانش‌آموز: کد اتصال مشاور و فایل پشتیبان -->
+      <div id="accStudentToolsSection" class="hidden space-y-3">
+        <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-indigo-400">🔗 کد اتصال شما برای مشاور</p>
+            <button type="button" id="regenerateStudentCodeBtn" class="text-[11px] font-bold text-amber-400 hover:underline cursor-pointer">
+              ↻ ساخت کد جدید
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <code id="studentShareCodeDisplay" dir="ltr" class="text-sm font-black px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 select-all">
+              STU-000000
+            </code>
+            <button type="button" id="copyStudentCodeBtn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">
+              کپی کد
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            با ساخت کد جدید، کد قبلی باطل می‌شود و فقط مشاورانی که کد جدید را داشته باشند می‌توانند لاگ‌های شما را ببینند.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-emerald-400">💾 پشتیبان‌گیری و بازیابی (JSON)</p>
+            <p class="text-[10px] text-slate-400">خروجی گرفتن از کل لاگ‌ها و کارها یا بازیابی فایل قبلی</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="exportBackupBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+              ⬇️ دانلود بکاپ
+            </button>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold cursor-pointer">
+              ⬆️ بازیابی
+              <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- بخش اختصاصی مشاور: دانش‌آموزان متصل -->
+      <div id="accCounselorToolsSection" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2.5">
+        <p class="text-xs font-extrabold text-emerald-400">👥 دانش‌آموزان متصل به حساب شما</p>
+        <div id="accCounselorLinkedList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <!-- بخش تغییر رمز عبور -->
+      <form id="accPasswordForm" class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-2.5">
+        <p class="text-xs font-extrabold">🔐 تغییر رمز عبور</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="password" id="accCurrentPassInput" placeholder="رمز فعلی"
+            class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+          <input type="password" id="accNewPassInput" placeholder="رمز جدید (حداقل ۴ کاراکتر)"
+            class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+          <input type="password" id="accConfirmPassInput" placeholder="تکرار رمز جدید"
+            class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+            به‌روزرسانی رمز عبور
           </button>
         </div>
-        <p class="text-[11px] text-slate-400">
-          مشاور شما با وارد کردن این کد در پنل مشاور، فقط لاگ‌های مطالعه، خواب، مدرسه و کارهای شما را می‌بیند.
-        </p>
-      </div>
+      </form>
 
-      <div>
-        <label class="block text-xs font-bold mb-1">Gemini API Key</label>
-        <input type="password" id="geminiKeyInput" placeholder="AIza..."
-          class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs" />
-      </div>
-
-      <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
-        <p class="text-xs font-bold text-emerald-400">💾 پشتیبان‌گیری و بازیابی فایل (JSON)</p>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button id="exportBackupBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
-            ⬇️ دانلود فایل پشتیبان
-          </button>
-          <label class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold cursor-pointer">
-            ⬆️ بازیابی از فایل
-            <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
-          ذخیره تنظیمات
+      <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-800">
+        <button id="accModalLogoutBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-extrabold cursor-pointer">
+          خروج از حساب کاربری
+        </button>
+        <button type="button" onclick="document.getElementById('accountModal').classList.add('hidden');document.getElementById('accountModal').classList.remove('flex');"
+          class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
+          بستن
         </button>
       </div>
     </div>
