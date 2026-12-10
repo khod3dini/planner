@@ -264,7 +264,6 @@
             <button type="button" data-jump-tab="study" class="text-xs font-bold text-emerald-400 hover:underline cursor-pointer">بخش کامل ←</button>
           </div>
 
-          <!-- نوار پیشرفت هدف مطالعه روزانه -->
           <div class="space-y-1">
             <div class="flex justify-between text-[11px] font-bold">
               <span id="dashStudyProgressText" class="text-emerald-400">۰ دقیقه مطالعه</span>
@@ -275,7 +274,6 @@
             </div>
           </div>
 
-          <!-- ثبت سریع پارت مطالعه در داشبورد -->
           <form id="dashQuickStudyLogForm" class="space-y-1.5">
             <div class="grid grid-cols-12 gap-1.5">
               <select id="dashStudySubjectSelect" class="col-span-5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs font-bold"></select>
@@ -297,7 +295,6 @@
             </div>
           </form>
 
-          <!-- تایم آزاد این روز -->
           <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/50 dark:border-slate-800">
             <span class="text-[11px] text-slate-400">تایم آزاد امروز (ساعت):</span>
             <div class="flex gap-1 w-28">
@@ -312,7 +309,6 @@
       <!-- ردیف سوم داشبورد: شورت‌کات کارهای این روز + پارکینگ ایده‌ها + روزشمار و ریمایندر -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- شورت‌کات کارهای این روز -->
         <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-extrabold">📋 کارهای این روز</h2>
@@ -333,7 +329,6 @@
           <ul id="dashTasksPreviewList" class="space-y-2"></ul>
         </section>
 
-        <!-- شورت‌کات پارکینگ ایده‌ها -->
         <section class="lg:col-span-3 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-extrabold">💡 پارکینگ ایده‌ها</h2>
@@ -347,7 +342,6 @@
           <ul id="dashIdeasPreviewList" class="space-y-2"></ul>
         </section>
 
-        <!-- شورت‌کات روزشمارها و ریمایندرها -->
         <section class="lg:col-span-3 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-4">
           <div class="space-y-2">
             <div class="flex items-center justify-between">
@@ -371,11 +365,7 @@
 
     <!-- ==================== تب ۲ (Expanded): درس و مطالعه دوازدهم ریاضی (کامل) ==================== -->
     <div id="tab-study" class="main-tab-panel hidden space-y-6">
-
-      <!-- ردیف بالای تب درس: هدف روزانه + کرنومتر زنده درس + آمار کلی این روز -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-        <!-- هدف روزانه و پیشرفت -->
         <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-emerald-500/30 p-5 sm:p-6 shadow-xl space-y-4">
           <div class="flex items-center justify-between">
             <div>
@@ -395,7 +385,6 @@
             </div>
           </div>
 
-          <!-- تغییر هدف روزانه -->
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800">
             <span class="text-xs font-bold text-slate-400">تنظیم هدف مطالعه روزانه (دقیقه):</span>
             <div class="flex gap-1.5">
@@ -408,7 +397,6 @@
           </div>
         </section>
 
-        <!-- کرنومتر زنده مطالعه با انتخاب مستقیم درس و نوع مطالعه -->
         <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold">⏱️ کرنومتر زنده پارت درسی</h2>
@@ -436,13 +424,9 @@
             </button>
           </div>
         </section>
-
       </div>
 
-      <!-- فرم ثبت دستی پارت مطالعه + تفکیک دروس دوازدهم ریاضی -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- ثبت پارت درسی جدید و تاریخچه پارت‌های این روز -->
         <section class="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
           <h3 class="text-base font-extrabold">✍️ ثبت پارت درسی و ریز گزارش مطالعه امروز</h3>
 
@@ -468,7 +452,6 @@
           <ul id="studySessionsListContainer" class="space-y-2.5"></ul>
         </section>
 
-        <!-- کارت‌های جمع ساعت هر درس دوازدهم ریاضی -->
         <section class="lg:col-span-5 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold">📐 تفکیک دروس دوازدهم ریاضی</h3>
@@ -476,7 +459,6 @@
           </div>
           <div id="subjectsBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </section>
-
       </div>
     </div>
 
@@ -711,11 +693,11 @@
     </div>
   </div>
 
-  <!-- مودال تنظیمات -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+  <!-- مودال تنظیمات + پشتیبان‌گیری و بازیابی -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">تنظیمات Gemini و کد همگام‌سازی</h3>
+        <h3 class="text-base font-extrabold">تنظیمات Gemini، همگام‌سازی و پشتیبان‌گیری</h3>
         <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
 
@@ -730,8 +712,23 @@
         <input type="text" id="syncRoomInput" inputmode="numeric" placeholder="مثلاً: 123456789012"
           class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
         <p class="text-[11px] text-slate-400">
-          فقط همین کد را در آیفون و کامپیوتر یکسان وارد کن تا تمام اطلاعات پلنر همگام شوند.
+          با وارد کردن این کد یکسان در آیفون و کامپیوتر، داده‌ها به‌صورت هوشمند ادغام و همگام می‌شوند.
         </p>
+      </div>
+
+      <!-- بخش پشتیبان‌گیری دستی برای اطمینان ۱۰۰٪ -->
+      <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
+        <p class="text-xs font-bold text-emerald-400">💾 پشتیبان‌گیری و بازیابی فایل (JSON)</p>
+        <p class="text-[11px] text-slate-400">برای اطمینان بیشتر می‌توانی هر زمان از کل لاگ‌ها و تنظیمات خروجی بگیری یا فایل قبلی را برگردانی.</p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="exportBackupBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+            ⬇️ دانلود فایل پشتیبان
+          </button>
+          <label class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold cursor-pointer">
+            ⬆️ بازیابی از فایل
+            <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
@@ -745,7 +742,15 @@
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'adhd_personal_planner_jalali_v4';
+    // کلید ثابت و دائمی برای جلوگیری از پریدن داده‌ها در آپدیت‌های بعدی
+    const STORAGE_KEY = 'adhd_personal_planner_persistent_store';
+    // لیست کلیدهای نسخه‌های قبلی برای مهاجرت خودکار داده‌ها
+    const LEGACY_STORAGE_KEYS = [
+      'adhd_personal_planner_jalali_v4',
+      'adhd_personal_planner_jalali_v3',
+      'adhd_personal_planner_v2',
+      'adhd_personal_planner_v1'
+    ];
     const DEFAULT_FIREBASE_URL = 'https://planner-1818-default-rtdb.firebaseio.com';
 
     // دروس پایه دوازدهم رشته ریاضی فیزیک
@@ -1006,7 +1011,104 @@
       renderNotifications();
     }
 
-    // ==================== همگام‌سازی ابری ====================
+    // ==================== ادغام هوشمند و مهاجرت خودکار داده‌ها ====================
+    function mergeById(primaryArr = [], secondaryArr = []) {
+      const map = new Map();
+      (Array.isArray(primaryArr) ? primaryArr : []).forEach(item => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(item => {
+        if (item && item.id && !map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeDailyLogs(targetLogs = {}, sourceLogs = {}) {
+      const result = { ...targetLogs };
+      Object.keys(sourceLogs || {}).forEach(dateKey => {
+        const src = sourceLogs[dateKey];
+        if (!src || typeof src !== 'object') return;
+        if (!result[dateKey]) {
+          result[dateKey] = {
+            school: src.school ?? null,
+            sleepTime: src.sleepTime || '',
+            wakeTime: src.wakeTime || '',
+            sleepMinutes: Number(src.sleepMinutes) || 0,
+            studyMinutes: Number(src.studyMinutes) || 0,
+            studySessions: Array.isArray(src.studySessions) ? src.studySessions : [],
+            freeHours: Number(src.freeHours) || 0,
+            tasks: Array.isArray(src.tasks) ? src.tasks : []
+          };
+        } else {
+          const tgt = result[dateKey];
+          if (tgt.school === null && src.school !== null && src.school !== undefined) tgt.school = src.school;
+          if (!tgt.sleepTime && src.sleepTime) tgt.sleepTime = src.sleepTime;
+          if (!tgt.wakeTime && src.wakeTime) tgt.wakeTime = src.wakeTime;
+          if (!tgt.sleepMinutes && src.sleepMinutes) tgt.sleepMinutes = Number(src.sleepMinutes);
+          if (!tgt.freeHours && src.freeHours) tgt.freeHours = Number(src.freeHours);
+
+          tgt.tasks = mergeById(tgt.tasks, src.tasks);
+          tgt.studySessions = mergeById(tgt.studySessions, src.studySessions);
+
+          if (tgt.studySessions.length > 0) {
+            tgt.studyMinutes = tgt.studySessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
+          } else {
+            tgt.studyMinutes = Math.max(Number(tgt.studyMinutes) || 0, Number(src.studyMinutes) || 0);
+          }
+        }
+      });
+      return result;
+    }
+
+    function migrateLegacyStorageIfNeeded() {
+      let migratedCount = 0;
+      LEGACY_STORAGE_KEYS.forEach(oldKey => {
+        try {
+          const rawOld = localStorage.getItem(oldKey);
+          if (!rawOld) return;
+          const oldData = JSON.parse(rawOld);
+          if (!oldData || typeof oldData !== 'object') return;
+
+          // انتقال تنظیمات در صورت خالی بودن
+          if (oldData.settings) {
+            if (!state.settings.geminiApiKey && oldData.settings.geminiApiKey) {
+              state.settings.geminiApiKey = oldData.settings.geminiApiKey;
+            }
+            if (!state.settings.syncRoom && oldData.settings.syncRoom) {
+              state.settings.syncRoom = oldData.settings.syncRoom;
+            }
+          }
+          if (oldData.dailyStudyGoalMinutes && !localStorage.getItem(STORAGE_KEY)) {
+            state.dailyStudyGoalMinutes = Number(oldData.dailyStudyGoalMinutes) || 180;
+          }
+
+          // ادغام لاگ‌های روزانه قدیمی
+          if (oldData.dailyLogs && typeof oldData.dailyLogs === 'object') {
+            state.dailyLogs = mergeDailyLogs(state.dailyLogs, oldData.dailyLogs);
+          }
+
+          // پشتیبانی از ساختار خیلی قدیمی که tasks در ریشه state بود
+          if (Array.isArray(oldData.tasks) && oldData.tasks.length > 0) {
+            const todayEntry = ensureDayEntry(getTodayISO());
+            todayEntry.tasks = mergeById(todayEntry.tasks, oldData.tasks);
+          }
+
+          if (Array.isArray(oldData.ideas)) state.ideas = mergeById(state.ideas, oldData.ideas);
+          if (Array.isArray(oldData.countdowns)) state.countdowns = mergeById(state.countdowns, oldData.countdowns);
+          if (Array.isArray(oldData.reminders)) state.reminders = mergeById(state.reminders, oldData.reminders);
+          if (Array.isArray(oldData.notifications)) state.notifications = mergeById(state.notifications, oldData.notifications);
+
+          migratedCount++;
+          localStorage.removeItem(oldKey);
+        } catch (e) {}
+      });
+
+      if (migratedCount > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+      return migratedCount;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1019,8 +1121,14 @@
           };
         }
       } catch (e) {}
+
+      // مهاجرت خودکار داده‌ها از نسخه‌های قبلی تا هیچ لاگی نپرد
+      const migrated = migrateLegacyStorageIfNeeded();
       ensureDayEntry(getTodayISO());
       ensureDayEntry(selectedDateISO);
+      if (migrated > 0) {
+        setTimeout(() => showToast('داده‌ها و لاگ‌های نسخه قبلی با موفقیت بازیابی شدند ✓', 'success'), 500);
+      }
     }
 
     function hasValidRoom() {
@@ -1082,11 +1190,15 @@
           const remoteTs = Number(data.updatedAt || 0);
           if (remoteTs > Number(state.lastUpdated || 0)) {
             if (data.dailyStudyGoalMinutes) state.dailyStudyGoalMinutes = Number(data.dailyStudyGoalMinutes);
-            if (data.dailyLogs && typeof data.dailyLogs === 'object') state.dailyLogs = data.dailyLogs;
-            if (Array.isArray(data.ideas)) state.ideas = data.ideas;
-            if (Array.isArray(data.countdowns)) state.countdowns = data.countdowns;
-            if (Array.isArray(data.reminders)) state.reminders = data.reminders;
-            if (Array.isArray(data.notifications)) state.notifications = data.notifications;
+            if (data.dailyLogs && typeof data.dailyLogs === 'object') {
+              // ادغام امن لاگ‌های ابری و محلی تا داده‌ای بازنویسی و گم نشود
+              state.dailyLogs = mergeDailyLogs(data.dailyLogs, state.dailyLogs);
+            }
+            if (Array.isArray(data.ideas)) state.ideas = mergeById(data.ideas, state.ideas);
+            if (Array.isArray(data.countdowns)) state.countdowns = mergeById(data.countdowns, state.countdowns);
+            if (Array.isArray(data.reminders)) state.reminders = mergeById(data.reminders, state.reminders);
+            if (Array.isArray(data.notifications)) state.notifications = mergeById(data.notifications, state.notifications);
+
             state.lastUpdated = remoteTs;
             ensureDayEntry(selectedDateISO);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1348,7 +1460,6 @@
 
       document.getElementById('freeTimeHoursInput').value = log.freeHours || '';
 
-      // به‌روزرسانی آمار و نوار پیشرفت درس دوازدهم ریاضی
       const totalMins = Number(log.studyMinutes) || 0;
       const goalMins = Number(state.dailyStudyGoalMinutes) || 180;
       const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
@@ -1363,7 +1474,6 @@
       document.getElementById('studyMainProgressBar').style.width = `${pct}%`;
       document.getElementById('dailyStudyGoalInput').value = goalMins;
 
-      // رندر تاریخچه پارت‌های درسی این روز
       const sessionsUl = document.getElementById('studySessionsListContainer');
       sessionsUl.innerHTML = '';
       if (!log.studySessions || log.studySessions.length === 0) {
@@ -1389,7 +1499,6 @@
         });
       }
 
-      // رندر کارت‌های تفکیک دروس دوازدهم ریاضی
       const subGrid = document.getElementById('subjectsBreakdownGrid');
       subGrid.innerHTML = '';
       GRADE12_MATH_SUBJECTS.forEach(sub => {
@@ -2223,7 +2332,6 @@
         showToast('هدف مطالعه روزانه به‌روز شد ✓', 'success');
       });
 
-      // ثبت سریع پارت مطالعه از داشبورد
       document.getElementById('dashQuickStudyLogForm').addEventListener('submit', e => {
         e.preventDefault();
         const subjectId = document.getElementById('dashStudySubjectSelect').value;
@@ -2252,7 +2360,6 @@
         showToast(`${toPersianDigits(minutes)} دقیقه ${sub.name} ثبت شد 📚`, 'success');
       });
 
-      // ثبت کامل پارت مطالعه از تب درس
       document.getElementById('fullStudyLogForm').addEventListener('submit', e => {
         e.preventDefault();
         const subjectId = document.getElementById('fullStudySubjectSelect').value;
@@ -2283,7 +2390,6 @@
         showToast(`پارت درسی ${sub.name} ثبت شد ✓`, 'success');
       });
 
-      // کرنومتر مطالعه در تب درس
       document.getElementById('studyToggleBtn').addEventListener('click', () => {
         const btn = document.getElementById('studyToggleBtn');
         if (studyInterval) {
@@ -2330,7 +2436,6 @@
         showToast(`${toPersianDigits(mins)} دقیقه ${sub.name} در لاگ درس ثبت شد ✓`, 'success');
       });
 
-      // حذف پارت مطالعه
       document.getElementById('studySessionsListContainer').addEventListener('click', e => {
         const delId = e.target.closest('[data-del-study-ses]')?.dataset.delStudySes;
         if (!delId) return;
@@ -2597,7 +2702,7 @@
         };
       }
 
-      // تنظیمات
+      // تنظیمات + پشتیبان‌گیری و بازیابی
       const modal = document.getElementById('settingsModal');
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
         document.getElementById('geminiKeyInput').value = state.settings.geminiApiKey || '';
@@ -2609,6 +2714,43 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       });
+
+      document.getElementById('exportBackupBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `planner-backup-${getTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('فایل پشتیبان دانلود شد ✓', 'success');
+      });
+
+      document.getElementById('importBackupInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!imported || typeof imported !== 'object') throw new Error('Invalid JSON');
+            if (imported.dailyLogs) state.dailyLogs = mergeDailyLogs(state.dailyLogs, imported.dailyLogs);
+            if (Array.isArray(imported.ideas)) state.ideas = mergeById(state.ideas, imported.ideas);
+            if (Array.isArray(imported.countdowns)) state.countdowns = mergeById(state.countdowns, imported.countdowns);
+            if (Array.isArray(imported.reminders)) state.reminders = mergeById(state.reminders, imported.reminders);
+            if (Array.isArray(imported.notifications)) state.notifications = mergeById(state.notifications, imported.notifications);
+            if (imported.dailyStudyGoalMinutes) state.dailyStudyGoalMinutes = Number(imported.dailyStudyGoalMinutes);
+            saveState();
+            renderAll();
+            showToast('داده‌های فایل پشتیبان با موفقیت ادغام و بازیابی شدند ✓', 'success');
+          } catch (err) {
+            showToast('فایل پشتیبان معتبر نیست.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
       document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
         const rawRoom = document.getElementById('syncRoomInput').value.trim();
         if (rawRoom && rawRoom.length < 12) {
