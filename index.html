@@ -65,14 +65,14 @@
     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
       <div class="text-center max-w-3xl mx-auto space-y-5">
         <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-extrabold">
-          تقویم شمسی • برنامه ۲۴ ساعته • دهم تا دوازدهم ریاضی و تجربی
+          چرتکه روزهای سال • برنامه ۲۴ ساعته • دهم تا دوازدهم ریاضی و تجربی
         </span>
         <h1 class="text-3xl sm:text-5xl font-black leading-tight">
           برنامه‌ریزی دقیق ۲۴ ساعته، لاگ دروس و
           <span class="text-transparent bg-clip-text bg-gradient-to-l from-indigo-400 to-emerald-400">هماهنگی بین سیستم و گوشی</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-8">
-          پایه و رشته خود را انتخاب کنید، برنامه ۲۴ ساعته روز را با تنظیم خودکار مدرسه و خواب مدیریت کنید و از هر دستگاهی به حساب و لاگ‌های خود دسترسی داشته باشید.
+          پایه و رشته خود را انتخاب کنید، برنامه ۲۴ ساعته روز را بچینید و از هر دستگاهی به حساب و لاگ‌های خود دسترسی داشته باشید.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button type="button" data-open-auth="register" class="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-extrabold shadow-xl cursor-pointer">
@@ -91,7 +91,7 @@
           </div>
           <h2 class="text-lg font-black">پنل دانش‌آموز (برنامه ۲۴ ساعته و مطالعه)</h2>
           <p class="text-xs sm:text-sm text-slate-400 leading-7">
-            تایم‌لاین ۲۴ ساعته روز با تنظیم خودکار ساعات مدرسه و خواب، تایمر فوکوس، ثبت مطالعه دروس اختصاصی پایه دهم تا دوازدهم (ریاضی و تجربی)، پارکینگ ایده‌ها، روزشمار و ریمایندر صدادار.
+            تایم‌لاین ۲۴ ساعته روز، برنامه درسی روزانه با ثبت گزارش مطالعه و تست، کارهای روزانه با اولویت‌بندی ۴ سطحی، چرتکه روزهای سال، پارکینگ ایده‌ها، روزشمار و ریمایندر صدادار.
           </p>
         </div>
 
@@ -201,7 +201,7 @@
     </div>
   </div>
 
-  <!-- ==================== بخش ۳: پنل اختصاصی ادمین ==================== -->
+  <!-- ==================== بخش ۳: پنل اختصاصی ادمین (سکشن‌بندی‌شده و تمیز) ==================== -->
   <div id="view-admin" class="hidden min-h-screen pb-16">
     <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
@@ -218,47 +218,81 @@
           </div>
         </div>
 
+        <!-- سمت چپ هدر: بروزرسانی + لوگوی حساب کاربری -->
         <div class="flex items-center gap-2">
-          <button type="button" id="openAdminAccountBtn" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold cursor-pointer">
-            👤 حساب کاربری
+          <button type="button" id="adminSyncBtn" class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold cursor-pointer" title="بروزرسانی اطلاعات">
+            🔄
           </button>
-          <button type="button" id="adminSyncBtn" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
-            🔄 بروزرسانی
-          </button>
-          <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold cursor-pointer">
-            خروج
+          <button type="button" id="openAdminAccountBtn" title="مدیریت حساب کاربری"
+            class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500 hover:text-slate-950 flex items-center justify-center text-base font-black transition-all cursor-pointer">
+            👤
           </button>
         </div>
       </div>
     </header>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <div id="adminStatsGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
-
-      <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
-        <h2 class="text-sm sm:text-base font-extrabold">⚙️ تنظیمات عمومی سیستم و اعلان سراسری</h2>
-        <form id="adminSystemSettingsForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-3">
-            <label class="block text-xs font-bold mb-1">هدف پیش‌فرض مطالعه (دقیقه)</label>
-            <input type="number" id="adminDefaultStudyGoalInput" min="15" max="900" step="15"
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm text-center" />
-          </div>
-          <div class="sm:col-span-7">
-            <label class="block text-xs font-bold mb-1">متن اعلان سراسری برای کاربران (خالی = بدون اعلان)</label>
-            <input type="text" id="adminBroadcastMsgInput" placeholder="مثلاً: برنامه‌ریزی امتحانات دی ماه در تقویم شمسی فعال است"
-              class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
-          </div>
-          <div class="sm:col-span-2">
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
-              ذخیره تنظیمات
-            </button>
-          </div>
-        </form>
+      <!-- سکشن ۱: آمار کلی سیستم -->
+      <section class="space-y-2.5">
+        <h2 class="text-xs font-extrabold text-slate-400 px-1">📊 سکشن ۱: آمار و وضعیت کلی سیستم</h2>
+        <div id="adminStatsGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
       </section>
 
+      <!-- سکشن ۲: ارسال نوتیفیکیشن سراسری به گروه هدف + تنظیمات پایه -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section class="lg:col-span-8 rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-amber-500/30 p-5 shadow-xl space-y-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">🔔 سکشن ۲: ارسال نوتیفیکیشن سراسری به کاربران</h2>
+            <p class="text-xs text-slate-400 mt-0.5">پیام اعلان مستقیم در زنگوله‌ی نوتیفیکیشن گروه انتخاب‌شده نمایش داده می‌شود.</p>
+          </div>
+
+          <form id="adminBroadcastForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-bold mb-1">متن نوتیفیکیشن</label>
+              <input type="text" id="adminBroadcastMsgInput" required placeholder="متن پیام سراسری را بنویسید..."
+                class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-bold mb-1">گیرندگان</label>
+              <select id="adminBroadcastTargetSelect"
+                class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold">
+                <option value="all">همه کاربران</option>
+                <option value="student">فقط دانش‌آموزان</option>
+                <option value="counselor">فقط مشاوران</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                📢 ارسال نوتیف
+              </button>
+            </div>
+          </form>
+
+          <div id="adminBroadcastsList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+        </section>
+
+        <section class="lg:col-span-4 rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">⚙️ تنظیم هدف پیش‌فرض</h2>
+            <p class="text-xs text-slate-400 mt-0.5">هدف مطالعه پیش‌فرض برای حساب‌های جدید</p>
+          </div>
+          <form id="adminSystemSettingsForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">هدف پیش‌فرض مطالعه (دقیقه)</label>
+              <input type="number" id="adminDefaultStudyGoalInput" min="15" max="900" step="15"
+                class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm text-center" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
+              ذخیره هدف پیش‌فرض
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- سکشن ۳: مدیریت ارتباط مشاور و دانش‌آموز -->
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
         <div>
-          <h2 class="text-sm sm:text-base font-extrabold">🔗 مدیریت ارتباط مشاور و دانش‌آموز</h2>
+          <h2 class="text-sm sm:text-base font-extrabold">🔗 سکشن ۳: مدیریت ارتباط مشاور و دانش‌آموز</h2>
           <p class="text-xs text-slate-400 mt-0.5">اتصال یا قطع ارتباط مستقیم یک مشاور با دانش‌آموز (بر اساس کد اتصال یا نام کاربری)</p>
         </div>
 
@@ -275,9 +309,10 @@
         <div id="adminLinksList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
+      <!-- سکشن ۴: مدیریت کاربران (فعال / غیرفعال / حذف) -->
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-extrabold">👥 مدیریت حساب‌های کاربری</h2>
+          <h2 class="text-sm sm:text-base font-extrabold">👥 سکشن ۴: مدیریت حساب‌های کاربری</h2>
           <div class="flex gap-1.5">
             <button type="button" data-admin-role-filter="all" class="admin-role-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white cursor-pointer">همه</button>
             <button type="button" data-admin-role-filter="student" class="admin-role-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">دانش‌آموز</button>
@@ -322,15 +357,21 @@
           </div>
         </div>
 
+        <!-- سمت چپ هدر مشاور: بروزرسانی + زنگوله نوتیف + لوگوی حساب کاربری -->
         <div class="flex items-center gap-2">
-          <button type="button" id="openCounselorAccountBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold cursor-pointer">
-            👤 حساب کاربری
+          <button type="button" id="counselorSyncBtn" class="p-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer" title="بروزرسانی لاگ‌ها">
+            🔄
           </button>
-          <button type="button" id="counselorSyncBtn" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
-            🔄 بروزرسانی لاگ‌ها
+          <button id="openCounselorNotifBtn" type="button" title="نوتیفیکیشن‌ها"
+            class="relative p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white transition-all cursor-pointer">
+            🔔
+            <span id="counselorNotifBadgeCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+              ۰
+            </span>
           </button>
-          <button type="button" id="counselorLogoutBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold cursor-pointer">
-            خروج
+          <button type="button" id="openCounselorAccountBtn" title="مدیریت حساب کاربری"
+            class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 flex items-center justify-center text-base font-black transition-all cursor-pointer">
+            👤
           </button>
         </div>
       </div>
@@ -384,13 +425,14 @@
           </div>
         </div>
 
+        <!-- سمت چپ هدر: همگام‌سازی + زنگوله نوتیف + تم + لوگوی حساب کاربری (بدون متن) -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button id="manualSyncNowBtn" type="button" title="همگام‌سازی"
             class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition-all cursor-pointer">
             🔄
           </button>
 
-          <button id="openNotifDrawerBtn" type="button" title="صندوق نوتیف‌ها"
+          <button id="openNotifDrawerBtn" type="button" title="نوتیفیکیشن‌ها"
             class="relative p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white transition-all cursor-pointer">
             🔔
             <span id="notifBadgeCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
@@ -398,27 +440,15 @@
             </span>
           </button>
 
-          <button id="openStudentAccountBtn" type="button"
-            class="px-3 py-2 rounded-xl bg-indigo-600/15 text-indigo-300 hover:bg-indigo-600 hover:text-white border border-indigo-500/30 text-xs font-bold transition-all cursor-pointer">
-            👤 <span class="hidden sm:inline">حساب کاربری</span>
-          </button>
-
           <button id="themeToggleBtn" type="button" title="تغییر تم"
             class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-all cursor-pointer">
             🌓
           </button>
 
-          <button id="studentLogoutBtn" type="button" title="خروج از حساب"
-            class="px-2.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold transition-all cursor-pointer">
-            خروج
+          <button id="openStudentAccountBtn" type="button" title="مدیریت حساب کاربری"
+            class="w-10 h-10 rounded-2xl bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600 hover:text-white border border-indigo-500/40 flex items-center justify-center text-base font-black transition-all cursor-pointer">
+            👤
           </button>
-        </div>
-      </div>
-
-      <div id="adminBroadcastBanner" class="hidden bg-amber-500/15 border-t border-amber-500/30 text-amber-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 text-xs font-bold flex items-center gap-2">
-          <span>📢</span>
-          <span id="adminBroadcastText"></span>
         </div>
       </div>
 
@@ -459,27 +489,28 @@
         </div>
       </div>
 
+      <!-- نوار تب‌ها: داشبورد | برنامه روزمره | درس و مطالعه | کارهای روزانه | چرتکه روزهای سال | پارکینگ ایده‌ها | روزشمار و ریمایندر (بخش آخر) -->
       <nav class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-200/50 dark:border-slate-800/60 flex gap-1.5 py-2 overflow-x-auto no-scrollbar">
         <button type="button" data-main-tab="dashboard" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm cursor-pointer shrink-0">
           🏠 داشبورد
         </button>
         <button type="button" data-main-tab="schedule" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
-          🕒 برنامه ۲۴ ساعته امروز
+          🕒 برنامه روزمره
         </button>
         <button type="button" data-main-tab="study" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
           📚 درس و مطالعه
         </button>
         <button type="button" data-main-tab="tasks" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
-          📋 کارهای این روز
+          📋 کارهای روزانه
         </button>
         <button type="button" data-main-tab="logs" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
-          📊 لاگ‌های شمسی و روزشمار
+          🧮 چرتکه روزهای سال
         </button>
         <button type="button" data-main-tab="ideas" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
           💡 پارکینگ ایده‌ها
         </button>
-        <button type="button" data-main-tab="reminders" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
-          ⏰ ریمایندر و نوتیف
+        <button type="button" data-main-tab="planning" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
+          ⏳ روزشمار و ریمایندر
         </button>
       </nav>
     </header>
@@ -532,7 +563,8 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3.5">
+          <!-- شورتکات مدرسه با تایم پیش‌فرض ۷ تا ۱۵ در پایین گزینه‌ها -->
+          <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-extrabold">🏫 مدرسه (این روز و هفته)</h2>
               <span id="schoolTodayBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800">نامشخص</span>
@@ -545,12 +577,21 @@
                 ✕ نمی‌رم
               </button>
             </div>
+            <!-- تایم مدرسه (دیفالت ۷ تا ۱۵) پایین گزینه‌ها -->
+            <div class="grid grid-cols-12 gap-1.5 items-center pt-1">
+              <input type="time" id="dashSchoolStartInput" value="07:00" class="col-span-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs" />
+              <input type="time" id="dashSchoolEndInput" value="15:00" class="col-span-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs" />
+              <button id="dashSaveSchoolTimeBtn" type="button" class="col-span-4 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 text-[11px] font-extrabold cursor-pointer">
+                تایم مدرسه
+              </button>
+            </div>
             <div id="schoolWeekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
           </section>
 
+          <!-- شورتکات ثبت واقعی خواب و بیداری -->
           <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
             <div class="flex items-center justify-between gap-1">
-              <h2 class="text-sm font-extrabold">🌙 خواب و بیداری</h2>
+              <h2 class="text-sm font-extrabold">🌙 ثبت خواب و بیداری</h2>
               <div class="flex items-center gap-1.5">
                 <span id="todaySleepDurationBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">ثبت نشده</span>
                 <button id="resetSleepBtn" type="button" title="ریست کردن ساعت خواب و بیداری این روز"
@@ -577,9 +618,10 @@
             <p id="sleepSummaryLine" class="text-[11px] text-slate-400 truncate">هنوز ثبت نشده است.</p>
           </section>
 
+          <!-- شورتکات برنامه درسی امروز -->
           <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-emerald-500/30 p-5 shadow-xl space-y-3">
             <div class="flex items-center justify-between">
-              <h2 id="dashStudySectionTitle" class="text-sm font-extrabold">📚 درس و مطالعه</h2>
+              <h2 id="dashStudySectionTitle" class="text-sm font-extrabold">📚 برنامه درسی امروز</h2>
               <button type="button" data-jump-tab="study" class="text-xs font-bold text-emerald-400 hover:underline cursor-pointer">بخش کامل ←</button>
             </div>
 
@@ -609,7 +651,7 @@
                 <input type="text" id="dashStudyTopicInput" placeholder="مبحث (مثلاً: فصل ۲ / تمرین‌ها)"
                   class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs" />
                 <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
-                  + ثبت
+                  + برنامه
                 </button>
               </div>
             </form>
@@ -627,27 +669,15 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <section class="lg:col-span-5 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-extrabold">📋 کارهای این روز</h2>
+              <h2 class="text-sm font-extrabold">📋 کارهای روزانه</h2>
               <button type="button" data-jump-tab="tasks" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">باز کردن کامل ←</button>
             </div>
-            <form id="quickDashTaskForm" class="flex gap-1.5">
-              <input type="text" id="quickDashTaskTitle" required placeholder="افزودن سریع کار به این روز..."
-                class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-              <select id="quickDashTaskCat" class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold">
-                <option value="study">📚 درس</option>
-                <option value="music">🎵 موزیک</option>
-                <option value="out">🚶 بیرون</option>
-                <option value="content">🎬 محتوا</option>
-                <option value="general" selected>⚡ روزمره</option>
-              </select>
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold cursor-pointer">+</button>
-            </form>
             <ul id="dashTasksPreviewList" class="space-y-2"></ul>
           </section>
 
           <section class="lg:col-span-4 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-indigo-500/30 p-5 shadow-xl space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-extrabold">🕒 برنامه ۲۴ ساعته امروز</h2>
+              <h2 class="text-sm font-extrabold">🕒 برنامه روزمره (۲۴ ساعت)</h2>
               <button type="button" data-jump-tab="schedule" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">جدول کامل ←</button>
             </div>
             <div id="dashSchedulePreviewList" class="space-y-1.5"></div>
@@ -670,7 +700,7 @@
             <div class="pt-3 border-t border-slate-200/60 dark:border-slate-800 space-y-2">
               <div class="flex items-center justify-between">
                 <h2 class="text-sm font-extrabold">⏳ روزشمار و ریمایندر</h2>
-                <button type="button" data-jump-tab="logs" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">لاگ‌ها ←</button>
+                <button type="button" data-jump-tab="planning" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">مدیریت ←</button>
               </div>
               <div id="dashCountdownsPreview" class="space-y-1.5"></div>
               <div id="dashRemindersPreview" class="space-y-1.5"></div>
@@ -679,102 +709,138 @@
         </div>
       </div>
 
-      <!-- ==================== تب جدید: سیستم کامل برنامه ۲۴ ساعته روزانه ==================== -->
+      <!-- ==================== تب ۲: برنامه روزمره (جدول ۲۴ ساعته نمایشی با ۵ زمان) ==================== -->
       <div id="tab-schedule" class="main-tab-panel hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <section class="lg:col-span-5 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-indigo-500/30 p-5 sm:p-6 shadow-xl space-y-4">
-            <div>
-              <h2 class="text-base font-extrabold">🕒 برنامه ۲۴ ساعته <span id="scheduleTabDateLabel" class="text-indigo-400"></span></h2>
-              <p class="text-xs text-slate-400 mt-1">
-                ساعات مدرسه و خواب به‌طور خودکار بر اساس انتخاب شما در این جدول پر می‌شوند.
-              </p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
-                <span class="text-[11px] text-slate-400 block">ساعات پرشده امروز</span>
-                <strong id="scheduleBusySummaryText" class="text-sm sm:text-base font-black text-indigo-400">۰ دقیقه</strong>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- ستون کناری: شورتکات کارهای روزانه (بدون تیک) + شورتکات مدرسه + خواب برنامه‌ریزی‌شده -->
+          <div class="lg:col-span-5 space-y-4">
+            <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm sm:text-base font-extrabold">📋 شورتکات کارهای روزانه</h2>
+                  <p class="text-[11px] text-slate-400">کار را انتخاب کن و در ساعت دلخواه ۲۴ ساعت قرار بده</p>
+                </div>
+                <button type="button" id="schedOpenAddTaskModalBtn" title="افزودن کار جدید"
+                  class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-base font-black flex items-center justify-center cursor-pointer shrink-0">
+                  +
+                </button>
               </div>
-              <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
-                <span class="text-[11px] text-slate-400 block">زمان آزاد باقیمانده</span>
-                <strong id="scheduleFreeSummaryText" class="text-sm sm:text-base font-black text-emerald-400">۲۴ ساعت</strong>
-              </div>
-            </div>
 
-            <!-- تنظیم ساعت پیش‌فرض مدرسه (پیش‌فرض ۰۷:۰۰ تا ۱۵:۰۰ و قابل تغییر) -->
-            <form id="schoolHoursConfigForm" class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 space-y-2.5">
-              <p class="text-xs font-extrabold text-emerald-400">🏫 تنظیم بازه زمانی مدرسه (پیش‌فرض ۰۷:۰۰ تا ۱۵:۰۰)</p>
-              <div class="grid grid-cols-12 gap-2 items-center">
+              <div id="schedTasksShortcutList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+
+              <!-- فرم قرار دادن کار/برنامه در ۲۴ ساعت -->
+              <form id="addScheduleBlockForm" class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 space-y-2">
+                <select id="schedSelectTaskForSlot"
+                  class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold"></select>
+                <input type="text" id="schedBlockTitleInput" required placeholder="عنوان برنامه در جدول (مثلاً: مرور حسابان)"
+                  class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+                <div class="grid grid-cols-12 gap-2 items-center">
+                  <div class="col-span-4">
+                    <label class="block text-[10px] text-slate-400 mb-0.5">از ساعت</label>
+                    <input type="time" id="schedBlockStartInput" required value="16:00"
+                      class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
+                  </div>
+                  <div class="col-span-4">
+                    <label class="block text-[10px] text-slate-400 mb-0.5">تا ساعت</label>
+                    <input type="time" id="schedBlockEndInput" required value="18:00"
+                      class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
+                  </div>
+                  <div class="col-span-4">
+                    <label class="block text-[10px] text-slate-400 mb-0.5">نوع زمان</label>
+                    <select id="schedBlockTypeSelect" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs font-bold">
+                      <option value="study">📚 درس</option>
+                      <option value="task" selected>⚡ کار روزمره</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
+                  + چیدن در برنامه روزمره
+                </button>
+              </form>
+            </section>
+
+            <!-- شورتکات مدرسه زیر لیست کارها -->
+            <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-emerald-500/30 p-5 shadow-xl space-y-2.5">
+              <h3 class="text-xs sm:text-sm font-extrabold text-emerald-400">🏫 شورتکات مدرسه در برنامه روزمره</h3>
+              <form id="schedSchoolHoursForm" class="grid grid-cols-12 gap-2 items-end">
                 <div class="col-span-4">
-                  <label class="block text-[10px] text-slate-400 mb-1">شروع مدرسه</label>
-                  <input type="time" id="schoolStartTimeInput" value="07:00"
-                    class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs" />
+                  <label class="block text-[10px] text-slate-400 mb-1">شروع</label>
+                  <input type="time" id="schedSchoolStartInput" value="07:00"
+                    class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
                 </div>
                 <div class="col-span-4">
-                  <label class="block text-[10px] text-slate-400 mb-1">پایان مدرسه</label>
-                  <input type="time" id="schoolEndTimeInput" value="15:00"
-                    class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs" />
+                  <label class="block text-[10px] text-slate-400 mb-1">پایان</label>
+                  <input type="time" id="schedSchoolEndInput" value="15:00"
+                    class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
                 </div>
-                <div class="col-span-4 pt-4">
+                <div class="col-span-4">
                   <button type="submit" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
-                    ذخیره ساعت
+                    اعمال ساعت
                   </button>
                 </div>
-              </div>
-            </form>
+              </form>
+            </section>
 
-            <!-- افزودن بازه زمانی دلخواه به امروز -->
-            <form id="addScheduleBlockForm" class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 space-y-2.5">
-              <p class="text-xs font-extrabold text-amber-400">➕ افزودن بازه زمانی به برنامه امروز</p>
-              <input type="text" id="schedBlockTitleInput" required placeholder="عنوان برنامه (مثلاً: مطالعه حسابان / باشگاه / استراحت)"
-                class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-              <div class="grid grid-cols-12 gap-2 items-center">
+            <!-- باکس خواب برنامه‌ریزی‌شده امروز (کاملاً جدا از ثبت واقعی خواب و بیداری) -->
+            <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-indigo-500/30 p-5 shadow-xl space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs sm:text-sm font-extrabold text-indigo-400">😴 برنامه خواب امروز (از چند تا چند می‌خوای بخوابی؟)</h3>
+                <button type="button" id="clearPlannedSleepBtn" class="text-[11px] text-rose-400 hover:underline cursor-pointer">پاک کردن</button>
+              </div>
+              <form id="plannedSleepForm" class="grid grid-cols-12 gap-2 items-end">
                 <div class="col-span-4">
                   <label class="block text-[10px] text-slate-400 mb-1">از ساعت</label>
-                  <input type="time" id="schedBlockStartInput" required value="16:00"
-                    class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
+                  <input type="time" id="plannedSleepStartInput"
+                    class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
                 </div>
                 <div class="col-span-4">
                   <label class="block text-[10px] text-slate-400 mb-1">تا ساعت</label>
-                  <input type="time" id="schedBlockEndInput" required value="18:00"
-                    class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
+                  <input type="time" id="plannedSleepEndInput"
+                    class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
                 </div>
                 <div class="col-span-4">
-                  <label class="block text-[10px] text-slate-400 mb-1">نوع برنامه</label>
-                  <select id="schedBlockTypeSelect" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs font-bold">
-                    <option value="study">📚 درسی</option>
-                    <option value="custom" selected>⚡ برنامه روزانه</option>
-                  </select>
+                  <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
+                    ثبت در جدول
+                  </button>
                 </div>
+              </form>
+            </section>
+          </div>
+
+          <!-- ستون اصلی: ۵ زمان + جدول ۲۴ ساعته برنامه روزمره -->
+          <section class="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold">🗓️ جدول برنامه روزمره <span id="scheduleTabDateLabel" class="text-indigo-400"></span></h3>
+                <p class="text-[11px] text-slate-400">نمای چیدمان ۲۴ ساعته امروز (مدرسه، درس، خواب برنامه، کارها و زمان آزاد)</p>
               </div>
-              <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
-                + ثبت در جدول ۲۴ ساعته
-              </button>
-            </form>
-
-            <div class="space-y-2">
-              <h3 class="text-xs font-extrabold text-slate-400">📌 بازه‌های ثبت‌شده امروز</h3>
-              <ul id="scheduleBlocksListContainer" class="space-y-2"></ul>
             </div>
-          </section>
 
-          <section class="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-extrabold">🗓️ تایم‌لاین کامل ۲۴ ساعته (۰۰:۰۰ تا ۲۴:۰۰)</h3>
-              <span class="text-[11px] text-slate-400">نمای ساعت‌به‌ساعت</span>
+            <!-- نمایش ۵ زمان روز -->
+            <div id="scheduleFiveTimesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+            <!-- بازه‌های چیده‌شده -->
+            <div class="space-y-1.5">
+              <h4 class="text-xs font-extrabold text-slate-400">📌 بازه‌های چیده‌شده در جدول</h4>
+              <ul id="scheduleBlocksListContainer" class="space-y-1.5"></ul>
             </div>
-            <div id="hourly24TimelineContainer" class="space-y-1.5 max-h-[680px] overflow-y-auto pr-1"></div>
+
+            <!-- جدول ۲۴ ساعته ساعت‌به‌ساعت -->
+            <div class="space-y-1.5 pt-2 border-t border-slate-200/50 dark:border-slate-800">
+              <h4 class="text-xs font-extrabold text-slate-400">🕒 نمای ۲۴ ساعته (۰۰:۰۰ تا ۲۴:۰۰)</h4>
+              <div id="hourly24TimelineContainer" class="space-y-1.5 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
           </section>
         </div>
       </div>
 
-      <!-- ==================== تب ۲: درس و مطالعه ==================== -->
+      <!-- ==================== تب ۳: درس و مطالعه (برنامه درسی امروز + کرنومتر + هدف روزانه مجزا) ==================== -->
       <div id="tab-study" class="main-tab-panel hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-emerald-500/30 p-5 sm:p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-base font-extrabold">🎯 هدف و پیشرفت مطالعه <span id="studyTabDateLabel" class="text-emerald-400"></span></h2>
+                <h2 class="text-base font-extrabold">🎯 جمع مطالعه و هدف <span id="studyTabDateLabel" class="text-emerald-400"></span></h2>
                 <p id="studyTabTrackSubtitle" class="text-xs text-slate-400 mt-0.5">پایه و رشته تحصیلی</p>
               </div>
               <span id="studyTabTotalBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400">۰ دقیقه</span>
@@ -791,12 +857,12 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800">
-              <span class="text-xs font-bold text-slate-400">تنظیم هدف مطالعه روزانه (دقیقه):</span>
+              <span class="text-xs font-bold text-slate-400">هدف مطالعه مخصوص همین روز (دقیقه):</span>
               <div class="flex gap-1.5">
                 <input type="number" id="dailyStudyGoalInput" min="15" max="900" step="15" value="180"
                   class="w-24 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-center" />
                 <button id="saveDailyStudyGoalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
-                  ذخیره هدف
+                  ذخیره برای امروز
                 </button>
               </div>
             </div>
@@ -804,20 +870,13 @@
 
           <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-base font-extrabold">⏱️ کرنومتر زنده پارت درسی</h2>
+              <h2 class="text-base font-extrabold">⏱️ کرنومتر زنده برای برنامه درسی امروز</h2>
               <span id="studyStopwatchDisplay" dir="ltr" class="text-2xl sm:text-3xl font-black text-emerald-400 tabular-nums">۰۰:۰۰:۰۰</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <select id="swSubjectSelect" class="sm:col-span-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold"></select>
-              <select id="swTypeSelect" class="sm:col-span-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold">
-                <option value="مطالعه">📖 مطالعه</option>
-                <option value="تست/تمرین">✍️ تست/تمرین</option>
-                <option value="مرور">🔁 مرور</option>
-                <option value="آزمون">📝 آزمون</option>
-              </select>
-              <input type="text" id="swTopicInput" placeholder="مبحث یا شماره تمرین..."
-                class="sm:col-span-5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">انتخاب درس از برنامه درسی امروز:</label>
+              <select id="swPlanItemSelect" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold"></select>
             </div>
 
             <div class="flex gap-2">
@@ -825,7 +884,7 @@
                 شروع کرنومتر درس
               </button>
               <button id="studySaveSessionBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
-                ✓ پایان و ثبت در لاگ درس
+                ✓ ثبت زمان روی این درس
               </button>
             </div>
           </section>
@@ -833,7 +892,10 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <section class="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
-            <h3 class="text-base font-extrabold">✍️ ثبت پارت درسی و ریز گزارش مطالعه امروز</h3>
+            <div>
+              <h3 class="text-base font-extrabold">📅 برنامه درسی امروز</h3>
+              <p class="text-xs text-slate-400 mt-0.5">هر درسی که اینجا اضافه کنی خودکار به کارهای روزانه هم اضافه می‌شود. برای ثبت میزان مطالعه یا تست، روی «✓ ثبت گزارش» کنار هر درس بزن.</p>
+            </div>
 
             <form id="fullStudyLogForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
               <select id="fullStudySubjectSelect" class="sm:col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold"></select>
@@ -843,15 +905,13 @@
                 <option value="مرور">🔁 مرور</option>
                 <option value="آزمون">📝 آزمون</option>
               </select>
-              <input type="number" id="fullStudyMinutesInput" min="5" max="600" required placeholder="مدت (دقیقه)"
+              <input type="number" id="fullStudyMinutesInput" min="5" max="600" required placeholder="مدت برنامه (دقیقه)"
                 class="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs text-center" />
-              <input type="number" id="fullStudyCountInput" min="0" max="500" placeholder="تعداد تست"
-                class="sm:col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs text-center" />
-              <input type="text" id="fullStudyTopicInput" placeholder="یادداشت کوتاه یا مبحث خوانده‌شده..."
-                class="sm:col-span-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
               <button type="submit" class="sm:col-span-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
-                + ثبت پارت درسی
+                + افزودن به برنامه
               </button>
+              <input type="text" id="fullStudyTopicInput" placeholder="مبحث یا توضیحات (مثلاً: مشتق توابع مثلثاتی - صفحات ۴۰ تا ۵۲)"
+                class="sm:col-span-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
             </form>
 
             <ul id="studySessionsListContainer" class="space-y-2.5"></ul>
@@ -867,89 +927,79 @@
         </div>
       </div>
 
-      <!-- ==================== تب ۳: کارهای این روز ==================== -->
+      <!-- ==================== تب ۴: کارهای روزانه (اولویت ۴ سطحی + Pop-up + ۳ حالت تیک) ==================== -->
       <div id="tab-tasks" class="main-tab-panel hidden space-y-5">
-        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+          <!-- هدر و کنترل‌ها -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <h2 class="text-base font-extrabold">📋 لیست کامل کارهای <span id="tasksTabDateTitle" class="text-indigo-400"></span></h2>
+              <h2 class="text-base font-extrabold">📋 کارهای روزانه <span id="tasksTabDateTitle" class="text-indigo-400"></span></h2>
               <span id="todayProgressBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">۰٪</span>
             </div>
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-              <button type="button" data-cat-filter="all" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-600 text-white cursor-pointer">همه</button>
-              <button type="button" data-cat-filter="study" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">📚 درس</button>
-              <button type="button" data-cat-filter="music" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🎵 موزیک</button>
-              <button type="button" data-cat-filter="out" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🚶 بیرون</button>
-              <button type="button" data-cat-filter="content" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">🎬 محتوا</button>
-              <button type="button" data-cat-filter="general" class="cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer">⚡ روزمره</button>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- مرتب‌سازی بر اساس -->
+              <select id="tasksSortSelect" class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold">
+                <option value="priority">مرتب‌سازی: اولویت (بالا به پایین)</option>
+                <option value="category">مرتب‌سازی: دسته‌بندی</option>
+                <option value="time">مرتب‌سازی: مدت زمان</option>
+              </select>
+
+              <!-- لوگو + برای باز کردن Pop-up افزودن کار جدید -->
+              <button type="button" id="openAddTaskModalBtn" title="افزودن کار جدید"
+                class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-lg font-black flex items-center justify-center shadow-lg cursor-pointer">
+                +
+              </button>
             </div>
           </div>
 
-          <form id="manualTaskForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
-            <input type="text" id="newTaskTitle" required placeholder="چه کاری برای این روز می‌خواهی ثبت کنی؟"
-              class="sm:col-span-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm" />
-            <select id="newTaskCategory" class="sm:col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold">
-              <option value="study">📚 درس</option>
-              <option value="music">🎵 موزیک</option>
-              <option value="out">🚶 بیرون رفتن</option>
-              <option value="content">🎬 ادیت / تیک‌تاک</option>
-              <option value="general" selected>⚡ روزمره</option>
-            </select>
-            <input type="number" id="newTaskEstMin" min="2" max="240" placeholder="دقیقه"
-              class="sm:col-span-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs text-center" />
-            <button type="submit" class="sm:col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold py-2 cursor-pointer">
-              + افزودن
-            </button>
-          </form>
+          <!-- نوار دسته‌بندی‌ها (همه + درس + دسته‌های فعال) -->
+          <div id="tasksCategoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
+          <!-- نوار درس‌های امروز (وقتی روی دسته «درس» کلیک می‌شود باز می‌شود) -->
+          <div id="tasksStudySubjectsBar" class="hidden flex flex-wrap items-center gap-1.5 p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25"></div>
+
+          <!-- لیست کارها -->
           <ul id="taskListContainer" class="space-y-2"></ul>
 
-          <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800 flex flex-wrap justify-between gap-2">
+          <div class="pt-3 border-t border-slate-200/60 dark:border-slate-800 flex flex-wrap justify-between gap-2">
             <button id="clearCompletedBtn" type="button" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">
               حذف انجام‌شده‌های این روز
             </button>
             <button id="copyUnfinishedToTomorrowBtn" type="button" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">
-              انتقال کارهای انجام‌نشده به فردا →
+              انتقال کارهای در انتظار به فردا →
             </button>
           </div>
         </section>
       </div>
 
-      <!-- ==================== تب ۴: لاگ‌های شمسی و روزشمار ==================== -->
+      <!-- ==================== تب ۵: چرتکه روزهای سال (لاگ‌های شمسی) ==================== -->
       <div id="tab-logs" class="main-tab-panel hidden space-y-6">
-        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
-          <div>
-            <h2 class="text-base font-extrabold">⏳ روزشمار رویدادهای مهم</h2>
-            <p class="text-xs text-slate-400">تاریخ هدف را با تقویم شمسی انتخاب کن تا روزهای باقی‌مانده نمایش داده شود.</p>
-          </div>
-
-          <form id="countdownForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
-            <input type="text" id="countdownTitleInput" required placeholder="عنوان رویداد (مثلاً: امتحانات دی ماه)"
-              class="sm:col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
-            <select id="cdJalaliYear" class="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
-            <select id="cdJalaliMonth" class="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
-            <select id="cdJalaliDay" class="sm:col-span-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
-            <button type="submit" class="sm:col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold py-2 cursor-pointer">
-              + افزودن روزشمار
-            </button>
-          </form>
-
-          <div id="countdownGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-        </section>
-
-        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-extrabold">📊 لاگ‌های تقویم شمسی (ماه ← هفته ← روز)</h2>
-              <p class="text-xs text-slate-400">روی هر روز کلیک کنی مستقیم وارد پلنر همان روز می‌شوی.</p>
+              <h2 class="text-base sm:text-lg font-extrabold">🧮 چرتکه روزهای سال</h2>
+              <p class="text-xs text-slate-400 mt-0.5">سال را انتخاب کن، روی یکی از ۱۲ ماه فصل‌ها بزن و با انتخاب روز، لاگ کامل آن روز را ببین.</p>
             </div>
-            <select id="calendarMonthSelect" class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-bold"></select>
+            <select id="annualLogYearSelect"
+              class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs sm:text-sm font-extrabold text-indigo-400"></select>
           </div>
-          <div id="calendarWeeksContainer" class="space-y-4"></div>
+
+          <!-- ماتریس ۳ در ۴ ماه‌ها (۴ ردیف سه‌تایی از فصل‌ها با رنگ‌های متمایز) -->
+          <div id="annualMonthsMatrixGrid" class="space-y-3"></div>
+
+          <!-- نمایش عدد روزهای ماه انتخاب‌شده -->
+          <div id="annualMonthDaysPanel" class="hidden pt-4 border-t border-slate-200/60 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="annualSelectedMonthTitle" class="text-sm sm:text-base font-extrabold text-emerald-400"></h3>
+              <span class="text-[11px] text-slate-400">روی هر عدد بزن تا منوی کل لاگ‌های آن روز باز شود</span>
+            </div>
+            <div id="annualMonthDaysNumbersGrid" class="grid grid-cols-7 sm:grid-cols-10 gap-2"></div>
+          </div>
         </section>
       </div>
 
-      <!-- ==================== تب ۵: پارکینگ ایده‌ها ==================== -->
+      <!-- ==================== تب ۶: پارکینگ ایده‌ها ==================== -->
       <div id="tab-ideas" class="main-tab-panel hidden space-y-5">
         <section class="max-w-4xl mx-auto rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
           <div>
@@ -971,14 +1021,38 @@
         </section>
       </div>
 
-      <!-- ==================== تب ۶: ریمایندرها و نوتیفیکیشن‌ها ==================== -->
-      <div id="tab-reminders" class="main-tab-panel hidden space-y-6">
+      <!-- ==================== تب ۷ (بخش آخر): روزشمار و ریمایندر کنار هم ==================== -->
+      <div id="tab-planning" class="main-tab-panel hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <section class="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+          <!-- ستون روزشمارها -->
+          <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold">⏳ روزشمار رویدادهای مهم</h2>
+              <p class="text-xs text-slate-400">تاریخ هدف را با تقویم شمسی انتخاب کن تا روزهای باقی‌مانده نمایش داده شود.</p>
+            </div>
+
+            <form id="countdownForm" class="space-y-2.5 p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
+              <input type="text" id="countdownTitleInput" required placeholder="عنوان رویداد (مثلاً: امتحانات دی ماه)"
+                class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
+              <div class="grid grid-cols-12 gap-2">
+                <select id="cdJalaliYear" class="col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
+                <select id="cdJalaliMonth" class="col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
+                <select id="cdJalaliDay" class="col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold"></select>
+              </div>
+              <button type="submit" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold py-2.5 cursor-pointer">
+                + افزودن روزشمار
+              </button>
+            </form>
+
+            <div id="countdownGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </section>
+
+          <!-- ستون ریمایندرها (اعلان‌ها از طریق زنگوله نوتیفیکیشن بالا نمایش داده می‌شوند) -->
+          <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-base font-extrabold">⏰ ریمایندرهای روزانه و شخصی‌سازی‌شده</h2>
-                <p class="text-xs text-slate-400">هر چند ساعت یک‌بار یا سر ساعت مشخص در روزهای دلخواه هفته</p>
+                <h2 class="text-base font-extrabold">⏰ ریمایندرهای شخصی</h2>
+                <p class="text-xs text-slate-400">سر تایم مقرر به‌صورت اعلان در صندوق نوتیفیکیشن (زنگوله بالا) ظاهر می‌شوند.</p>
               </div>
               <button id="testSoundBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
                 🔊 تست صدا
@@ -1022,21 +1096,11 @@
               </div>
 
               <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
-                + ذخیره ریمایندر صدادار
+                + ذخیره ریمایندر
               </button>
             </form>
 
             <ul id="reminderListContainer" class="space-y-2.5"></ul>
-          </section>
-
-          <section class="lg:col-span-5 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-extrabold">🔔 صندوق نوتیف‌های پلنر</h2>
-              <button id="clearAllNotifsBtn" type="button" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">
-                پاک کردن همه
-              </button>
-            </div>
-            <ul id="notifListContainer" class="space-y-2 max-h-[450px] overflow-y-auto"></ul>
           </section>
         </div>
       </div>
@@ -1048,14 +1112,195 @@
   <div id="liveReminderBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] rounded-2xl bg-indigo-600 text-white p-4 shadow-2xl border border-indigo-400">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <p class="text-[11px] font-bold opacity-85">🔔 یادآوری پلنر</p>
+        <p class="text-[11px] font-bold opacity-85">🔔 اعلان پلنر</p>
         <p id="liveReminderText" class="text-sm font-extrabold mt-0.5"></p>
       </div>
       <button id="dismissLiveBannerBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/20 text-xs font-bold cursor-pointer">باشه</button>
     </div>
   </div>
 
-  <!-- مودال استاندارد و مرتب مدیریت حساب کاربری (برای همه نقش‌ها) -->
+  <!-- ==================== مودال ۱: صندوق نوتیفیکیشن‌ها (زنگوله بالا) ==================== -->
+  <div id="notificationsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔔</span>
+          <h3 class="text-base font-extrabold">صندوق نوتیفیکیشن‌ها</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clearAllNotifsBtn" type="button" class="text-xs text-rose-400 hover:underline font-bold cursor-pointer">
+            پاک کردن همه
+          </button>
+          <button id="closeNotifModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <ul id="notifListContainer" class="space-y-2 max-h-[420px] overflow-y-auto"></ul>
+    </div>
+  </div>
+
+  <!-- ==================== مودال ۲: Pop-up افزودن کار جدید ==================== -->
+  <div id="addTaskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <h3 class="text-base font-extrabold">➕ افزودن کار جدید</h3>
+        <button id="closeAddTaskModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <form id="addTaskModalForm" class="space-y-3.5">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold">دسته‌بندی</label>
+            <button type="button" id="openCategoryManagerBtn" class="text-[11px] font-extrabold text-indigo-400 hover:underline cursor-pointer">
+              + افزودن دسته‌بندی
+            </button>
+          </div>
+          <select id="modalTaskCategorySelect"
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm font-bold"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">چه کاری؟</label>
+          <input type="text" id="modalTaskTitleInput" placeholder="عنوان کار را بنویسید..."
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
+          <select id="modalTaskStudySubjectSelect"
+            class="hidden w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-emerald-500/40 px-3 py-2 text-xs sm:text-sm font-bold"></select>
+        </div>
+
+        <div id="modalTaskStudyTypeBox" class="hidden">
+          <label class="block text-xs font-bold mb-1">نوع مطالعه درس</label>
+          <select id="modalTaskStudyTypeSelect"
+            class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold">
+            <option value="مطالعه">📖 مطالعه</option>
+            <option value="تست/تمرین">✍️ تست/تمرین</option>
+            <option value="مرور">🔁 مرور</option>
+            <option value="آزمون">📝 آزمون</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">سطح اولویت (۴ سطح)</label>
+            <select id="modalTaskPrioritySelect"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold">
+              <option value="4">سطح ۴ (فوری و حیاتی)</option>
+              <option value="3">سطح ۳ (مهم)</option>
+              <option value="2" selected>سطح ۲ (متوسط)</option>
+              <option value="1">سطح ۱ (عادی)</option>
+            </select>
+            <p id="modalTaskPriorityLockHint" class="hidden text-[10px] text-emerald-400 mt-1">اولویت دروس روی بالاترین سطح (۴) قفل است.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">مدت زمان (دقیقه)</label>
+            <input type="number" id="modalTaskEstMinInput" min="5" max="600" value="30"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs text-center" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+          ✓ ثبت کار
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== مودال ۳: مدیریت و ساخت دسته‌بندی (پیشنهادی + ایموجی و رنگ دلخواه) ==================== -->
+  <div id="categoryManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <h3 class="text-base font-extrabold">🏷️ مدیریت دسته‌بندی‌ها</h3>
+        <button id="closeCategoryManagerBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-slate-400">دسته‌بندی‌های پیشنهادی:</p>
+        <div id="suggestedCategoriesGrid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <form id="customCategoryForm" class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 space-y-2.5">
+        <p class="text-xs font-extrabold">✨ ساخت دسته‌بندی دلخواه</p>
+        <div class="grid grid-cols-12 gap-2">
+          <input type="text" id="customCatEmojiInput" maxlength="4" value="🎯" placeholder="ایموجی"
+            class="col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-center text-sm" />
+          <input type="text" id="customCatNameInput" required placeholder="نام دسته‌بندی..."
+            class="col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+          <select id="customCatColorSelect" class="col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-bold">
+            <option value="emerald">سبز</option>
+            <option value="purple">بنفش</option>
+            <option value="sky">آبی</option>
+            <option value="pink">صورتی</option>
+            <option value="amber">نارنجی</option>
+            <option value="rose">قرمز</option>
+            <option value="indigo" selected>نیلی</option>
+            <option value="teal">فیروزه‌ای</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+          + ساخت دسته‌بندی
+        </button>
+      </form>
+
+      <div class="space-y-1.5">
+        <p class="text-xs font-bold text-slate-400">دسته‌بندی‌های اضافه‌شده شما:</p>
+        <div id="customCategoriesList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال ۴: Pop-up ثبت گزارش انجام درس ==================== -->
+  <div id="studyCompleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-emerald-500/35 p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <div>
+          <h3 class="text-base font-extrabold text-emerald-400">📚 ثبت گزارش مطالعه درس</h3>
+          <p id="studyCompleteModalSubject" class="text-xs text-slate-300 mt-0.5 font-bold"></p>
+        </div>
+        <button id="closeStudyCompleteModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-6">
+        چقدر از این درس را خواندی یا چند تست زدی؟ اگر اصلاً نخواندی، هر دو کادر را خالی بگذار و ثبت را بزن.
+      </p>
+
+      <form id="studyCompleteForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">مدت خوانده‌شده (دقیقه)</label>
+            <input type="number" id="studyCompleteMinutesInput" min="0" max="600" placeholder="مثلاً 60"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm text-center" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">تعداد تست حل‌شده</label>
+            <input type="number" id="studyCompleteTestsInput" min="0" max="500" placeholder="مثلاً 25"
+              class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm text-center" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold cursor-pointer">
+          ✓ ثبت وضعیت درس
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== مودال ۵: منوی کل لاگ‌های روز در چرتکه روزهای سال ==================== -->
+  <div id="dayLogDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-xl w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <h3 id="dayLogModalTitle" class="text-base font-extrabold text-indigo-400">لاگ روز</h3>
+        <button id="closeDayLogModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div id="dayLogModalBody" class="space-y-4 max-h-[440px] overflow-y-auto"></div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-200/60 dark:border-slate-800">
+        <button type="button" id="dayLogJumpToPlannerBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
+          باز کردن این روز در پلنر ←
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال ۶: مدیریت حساب کاربری (سکشن‌بندی‌شده + خروج در همین بخش) ==================== -->
   <div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="max-w-2xl w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5 my-auto">
       <!-- هدر حساب کاربری -->
@@ -1076,33 +1321,30 @@
         <button id="closeAccountModalBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <!-- بخش ۱: اطلاعات هویتی و ویرایش نام -->
-      <div class="p-4 rounded-2xl bg-slate-100/75 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-[11px] text-slate-400 block">نام کاربری / ایمیل ثبت‌شده</span>
-            <code id="accProfileUsernameText" dir="ltr" class="text-xs sm:text-sm font-black text-indigo-400"></code>
-          </div>
+      <!-- سکشن ۱: اطلاعات هویتی و ویرایش نام -->
+      <section class="p-4 rounded-2xl bg-slate-100/75 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold text-indigo-400">🪪 سکشن ۱: اطلاعات پروفایل</h4>
+          <code id="accProfileUsernameText" dir="ltr" class="text-xs font-black text-slate-300"></code>
         </div>
 
-        <form id="accProfileForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center pt-1">
+        <form id="accProfileForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
           <div class="sm:col-span-9">
-            <label class="block text-[10px] text-slate-400 mb-1">نام و نام خانوادگی نمایشی</label>
             <input type="text" id="accProfileFullNameInput" required placeholder="نام و نام خانوادگی نمایشی"
               class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm font-bold" />
           </div>
-          <div class="sm:col-span-3 sm:pt-4">
+          <div class="sm:col-span-3">
             <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
               ذخیره نام
             </button>
           </div>
         </form>
-      </div>
+      </section>
 
-      <!-- بخش ۲: تنظیمات اختصاصی دانش‌آموز (پایه تحصیلی و کد اتصال مشاور) -->
-      <div id="accStudentToolsSection" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <!-- سکشن ۲: پایه تحصیلی و کد اتصال (دانش‌آموز) -->
+      <section id="accStudentToolsSection" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
         <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2.5">
-          <p class="text-xs font-extrabold text-emerald-400">🎓 پایه و رشته تحصیلی</p>
+          <h4 class="text-xs font-extrabold text-emerald-400">🎓 سکشن ۲: پایه و رشته تحصیلی</h4>
           <p class="text-[11px] text-slate-400 leading-5">دروس بخش مطالعه بر اساس پایه و رشته انتخابی شما تنظیم می‌شوند.</p>
           <div class="flex gap-2">
             <select id="accStudentGradeTrackSelect"
@@ -1115,9 +1357,9 @@
 
         <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-extrabold text-indigo-400">🔗 کد اتصال به مشاور</p>
+            <h4 class="text-xs font-extrabold text-indigo-400">🔗 کد اتصال به مشاور</h4>
             <button type="button" id="regenerateStudentCodeBtn" class="text-[11px] font-bold text-amber-400 hover:underline cursor-pointer">
-              ↻ ساخت کد جدید
+              ↻ کد جدید
             </button>
           </div>
           <div class="flex items-center justify-between gap-2">
@@ -1128,57 +1370,55 @@
               کپی کد
             </button>
           </div>
-          <p class="text-[10px] text-slate-400 leading-4">
-            با ساخت کد جدید، کد قبلی بلافاصله باطل می‌شود.
-          </p>
         </div>
-      </div>
+      </section>
 
-      <!-- بخش اختصاصی مشاور: دانش‌آموزان متصل -->
-      <div id="accCounselorToolsSection" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2.5">
-        <p class="text-xs font-extrabold text-emerald-400">👥 دانش‌آموزان متصل به حساب شما</p>
+      <!-- سکشن ۲ (مشاور): دانش‌آموزان متصل -->
+      <section id="accCounselorToolsSection" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2.5">
+        <h4 class="text-xs font-extrabold text-emerald-400">👥 سکشن ۲: دانش‌آموزان متصل به حساب شما</h4>
         <div id="accCounselorLinkedList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-      </div>
+      </section>
 
-      <!-- بخش ۳: امنیت و تغییر رمز عبور -->
-      <form id="accPasswordForm" class="p-4 rounded-2xl bg-slate-100/75 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
-        <p class="text-xs font-extrabold">🔐 امنیت و تغییر رمز عبور</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input type="password" id="accCurrentPassInput" placeholder="رمز فعلی"
-            class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-          <input type="password" id="accNewPassInput" placeholder="رمز جدید (حداقل ۴ کاراکتر)"
-            class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-          <input type="password" id="accConfirmPassInput" placeholder="تکرار رمز جدید"
-            class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-        </div>
-        <div class="flex justify-end">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-indigo-600 text-white text-xs font-bold cursor-pointer">
-            به‌روزرسانی رمز عبور
-          </button>
-        </div>
-      </form>
+      <!-- سکشن ۳: امنیت و تغییر رمز عبور -->
+      <section class="p-4 rounded-2xl bg-slate-100/75 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
+        <h4 class="text-xs font-extrabold">🔐 سکشن ۳: امنیت و تغییر رمز عبور</h4>
+        <form id="accPasswordForm" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="password" id="accCurrentPassInput" placeholder="رمز فعلی"
+              class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            <input type="password" id="accNewPassInput" placeholder="رمز جدید (حداقل ۴ کاراکتر)"
+              class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            <input type="password" id="accConfirmPassInput" placeholder="تکرار رمز جدید"
+              class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+              به‌روزرسانی رمز عبور
+            </button>
+          </div>
+        </form>
+      </section>
 
-      <!-- بخش ۴: مدیریت نشست‌ها -->
-      <div class="p-4 rounded-2xl bg-slate-100/75 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-2.5">
+      <!-- سکشن ۴: مدیریت نشست‌ها و خروج از حساب کاربری -->
+      <section class="p-4 rounded-2xl bg-slate-100/75 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs font-extrabold">🖥️ مدیریت نشست‌ها (Sessions)</p>
-          <button type="button" id="accClearOtherSessionsBtn" class="text-[11px] font-bold text-rose-400 hover:underline cursor-pointer">
+          <h4 class="text-xs font-extrabold">🖥️ سکشن ۴: مدیریت نشست‌ها و خروج</h4>
+          <button type="button" id="accClearOtherSessionsBtn" class="text-[11px] font-bold text-amber-400 hover:underline cursor-pointer">
             پاک کردن سایر نشست‌ها
           </button>
         </div>
         <div id="accSessionsListContainer" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
-      </div>
 
-      <!-- فوتر حساب کاربری -->
-      <div class="flex items-center justify-between pt-3 border-t border-slate-200/70 dark:border-slate-800">
-        <button id="accModalLogoutBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-extrabold cursor-pointer">
-          خروج از حساب کاربری
-        </button>
-        <button type="button" onclick="document.getElementById('accountModal').classList.add('hidden');document.getElementById('accountModal').classList.remove('flex');"
-          class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
-          بستن
-        </button>
-      </div>
+        <div class="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
+          <button id="accModalLogoutBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold cursor-pointer">
+            🚪 خروج از حساب کاربری
+          </button>
+          <button type="button" onclick="document.getElementById('accountModal').classList.add('hidden');document.getElementById('accountModal').classList.remove('flex');"
+            class="px-5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">
+            بستن
+          </button>
+        </div>
+      </section>
     </div>
   </div>
 
