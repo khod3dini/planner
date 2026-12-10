@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ADHD Plan" />
-  <title>ADHD Smart Planner | پلتفرم برنامه‌ریزی و پیگیری تحصیلی</title>
+  <title>ADHD Smart Planner | پلنر هوشمند دوازدهم ریاضی</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,19 +26,7 @@
     };
   </script>
 
-  <style>
-    body {
-      font-family: 'Vazirmatn', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .task-done-text {
-      text-decoration: line-through;
-      opacity: 0.48;
-      transition: all 0.2s ease;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
+  <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
 
@@ -77,14 +65,14 @@
     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
       <div class="text-center max-w-3xl mx-auto space-y-5">
         <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-extrabold">
-          طراحی‌شده برای تمرکز بالا، تقویم شمسی و بدون نیاز به VPN
+          سینک حساب کاربری با GitHub Gist • تقویم شمسی • پایه دوازدهم ریاضی
         </span>
         <h1 class="text-3xl sm:text-5xl font-black leading-tight">
           برنامه‌ریزی روزمره، لاگ دروس دوازدهم و
-          <span class="text-transparent bg-clip-text bg-gradient-to-l from-indigo-400 to-emerald-400">ارتباط مستقیم با مشاور</span>
+          <span class="text-transparent bg-clip-text bg-gradient-to-l from-indigo-400 to-emerald-400">هماهنگی بین سیستم و گوشی</span>
         </h1>
         <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-8">
-          یک فضای یکپارچه و کم‌اصطکاک برای مدیریت درس خواندن، خواب و بیداری، وضعیت مدرسه، پارکینگ ایده‌ها و دستیار هوش مصنوعی؛ همراه با پنل اختصاصی مشاور برای مشاهده گزارش‌های عملکرد دانش‌آموزان.
+          حساب کاربری واقعی با نقش دانش‌آموز و مشاور؛ هر جا ثبت‌نام کنی یا لاگ ثبت کنی، از طریق دیتابیس GitHub روی دستگاه‌های دیگر هم در دسترس است و مشاور می‌تواند لاگ دانش‌آموزانش را ببیند.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button type="button" data-open-auth="register" class="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-extrabold shadow-xl cursor-pointer">
@@ -96,7 +84,6 @@
         </div>
       </div>
 
-      <!-- معرفی دو نقش اصلی -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-indigo-500/30 p-6 sm:p-7 shadow-xl space-y-3">
           <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-2xl font-black">
@@ -114,14 +101,14 @@
           </div>
           <h2 class="text-lg font-black">پنل مشاور (مشاهده لاگ‌های دانش‌آموزان)</h2>
           <p class="text-xs sm:text-sm text-slate-400 leading-7">
-            مخصوص مشاوران تحصیلی: اتصال سریع به دانش‌آموزان با کد اتصال اختصاصی و مشاهده خلاصه و جزئیات لاگ مطالعه دروس، تعداد تست‌ها، نظم خواب و بیداری، حضور در مدرسه و میزان پیشرفت کارهای روزانه بدون تغییر در برنامه شخصی دانش‌آموز.
+            مخصوص مشاوران تحصیلی: اتصال به دانش‌آموزان با کد اتصال اختصاصی و مشاهده خلاصه و جزئیات لاگ مطالعه دروس، تعداد تست‌ها، نظم خواب و بیداری، حضور در مدرسه و میزان پیشرفت کارهای روزانه.
           </p>
         </div>
       </div>
     </main>
 
     <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-slate-200/60 dark:border-slate-800/60 text-center text-xs text-slate-400">
-      ذخیره‌سازی پایدار محلی + امکان اتصال به سرور ابری دلخواه بدون محدودیت
+      معماری ماژولار • دیتابیس حساب‌ها و لاگ‌ها روی GitHub Gist + کش محلی پایدار
     </footer>
   </div>
 
@@ -135,7 +122,6 @@
         <span class="text-lg">⚡</span>
       </div>
 
-      <!-- تب‌های ورود / ثبت‌نام -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
         <button type="button" id="authTabLoginBtn" class="py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white cursor-pointer">
           ورود به حساب
@@ -157,7 +143,7 @@
           <input type="password" id="loginPasswordInput" required placeholder="••••••••"
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-lg cursor-pointer">
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-lg cursor-pointer">
           ورود به پلنر
         </button>
       </form>
@@ -180,7 +166,6 @@
             class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs sm:text-sm" />
         </div>
 
-        <!-- انتخاب نقش: دانش‌آموز یا مشاور -->
         <div>
           <label class="block text-xs font-bold mb-1.5">نقش خود را انتخاب کنید:</label>
           <div class="grid grid-cols-2 gap-2.5">
@@ -203,28 +188,36 @@
           </div>
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg cursor-pointer">
+        <button type="submit" id="registerSubmitBtn" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg cursor-pointer">
           تکمیل ثبت‌نام و ورود
         </button>
       </form>
 
-      <!-- تنظیم اختیاری سرور ابری بدون فیلتر برای همگام‌سازی بین دستگاه‌ها -->
-      <details class="pt-2 border-t border-slate-200/60 dark:border-slate-800 text-xs">
-        <summary class="cursor-pointer font-bold text-slate-400 hover:text-indigo-400">
-          🌐 اتصال به فضای ابری دلخواه (اختیاری - بدون نیاز به VPN)
+      <!-- تنظیم دیتابیس GitHub Gist برای همگام‌سازی بین سیستم و گوشی -->
+      <details id="authGithubGistBox" class="pt-2 border-t border-slate-200/60 dark:border-slate-800 text-xs">
+        <summary class="cursor-pointer font-bold text-indigo-400 hover:underline">
+          🐙 تنظیم دیتابیس GitHub Gist (برای هماهنگی حساب بین سیستم و گوشی)
         </summary>
-        <div class="mt-2.5 space-y-2">
-          <input type="url" id="authCustomCloudUrlInput" placeholder="آدرس اندپوینت REST ابری شما (اختیاری)"
-            class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+        <div class="mt-2.5 space-y-2 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/70">
+          <div>
+            <label class="block text-[11px] font-bold mb-1">Gist ID (شناسه Gist دیتابیس)</label>
+            <input type="text" id="authGistIdInput" dir="ltr" placeholder="مثلاً: a1b2c3d4e5f6..."
+              class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold mb-1">GitHub Personal Access Token (با دسترسی gist)</label>
+            <input type="password" id="authGithubTokenInput" dir="ltr" placeholder="ghp_..."
+              class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs" />
+          </div>
           <p class="text-[10px] text-slate-400 leading-5">
-            اگر خالی بماند، حساب‌ها و لاگ‌ها به‌صورت آفلاین و پایدار روی مرورگر ذخیره می‌شوند و هر زمان می‌توانی در تنظیمات آدرس سرور دلخواه یا فایل پشتیبان را استفاده کنی.
+            اگر روی سیستم ثبت‌نام کردی، همین Gist ID و Token را روی گوشی هم وارد کن تا حساب و لاگ‌ها روی گوشی هم بیایند. اگر Gist ID خالی باشد و Token بدهی، خودکار یک Gist خصوصی ساخته می‌شود.
           </p>
         </div>
       </details>
     </div>
   </div>
 
-  <!-- ==================== بخش ۳: پنل اختصاصی مشاور (Counselor View) ==================== -->
+  <!-- ==================== بخش ۳: پنل اختصاصی مشاور ==================== -->
   <div id="view-counselor" class="hidden min-h-screen pb-16">
     <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
@@ -253,7 +246,6 @@
     </header>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <!-- افزودن دانش‌آموز با کد اتصال یا نام کاربری -->
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3">
         <h2 class="text-sm sm:text-base font-extrabold">➕ اتصال به دانش‌آموز جدید</h2>
         <p class="text-xs text-slate-400">کد اتصال دانش‌آموز (یا نام کاربری دانش‌آموز ثبت‌شده) را وارد کنید تا فقط لاگ‌های عملکرد او را ببینید.</p>
@@ -266,7 +258,6 @@
         </form>
       </section>
 
-      <!-- لیست دانش‌آموزان و نمایش لاگ‌های دانش‌آموز انتخاب‌شده -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section class="lg:col-span-4 rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3">
           <h3 class="text-sm font-extrabold">👥 دانش‌آموزان من</h3>
@@ -282,9 +273,8 @@
     </main>
   </div>
 
-  <!-- ==================== بخش ۴: پنل دانش‌آموز (پلنر کامل فعلی) ==================== -->
+  <!-- ==================== بخش ۴: پنل دانش‌آموز ==================== -->
   <div id="view-student" class="hidden pb-20 sm:pb-8">
-    <!-- هدر بالای صفحه -->
     <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -298,7 +288,6 @@
                 ذخیره محلی
               </span>
             </div>
-            <!-- ساعت و تاریخ شمسی کنار هم -->
             <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-300 mt-0.5">
               <span id="liveClockHeader" dir="ltr" class="text-indigo-400 font-black tabular-nums">۰۰:۰۰:۰۰</span>
               <span class="opacity-40">|</span>
@@ -308,6 +297,11 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="manualSyncNowBtn" type="button" title="همگام‌سازی با GitHub Gist"
+            class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition-all cursor-pointer">
+            🔄
+          </button>
+
           <button id="openNotifDrawerBtn" type="button" title="صندوق نوتیف‌ها"
             class="relative p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white transition-all cursor-pointer">
             🔔
@@ -318,7 +312,7 @@
 
           <button id="openSettingsBtn" type="button"
             class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white text-xs font-bold transition-all cursor-pointer">
-            ⚙️ <span class="hidden sm:inline">تنظیمات و کد مشاور</span>
+            ⚙️ <span class="hidden sm:inline">تنظیمات و GitHub</span>
           </button>
 
           <button id="themeToggleBtn" type="button" title="تغییر تم"
@@ -356,7 +350,6 @@
           </div>
         </div>
 
-        <!-- تقویم کشویی شمسی -->
         <div id="miniJalaliCalendarDrawer" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-3">
           <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xl">
             <div class="flex items-center justify-between mb-2.5">
@@ -372,7 +365,6 @@
         </div>
       </div>
 
-      <!-- نوار تب‌ها: داشبورد + بخش‌های Expanded همان‌ها -->
       <nav class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-200/50 dark:border-slate-800/60 flex gap-1.5 py-2 overflow-x-auto no-scrollbar">
         <button type="button" data-main-tab="dashboard" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm cursor-pointer shrink-0">
           🏠 داشبورد (دسترسی سریع به همه‌چیز)
@@ -446,7 +438,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <!-- شورت‌کات ۱: مدرسه -->
           <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3.5">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-extrabold">🏫 مدرسه (این روز و هفته)</h2>
@@ -463,7 +454,6 @@
             <div id="schoolWeekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
           </section>
 
-          <!-- شورت‌کات ۲: خواب و بیداری + دکمه ریست -->
           <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
             <div class="flex items-center justify-between gap-1">
               <h2 class="text-sm font-extrabold">🌙 خواب و بیداری</h2>
@@ -493,7 +483,6 @@
             <p id="sleepSummaryLine" class="text-[11px] text-slate-400 truncate">هنوز ثبت نشده است.</p>
           </section>
 
-          <!-- شورت‌کات ۳: درس دوازدهم ریاضی -->
           <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-emerald-500/30 p-5 shadow-xl space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-extrabold">📚 درس دوازدهم ریاضی</h2>
@@ -926,11 +915,11 @@
     </div>
   </div>
 
-  <!-- مودال تنظیمات دانش‌آموز (کد اتصال مشاور + Gemini API + فضای ابری دلخواه + پشتیبان‌گیری) -->
+  <!-- مودال تنظیمات دانش‌آموز (کد اتصال مشاور + GitHub Gist + Gemini API + پشتیبان‌گیری) -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold">تنظیمات حساب، اتصال مشاور و پشتیبان‌گیری</h3>
+        <h3 class="text-base font-extrabold">تنظیمات حساب، اتصال مشاور و GitHub Gist</h3>
         <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
 
@@ -946,24 +935,29 @@
           </button>
         </div>
         <p class="text-[11px] text-slate-400">
-          اگر مشاور شما با نقش «مشاور» وارد شود، با وارد کردن این کد فقط لاگ‌های مطالعه، خواب، مدرسه و کارهای شما را می‌بیند.
+          مشاور شما با وارد کردن این کد در پنل مشاور، فقط لاگ‌های مطالعه، خواب، مدرسه و کارهای شما را می‌بیند.
         </p>
+      </div>
+
+      <!-- تنظیمات GitHub Gist برای همگام‌سازی واقعی بین سیستم و گوشی -->
+      <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-2.5">
+        <p class="text-xs font-extrabold text-emerald-400">🐙 دیتابیس GitHub Gist (همگام‌سازی بین سیستم و گوشی)</p>
+        <div>
+          <label class="block text-[11px] font-bold mb-1">Gist ID</label>
+          <input type="text" id="settingsGistIdInput" dir="ltr" placeholder="شناسه Gist (اگر خالی باشد با Token ساخته می‌شود)"
+            class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold mb-1">GitHub Personal Access Token</label>
+          <input type="password" id="settingsGithubTokenInput" dir="ltr" placeholder="ghp_..."
+            class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs" />
+        </div>
       </div>
 
       <div>
         <label class="block text-xs font-bold mb-1">Gemini API Key</label>
         <input type="password" id="geminiKeyInput" placeholder="AIza..."
           class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs" />
-      </div>
-
-      <!-- فضای ابری دلخواه بدون محدودیت -->
-      <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-2">
-        <p class="text-xs font-bold text-slate-300">🌐 آدرس سرور ابری دلخواه (اختیاری - بدون نیاز به VPN)</p>
-        <input type="url" id="customCloudUrlInput" placeholder="مثلاً: https://your-proxy-or-db.ir/api"
-          class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
-        <p class="text-[11px] text-slate-400">
-          در صورت وارد کردن آدرس REST، داده‌های اکانت شما بین دستگاه‌ها و پنل مشاور همگام می‌شود.
-        </p>
       </div>
 
       <!-- پشتیبان‌گیری و بازیابی -->
@@ -982,7 +976,7 @@
 
       <div class="flex justify-end gap-2 pt-2">
         <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
-          ذخیره تنظیمات
+          ذخیره و همگام‌سازی
         </button>
       </div>
     </div>
@@ -990,2209 +984,6 @@
 
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <script>
-    // کلیدهای ثابت ذخیره‌سازی محلی (بدون وابستگی به فیلترشکن و بدون پریدن در آپدیت‌ها)
-    const ACCOUNTS_DB_KEY = 'adhd_planner_accounts_db_v1';
-    const SESSION_KEY = 'adhd_planner_active_session_v1';
-    const GLOBAL_CONFIG_KEY = 'adhd_planner_global_cfg_v1';
-    const LEGACY_KEYS = [
-      'adhd_personal_planner_persistent_store',
-      'adhd_personal_planner_jalali_v4',
-      'adhd_personal_planner_jalali_v3',
-      'adhd_personal_planner_v2'
-    ];
-
-    const GRADE12_MATH_SUBJECTS = [
-      { id: 'hesaban2', name: 'حسابان ۲', icon: '📐' },
-      { id: 'hendese3', name: 'هندسه ۳', icon: '📏' },
-      { id: 'gosaste', name: 'ریاضیات گسسته', icon: '🔢' },
-      { id: 'fizik3', name: 'فیزیک ۳', icon: '⚛️' },
-      { id: 'shimi3', name: 'شیمی ۳', icon: '🧪' },
-      { id: 'farsi3', name: 'فارسی ۳', icon: '📖' },
-      { id: 'arabi3', name: 'عربی ۳', icon: '🕌' },
-      { id: 'dini3', name: 'دینی ۳', icon: '✨' },
-      { id: 'zaban3', name: 'زبان انگلیسی ۳', icon: '🌐' },
-      { id: 'hoviat', name: 'هویت و سلامت', icon: '🌿' }
-    ];
-
-    const JALALI_MONTH_NAMES = [
-      '', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
-      'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
-    ];
-    const PERSIAN_WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
-    const PERSIAN_DAYS_SHORT = ['۱شنبه', '۲شنبه', '۳شنبه', '۴شنبه', '۵شنبه', 'جمعه', 'شنبه'];
-
-    const CATEGORIES = {
-      study: { label: '📚 درس', badge: 'bg-emerald-500/15 text-emerald-400' },
-      music: { label: '🎵 موزیک', badge: 'bg-purple-500/15 text-purple-400' },
-      out: { label: '🚶 بیرون', badge: 'bg-sky-500/15 text-sky-400' },
-      content: { label: '🎬 محتوا', badge: 'bg-pink-500/15 text-pink-400' },
-      general: { label: '⚡ روزمره', badge: 'bg-amber-500/15 text-amber-400' }
-    };
-
-    // ==================== تبدیل میلادی <-> هجری شمسی ====================
-    function gregorianToJalali(gy, gm, gd) {
-      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-      const gy2 = (gm > 2) ? (gy + 1) : gy;
-      let days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
-      let jy = -1595 + (33 * Math.floor(days / 12053));
-      days %= 12053;
-      jy += 4 * Math.floor(days / 1461);
-      days %= 1461;
-      if (days > 365) {
-        jy += Math.floor((days - 1) / 365);
-        days = (days - 1) % 365;
-      }
-      const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
-      const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
-      return { jy, jm, jd };
-    }
-
-    function jalaliToGregorian(jy, jm, jd) {
-      jy += 1595;
-      let days = -355668 + (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
-      let gy = 400 * Math.floor(days / 146097);
-      days %= 146097;
-      if (days > 36524) {
-        gy += 100 * Math.floor(--days / 36524);
-        days %= 36524;
-        if (days >= 365) days++;
-      }
-      gy += 4 * Math.floor(days / 1461);
-      days %= 1461;
-      if (days > 365) {
-        gy += Math.floor((days - 1) / 365);
-        days = (days - 1) % 365;
-      }
-      let gd = days + 1;
-      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-      let gm = 0;
-      for (gm = 1; gm <= 12 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
-      return { gy, gm, gd };
-    }
-
-    function isJalaliLeap(jy) { return [1, 5, 9, 13, 17, 22, 26, 30].includes(jy % 33); }
-    function getJalaliMonthDays(jy, jm) {
-      if (jm <= 6) return 31;
-      if (jm <= 11) return 30;
-      return isJalaliLeap(jy) ? 30 : 29;
-    }
-    function dateObjToISO(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    function getTodayISO() { return dateObjToISO(new Date()); }
-    function isoToDateObj(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
-    function isoToJalaliObj(iso) { const [y, m, d] = iso.split('-').map(Number); return gregorianToJalali(y, m, d); }
-    function jalaliToISO(jy, jm, jd) {
-      const { gy, gm, gd } = jalaliToGregorian(jy, jm, jd);
-      return `${gy}-${String(gm).padStart(2, '0')}-${String(gd).padStart(2, '0')}`;
-    }
-    function formatJalaliFull(iso) {
-      const d = isoToDateObj(iso);
-      const { jy, jm, jd } = isoToJalaliObj(iso);
-      return `${PERSIAN_WEEKDAYS[d.getDay()]} ${toPersianDigits(jd)} ${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
-    }
-    function formatJalaliShort(iso) {
-      const d = isoToDateObj(iso);
-      const { jm, jd } = isoToJalaliObj(iso);
-      return `${PERSIAN_WEEKDAYS[d.getDay()]} ${toPersianDigits(jd)} ${JALALI_MONTH_NAMES[jm]}`;
-    }
-    function toPersianDigits(str) {
-      const map = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
-      return String(str).replace(/\d/g, d => map[Number(d)]);
-    }
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
-    }
-    function formatMinutesReadable(mins) {
-      const m = Math.max(0, Math.round(Number(mins) || 0));
-      if (m === 0) return '۰ دقیقه';
-      const h = Math.floor(m / 60);
-      const rem = m % 60;
-      if (h > 0 && rem > 0) return `${toPersianDigits(h)} ساعت و ${toPersianDigits(rem)} دقیقه`;
-      if (h > 0) return `${toPersianDigits(h)} ساعت`;
-      return `${toPersianDigits(rem)} دقیقه`;
-    }
-    function calcSleepDurationMinutes(sleepHHMM, wakeHHMM) {
-      if (!sleepHHMM || !wakeHHMM) return 0;
-      const [sh, sm] = sleepHHMM.split(':').map(Number);
-      const [wh, wm] = wakeHHMM.split(':').map(Number);
-      let start = sh * 60 + sm;
-      let end = wh * 60 + wm;
-      if (end <= start) end += 24 * 60;
-      return end - start;
-    }
-
-    // ==================== مدیریت حساب‌های کاربری (دانش‌آموز و مشاور) ====================
-    let accountsDB = { users: {} }; // username -> userObject
-    let globalConfig = { theme: 'dark', customCloudUrl: '' };
-    let currentUser = null;
-    let selectedCounselorStudentUsername = null;
-
-    function createDefaultStudentPlannerData() {
-      return {
-        dailyStudyGoalMinutes: 180,
-        lastUpdated: Date.now(),
-        geminiApiKey: '',
-        dailyLogs: {},
-        ideas: [
-          { id: 'id-1', text: 'ایده تیک‌تاک کوتاه از پشت صحنه ساخت موزیک', tag: 'محتوا', createdAtISO: getTodayISO() }
-        ],
-        countdowns: [
-          { id: 'cd-1', title: 'امتحانات دی ماه', targetDate: jalaliToISO(isoToJalaliObj(getTodayISO()).jy, 10, 15) }
-        ],
-        reminders: [
-          { id: 'rem-1', title: '💧 آب خوردن', type: 'interval', intervalHours: 2, exactTime: '', days: [0,1,2,3,4,5,6], enabled: true, lastTriggeredAt: 0 },
-          { id: 'rem-2', title: '🎬 ادیت ویدیو / تیک‌تاک', type: 'time', intervalHours: 2, exactTime: '19:00', days: [6,1,3], enabled: true, lastTriggeredAt: 0 }
-        ],
-        notifications: []
-      };
-    }
-
-    function loadAccountsAndConfig() {
-      try {
-        const rawCfg = localStorage.getItem(GLOBAL_CONFIG_KEY);
-        if (rawCfg) globalConfig = { ...globalConfig, ...JSON.parse(rawCfg) };
-      } catch (e) {}
-
-      try {
-        const rawDb = localStorage.getItem(ACCOUNTS_DB_KEY);
-        if (rawDb) {
-          const parsed = JSON.parse(rawDb);
-          if (parsed && parsed.users) accountsDB = parsed;
-        }
-      } catch (e) {}
-
-      document.documentElement.classList.toggle('dark', globalConfig.theme === 'dark');
-    }
-
-    function saveAccountsDB() {
-      localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(accountsDB));
-      syncAccountsWithCustomCloud('push');
-    }
-
-    function saveGlobalConfig() {
-      localStorage.setItem(GLOBAL_CONFIG_KEY, JSON.stringify(globalConfig));
-      document.documentElement.classList.toggle('dark', globalConfig.theme === 'dark');
-    }
-
-    // همگام‌سازی اختیاری با سرور ابری دلخواه بدون نیاز به VPN
-    async function syncAccountsWithCustomCloud(mode = 'pull') {
-      const baseUrl = (globalConfig.customCloudUrl || '').trim().replace(/\/+$/, '');
-      const badge = document.getElementById('syncStatusBadge');
-      if (!baseUrl) {
-        if (badge) badge.textContent = 'ذخیره محلی پایدار';
-        return;
-      }
-      try {
-        if (mode === 'push') {
-          const res = await fetch(`${baseUrl}/planner_accounts.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(accountsDB)
-          });
-          if (!res.ok) throw new Error('HTTP error');
-          if (badge) badge.textContent = 'همگام با سرور ابری ✓';
-        } else {
-          const res = await fetch(`${baseUrl}/planner_accounts.json`);
-          if (!res.ok) throw new Error('HTTP error');
-          const remote = await res.json();
-          if (remote && remote.users) {
-            Object.keys(remote.users).forEach(uname => {
-              if (!accountsDB.users[uname]) {
-                accountsDB.users[uname] = remote.users[uname];
-              } else {
-                const localU = accountsDB.users[uname];
-                const remoteU = remote.users[uname];
-                if (remoteU.role === 'student' && remoteU.plannerData && localU.plannerData) {
-                  const rTs = Number(remoteU.plannerData.lastUpdated || 0);
-                  const lTs = Number(localU.plannerData.lastUpdated || 0);
-                  if (rTs > lTs) {
-                    localU.plannerData.dailyLogs = mergeDailyLogs(remoteU.plannerData.dailyLogs, localU.plannerData.dailyLogs);
-                    localU.plannerData.ideas = mergeById(remoteU.plannerData.ideas, localU.plannerData.ideas);
-                    localU.plannerData.countdowns = mergeById(remoteU.plannerData.countdowns, localU.plannerData.countdowns);
-                    localU.plannerData.reminders = mergeById(remoteU.plannerData.reminders, localU.plannerData.reminders);
-                    localU.plannerData.lastUpdated = rTs;
-                  }
-                }
-              }
-            });
-            localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(accountsDB));
-          }
-          if (badge) badge.textContent = 'همگام با سرور ابری ✓';
-        }
-      } catch (e) {
-        if (badge) badge.textContent = 'ذخیره محلی (آفلاین)';
-      }
-    }
-
-    // مهاجرت خودکار داده‌های قبلی به اولین اکانت دانش‌آموزی که ساخته یا وارد می‌شود
-    function migrateLegacyDataIntoStudent(studentUser) {
-      let migrated = false;
-      LEGACY_KEYS.forEach(k => {
-        try {
-          const raw = localStorage.getItem(k);
-          if (!raw) return;
-          const old = JSON.parse(raw);
-          if (!old || typeof old !== 'object') return;
-          const pd = studentUser.plannerData;
-          if (old.dailyLogs) pd.dailyLogs = mergeDailyLogs(pd.dailyLogs, old.dailyLogs);
-          if (Array.isArray(old.ideas)) pd.ideas = mergeById(pd.ideas, old.ideas);
-          if (Array.isArray(old.countdowns)) pd.countdowns = mergeById(pd.countdowns, old.countdowns);
-          if (Array.isArray(old.reminders)) pd.reminders = mergeById(pd.reminders, old.reminders);
-          if (old.settings?.geminiApiKey && !pd.geminiApiKey) pd.geminiApiKey = old.settings.geminiApiKey;
-          if (old.dailyStudyGoalMinutes) pd.dailyStudyGoalMinutes = Number(old.dailyStudyGoalMinutes);
-          localStorage.removeItem(k);
-          migrated = true;
-        } catch (e) {}
-      });
-      if (migrated) saveAccountsDB();
-      return migrated;
-    }
-
-    function showMainView(viewName) {
-      ['view-landing', 'view-auth', 'view-counselor', 'view-student'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      document.getElementById(`view-${viewName}`).classList.remove('hidden');
-    }
-
-    function openAuthScreen(mode = 'login') {
-      showMainView('auth');
-      document.getElementById('authCustomCloudUrlInput').value = globalConfig.customCloudUrl || '';
-      const isLogin = mode === 'login';
-      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
-      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
-      document.getElementById('authTabLoginBtn').className = isLogin
-        ? 'py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white cursor-pointer'
-        : 'py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-300 cursor-pointer';
-      document.getElementById('authTabRegisterBtn').className = !isLogin
-        ? 'py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white cursor-pointer'
-        : 'py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-300 cursor-pointer';
-    }
-
-    function enterAuthenticatedSession(user) {
-      currentUser = user;
-      localStorage.setItem(SESSION_KEY, user.username);
-
-      if (user.role === 'counselor') {
-        showMainView('counselor');
-        document.getElementById('counselorNameBadge').textContent = `مشاور: ${user.fullName}`;
-        document.getElementById('counselorHeaderDate').textContent = formatJalaliFull(getTodayISO());
-        renderCounselorDashboard();
-      } else {
-        if (!user.plannerData) user.plannerData = createDefaultStudentPlannerData();
-        const recovered = migrateLegacyDataIntoStudent(user);
-        showMainView('student');
-        document.getElementById('studentWelcomeTitle').textContent = `پلنر ${user.fullName}`;
-        document.getElementById('studentShareCodeDisplay').textContent = user.shareCode || `STU-${user.username}`;
-        ensureDayEntry(getTodayISO());
-        ensureDayEntry(selectedDateISO);
-        renderAllStudent();
-        if (recovered) {
-          showToast('لاگ‌ها و داده‌های قبلی شما به حساب کاربری منتقل شدند ✓', 'success');
-        }
-      }
-    }
-
-    function logoutUser() {
-      currentUser = null;
-      localStorage.removeItem(SESSION_KEY);
-      showMainView('landing');
-    }
-
-    // ==================== توابع کمکی ادغام و اعلان ====================
-    function mergeById(primaryArr = [], secondaryArr = []) {
-      const map = new Map();
-      (Array.isArray(primaryArr) ? primaryArr : []).forEach(item => { if (item && item.id) map.set(item.id, item); });
-      (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(item => { if (item && item.id && !map.has(item.id)) map.set(item.id, item); });
-      return Array.from(map.values());
-    }
-
-    function mergeDailyLogs(targetLogs = {}, sourceLogs = {}) {
-      const result = { ...targetLogs };
-      Object.keys(sourceLogs || {}).forEach(dateKey => {
-        const src = sourceLogs[dateKey];
-        if (!src || typeof src !== 'object') return;
-        if (!result[dateKey]) {
-          result[dateKey] = {
-            school: src.school ?? null,
-            sleepTime: src.sleepTime || '',
-            wakeTime: src.wakeTime || '',
-            sleepMinutes: Number(src.sleepMinutes) || 0,
-            studyMinutes: Number(src.studyMinutes) || 0,
-            studySessions: Array.isArray(src.studySessions) ? src.studySessions : [],
-            freeHours: Number(src.freeHours) || 0,
-            tasks: Array.isArray(src.tasks) ? src.tasks : []
-          };
-        } else {
-          const tgt = result[dateKey];
-          if (tgt.school === null && src.school !== null && src.school !== undefined) tgt.school = src.school;
-          if (!tgt.sleepTime && src.sleepTime) tgt.sleepTime = src.sleepTime;
-          if (!tgt.wakeTime && src.wakeTime) tgt.wakeTime = src.wakeTime;
-          if (!tgt.sleepMinutes && src.sleepMinutes) tgt.sleepMinutes = Number(src.sleepMinutes);
-          if (!tgt.freeHours && src.freeHours) tgt.freeHours = Number(src.freeHours);
-          tgt.tasks = mergeById(tgt.tasks, src.tasks);
-          tgt.studySessions = mergeById(tgt.studySessions, src.studySessions);
-          if (tgt.studySessions.length > 0) {
-            tgt.studyMinutes = tgt.studySessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
-          } else {
-            tgt.studyMinutes = Math.max(Number(tgt.studyMinutes) || 0, Number(src.studyMinutes) || 0);
-          }
-        }
-      });
-      return result;
-    }
-
-    function showToast(msg, type = 'info') {
-      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-indigo-600 text-white' };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl text-xs font-bold shadow-xl ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      document.getElementById('toastContainer').appendChild(el);
-      setTimeout(() => el.remove(), 3000);
-    }
-
-    function playChimeSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = ctx.currentTime;
-        [523.25, 659.25, 783.99].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.14 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.14);
-          osc.stop(now + idx * 0.14 + 0.48);
-        });
-      } catch (e) {}
-    }
-
-    // ==================== منطق پنل مشاور (فقط مشاهده لاگ دانش‌آموزان) ====================
-    function renderCounselorDashboard() {
-      if (!currentUser || currentUser.role !== 'counselor') return;
-      if (!Array.isArray(currentUser.linkedStudents)) currentUser.linkedStudents = [];
-
-      const listEl = document.getElementById('counselorStudentsList');
-      listEl.innerHTML = '';
-
-      if (currentUser.linkedStudents.length === 0) {
-        listEl.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">هنوز دانش‌آموزی متصل نشده است. کد اتصال دانش‌آموز را در کادر بالا وارد کنید.</p>';
-        document.getElementById('counselorStudentLogView').innerHTML = '<p class="text-xs text-slate-400 text-center py-10">دانش‌آموزی برای نمایش لاگ وجود ندارد.</p>';
-        return;
-      }
-
-      if (!selectedCounselorStudentUsername || !currentUser.linkedStudents.includes(selectedCounselorStudentUsername)) {
-        selectedCounselorStudentUsername = currentUser.linkedStudents[0];
-      }
-
-      currentUser.linkedStudents.forEach(stuUsername => {
-        const stuObj = accountsDB.users[stuUsername];
-        const isSelected = stuUsername === selectedCounselorStudentUsername;
-        const li = document.createElement('li');
-        li.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 cursor-pointer transition-all ${
-          isSelected
-            ? 'bg-emerald-500/15 border-emerald-500/50 font-extrabold'
-            : 'bg-slate-100/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
-        }`;
-        li.innerHTML = `
-          <div class="min-w-0 flex-1">
-            <p class="text-xs sm:text-sm truncate">${stuObj ? escapeHtml(stuObj.fullName) : escapeHtml(stuUsername)}</p>
-            <p class="text-[10px] text-slate-400" dir="ltr">${stuObj ? stuObj.shareCode : stuUsername}</p>
-          </div>
-          <button type="button" data-remove-stu="${stuUsername}" class="text-xs text-slate-400 hover:text-rose-400 px-1.5 cursor-pointer" title="حذف از لیست">✕</button>
-        `;
-        li.addEventListener('click', e => {
-          if (e.target.closest('[data-remove-stu]')) return;
-          selectedCounselorStudentUsername = stuUsername;
-          renderCounselorDashboard();
-        });
-        listEl.appendChild(li);
-      });
-
-      renderSelectedStudentLogForCounselor(selectedCounselorStudentUsername);
-    }
-
-    function renderSelectedStudentLogForCounselor(stuUsername) {
-      const container = document.getElementById('counselorStudentLogView');
-      const stu = accountsDB.users[stuUsername];
-      if (!stu || stu.role !== 'student' || !stu.plannerData) {
-        container.innerHTML = '<p class="text-xs text-rose-400 text-center py-8">اطلاعات این دانش‌آموز در این مرورگر یا سرور متصل یافت نشد.</p>';
-        return;
-      }
-
-      const pd = stu.plannerData;
-      const todayISO = getTodayISO();
-      const todayLog = pd.dailyLogs?.[todayISO] || { studyMinutes: 0, studySessions: [], sleepMinutes: 0, sleepTime: '', wakeTime: '', school: null, tasks: [] };
-
-      const totalStudyToday = Number(todayLog.studyMinutes || 0);
-      const goalStudy = Number(pd.dailyStudyGoalMinutes || 180);
-      const totalTestsToday = (todayLog.studySessions || []).reduce((acc, s) => acc + (Number(s.testCount) || 0), 0);
-      const tasksTotal = (todayLog.tasks || []).length;
-      const tasksDone = (todayLog.tasks || []).filter(t => t.completed).length;
-
-      // جمع مطالعه ۷ روز اخیر
-      let last7DaysStudy = 0;
-      for (let i = 0; i < 7; i++) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const iso = dateObjToISO(d);
-        last7DaysStudy += Number(pd.dailyLogs?.[iso]?.studyMinutes || 0);
-      }
-
-      // لیست روزهای ثبت‌شده اخیر (مرتب از جدید به قدیم)
-      const recentDates = Object.keys(pd.dailyLogs || {}).sort().reverse().slice(0, 14);
-
-      container.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-slate-800">
-          <div>
-            <h3 class="text-base sm:text-lg font-black text-emerald-400">گزارش عملکرد: ${escapeHtml(stu.fullName)}</h3>
-            <p class="text-xs text-slate-400">نمای فقط‌خواندنی برای مشاور — ${formatJalaliFull(todayISO)}</p>
-          </div>
-          <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-400" dir="ltr">${stu.shareCode}</span>
-        </div>
-
-        <!-- کارت‌های خلاصه عملکرد امروز و هفته -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
-            <p class="text-[11px] text-slate-400">مطالعه امروز</p>
-            <p class="text-sm sm:text-base font-black text-emerald-400 mt-1">${formatMinutesReadable(totalStudyToday)}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">هدف: ${toPersianDigits(goalStudy)} د</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
-            <p class="text-[11px] text-slate-400">تست‌های امروز</p>
-            <p class="text-sm sm:text-base font-black text-amber-400 mt-1">${toPersianDigits(totalTestsToday)} تست</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">جمع ۷ روز: ${formatMinutesReadable(last7DaysStudy)}</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30">
-            <p class="text-[11px] text-slate-400">خواب و مدرسه امروز</p>
-            <p class="text-xs sm:text-sm font-black text-indigo-300 mt-1">${todayLog.sleepMinutes ? formatMinutesReadable(todayLog.sleepMinutes) : 'خواب نامشخص'}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">مدرسه: ${todayLog.school === true ? 'رفت ✅' : (todayLog.school === false ? 'نرفت ❌' : 'ثبت نشده')}</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <p class="text-[11px] text-slate-400">تسک‌های روزانه</p>
-            <p class="text-sm sm:text-base font-black mt-1">${toPersianDigits(tasksDone)} از ${toPersianDigits(tasksTotal)}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">تکمیل‌شده امروز</p>
-          </div>
-        </div>
-
-        <!-- ریز پارت‌های مطالعه امروز دانش‌آموز -->
-        <div class="space-y-2">
-          <h4 class="text-xs sm:text-sm font-extrabold">📚 ریز پارت‌های درسی ثبت‌شده امروز:</h4>
-          ${(todayLog.studySessions && todayLog.studySessions.length > 0) ? `
-            <ul class="space-y-2">
-              ${todayLog.studySessions.map(s => `
-                <li class="p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div class="flex items-center gap-2">
-                    <span class="font-extrabold text-emerald-400">${escapeHtml(s.subjectName)}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 text-[10px]">${escapeHtml(s.studyType)}</span>
-                    ${s.topic ? `<span class="text-slate-400">— ${escapeHtml(s.topic)}</span>` : ''}
-                  </div>
-                  <div class="font-bold">
-                    <span>${formatMinutesReadable(s.minutes)}</span>
-                    ${s.testCount ? `<span class="text-amber-400 mr-2">(${toPersianDigits(s.testCount)} تست)</span>` : ''}
-                  </div>
-                </li>
-              `).join('')}
-            </ul>
-          ` : '<p class="text-xs text-slate-400">امروز پارت درسی ثبت نشده است.</p>'}
-        </div>
-
-        <!-- جدول تاریخچه روزهای اخیر -->
-        <div class="space-y-2">
-          <h4 class="text-xs sm:text-sm font-extrabold">📅 لاگ روزهای اخیر دانش‌آموز:</h4>
-          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
-            <table class="w-full text-right text-xs">
-              <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-400 text-[11px]">
-                <tr>
-                  <th class="py-2 px-3">تاریخ شمسی</th>
-                  <th class="py-2 px-3">جمع مطالعه</th>
-                  <th class="py-2 px-3">تعداد تست</th>
-                  <th class="py-2 px-3">خواب</th>
-                  <th class="py-2 px-3">مدرسه</th>
-                  <th class="py-2 px-3">کارها</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200/40 dark:divide-slate-800">
-                ${recentDates.map(iso => {
-                  const lg = pd.dailyLogs[iso] || {};
-                  const tests = (lg.studySessions || []).reduce((a, b) => a + (Number(b.testCount) || 0), 0);
-                  const tAll = (lg.tasks || []).length;
-                  const tOk = (lg.tasks || []).filter(t => t.completed).length;
-                  return `
-                    <tr>
-                      <td class="py-2 px-3 whitespace-nowrap font-bold">${formatJalaliShort(iso)}</td>
-                      <td class="py-2 px-3 whitespace-nowrap text-emerald-400 font-bold">${formatMinutesReadable(lg.studyMinutes || 0)}</td>
-                      <td class="py-2 px-3 whitespace-nowrap text-amber-400">${tests ? toPersianDigits(tests) : '—'}</td>
-                      <td class="py-2 px-3 whitespace-nowrap">${lg.sleepMinutes ? formatMinutesReadable(lg.sleepMinutes) : '—'}</td>
-                      <td class="py-2 px-3 whitespace-nowrap">${lg.school === true ? '✅' : (lg.school === false ? '❌' : '—')}</td>
-                      <td class="py-2 px-3 whitespace-nowrap">${tAll ? `${toPersianDigits(tOk)}/${toPersianDigits(tAll)}` : '—'}</td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    // ==================== منطق پلنر دانش‌آموز ====================
-    let selectedDateISO = getTodayISO();
-    let calDrawerYM = (() => {
-      const j = isoToJalaliObj(getTodayISO());
-      return { jy: j.jy, jm: j.jm };
-    })();
-    let studentUiState = { activeTab: 'dashboard', catFilter: 'all', focusTaskId: null };
-    let pendingAiPreview = null;
-
-    function getStudentData() {
-      if (!currentUser || currentUser.role !== 'student') return createDefaultStudentPlannerData();
-      if (!currentUser.plannerData) currentUser.plannerData = createDefaultStudentPlannerData();
-      return currentUser.plannerData;
-    }
-
-    function saveStudentState() {
-      if (!currentUser || currentUser.role !== 'student') return;
-      currentUser.plannerData.lastUpdated = Date.now();
-      accountsDB.users[currentUser.username] = currentUser;
-      saveAccountsDB();
-    }
-
-    function ensureDayEntry(dateStr = selectedDateISO) {
-      const pd = getStudentData();
-      if (!pd.dailyLogs[dateStr]) {
-        pd.dailyLogs[dateStr] = {
-          school: null, sleepTime: '', wakeTime: '', sleepMinutes: 0,
-          studyMinutes: 0, studySessions: [], freeHours: 0, tasks: []
-        };
-      }
-      if (!Array.isArray(pd.dailyLogs[dateStr].tasks)) pd.dailyLogs[dateStr].tasks = [];
-      if (!Array.isArray(pd.dailyLogs[dateStr].studySessions)) pd.dailyLogs[dateStr].studySessions = [];
-      return pd.dailyLogs[dateStr];
-    }
-
-    function recalcDayStudyMinutes(dayEntry) {
-      if (Array.isArray(dayEntry.studySessions) && dayEntry.studySessions.length > 0) {
-        dayEntry.studyMinutes = dayEntry.studySessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
-      } else {
-        dayEntry.studyMinutes = 0;
-      }
-    }
-
-    function pushNotification(title, playAudio = true) {
-      if (!currentUser || currentUser.role !== 'student') return;
-      const pd = getStudentData();
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      pd.notifications.unshift({
-        id: `nt-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
-        title, time: timeStr, jalaliDate: formatJalaliShort(getTodayISO()), read: false
-      });
-      if (pd.notifications.length > 40) pd.notifications.length = 40;
-
-      document.getElementById('liveReminderText').textContent = title;
-      document.getElementById('liveReminderBanner').classList.remove('hidden');
-      if (playAudio) playChimeSound();
-      saveStudentState();
-      renderNotifications();
-    }
-
-    function updateClockAndCheckReminders() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      const clockEl = document.getElementById('liveClockHeader');
-      const dateEl = document.getElementById('headerJalaliDate');
-      if (clockEl) clockEl.textContent = toPersianDigits(`${hh}:${mm}:${ss}`);
-      if (dateEl) dateEl.textContent = formatJalaliFull(getTodayISO());
-
-      if (!currentUser || currentUser.role !== 'student') return;
-      const pd = getStudentData();
-      if (now.getSeconds() === 0 || now.getSeconds() === 30) {
-        const dayOfWeek = now.getDay();
-        const currentHHMM = `${hh}:${mm}`;
-        const nowMs = Date.now();
-        (pd.reminders || []).forEach(rem => {
-          if (!rem.enabled || !Array.isArray(rem.days) || !rem.days.includes(dayOfWeek)) return;
-          if (rem.type === 'time') {
-            if (rem.exactTime === currentHHMM && (nowMs - (rem.lastTriggeredAt || 0) > 65000)) {
-              rem.lastTriggeredAt = nowMs;
-              pushNotification(rem.title, true);
-            }
-          } else if (rem.type === 'interval') {
-            const intervalMs = (Number(rem.intervalHours) || 2) * 3600 * 1000;
-            if (!rem.lastTriggeredAt) rem.lastTriggeredAt = nowMs;
-            else if (nowMs - rem.lastTriggeredAt >= intervalMs) {
-              rem.lastTriggeredAt = nowMs;
-              pushNotification(rem.title, true);
-            }
-          }
-        });
-      }
-    }
-
-    function selectPlannerDate(iso) {
-      selectedDateISO = iso;
-      ensureDayEntry(selectedDateISO);
-      const j = isoToJalaliObj(iso);
-      calDrawerYM = { jy: j.jy, jm: j.jm };
-      studentUiState.focusTaskId = null;
-      renderAllStudent();
-    }
-
-    function renderDaySwitcherAndCalDrawer() {
-      const pd = getStudentData();
-      const isToday = selectedDateISO === getTodayISO();
-      const label = formatJalaliFull(selectedDateISO);
-      document.getElementById('selectedDayBannerLabel').textContent = isToday ? `امروز — ${label}` : `در حال ویرایش: ${label}`;
-      document.getElementById('tasksTabDateTitle').textContent = isToday ? 'امروز' : label;
-      document.getElementById('studyTabDateLabel').textContent = isToday ? 'امروز' : label;
-
-      const { jy, jm } = calDrawerYM;
-      document.getElementById('calDrawerMonthTitle').textContent = `${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
-      const grid = document.getElementById('calDrawerDaysGrid');
-      grid.innerHTML = '';
-
-      const firstDayISO = jalaliToISO(jy, jm, 1);
-      const firstDayObj = isoToDateObj(firstDayISO);
-      const startOffset = (firstDayObj.getDay() + 1) % 7;
-      for (let i = 0; i < startOffset; i++) grid.appendChild(document.createElement('div'));
-
-      const daysCount = getJalaliMonthDays(jy, jm);
-      const todayISO = getTodayISO();
-      for (let d = 1; d <= daysCount; d++) {
-        const dISO = jalaliToISO(jy, jm, d);
-        const entry = pd.dailyLogs[dISO];
-        const hasActivity = entry && ((entry.tasks && entry.tasks.length > 0) || entry.school !== null || entry.studyMinutes > 0 || entry.sleepMinutes > 0);
-        const isSelected = dISO === selectedDateISO;
-        const isCurrentToday = dISO === todayISO;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `py-1.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center cursor-pointer transition-all ${
-          isSelected
-            ? 'bg-indigo-600 text-white shadow-md'
-            : (isCurrentToday ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'hover:bg-slate-100 dark:hover:bg-slate-800')
-        }`;
-        btn.innerHTML = `
-          <span>${toPersianDigits(d)}</span>
-          <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${hasActivity ? (isSelected ? 'bg-white' : 'bg-emerald-400') : 'bg-transparent'}"></span>
-        `;
-        btn.addEventListener('click', () => selectPlannerDate(dISO));
-        grid.appendChild(btn);
-      }
-    }
-
-    let focusSeconds = 25 * 60;
-    let focusInterval = null;
-    function renderFocusTimer() {
-      const m = String(Math.floor(focusSeconds / 60)).padStart(2, '0');
-      const s = String(focusSeconds % 60).padStart(2, '0');
-      document.getElementById('focusTimerDisplay').textContent = toPersianDigits(`${m}:${s}`);
-    }
-
-    let studySeconds = 0;
-    let studyInterval = null;
-    function renderStudyStopwatch() {
-      const h = String(Math.floor(studySeconds / 3600)).padStart(2, '0');
-      const m = String(Math.floor((studySeconds % 3600) / 60)).padStart(2, '0');
-      const s = String(studySeconds % 60).padStart(2, '0');
-      document.getElementById('studyStopwatchDisplay').textContent = toPersianDigits(`${h}:${m}:${s}`);
-    }
-
-    function populateSubjectDropdowns() {
-      ['dashStudySubjectSelect', 'swSubjectSelect', 'fullStudySubjectSelect'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const prev = el.value;
-        el.innerHTML = '';
-        GRADE12_MATH_SUBJECTS.forEach(sub => {
-          const opt = document.createElement('option');
-          opt.value = sub.id;
-          opt.textContent = `${sub.icon} ${sub.name}`;
-          el.appendChild(opt);
-        });
-        if (prev) el.value = prev;
-      });
-    }
-
-    function renderNowFocus() {
-      const box = document.getElementById('currentFocusContent');
-      const dayEntry = ensureDayEntry(selectedDateISO);
-      const pending = dayEntry.tasks.filter(t => !t.completed);
-      if (pending.length === 0) {
-        box.innerHTML = '<p class="text-xs sm:text-sm font-bold text-emerald-400">همه کارهای این روز انجام شد یا کاری ثبت نشده است.</p>';
-        return;
-      }
-      let task = pending.find(t => t.id === studentUiState.focusTaskId) || pending[0];
-      studentUiState.focusTaskId = task.id;
-      const cat = CATEGORIES[task.category] || CATEGORIES.general;
-
-      box.innerHTML = `
-        <div class="flex flex-wrap items-center gap-2 mb-1.5">
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cat.badge}">${cat.label}</span>
-          ${task.estMinutes ? `<span class="text-xs text-slate-400">~${toPersianDigits(task.estMinutes)} دقیقه</span>` : ''}
-        </div>
-        <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white mb-2.5">${escapeHtml(task.title)}</h3>
-        <button type="button" onclick="completeTaskById('${task.id}')"
-          class="px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg cursor-pointer">
-          ✓ انجام شد!
-        </button>
-      `;
-    }
-
-    window.completeTaskById = function(id) {
-      const dayEntry = ensureDayEntry(selectedDateISO);
-      const t = dayEntry.tasks.find(x => x.id === id);
-      if (!t) return;
-      t.completed = true;
-      if (studentUiState.focusTaskId === id) studentUiState.focusTaskId = null;
-      saveStudentState();
-      renderAllStudent();
-      showToast('انجام شد 👏', 'success');
-    };
-
-    function renderSchoolCard() {
-      const pd = getStudentData();
-      const log = ensureDayEntry(selectedDateISO);
-      const badge = document.getElementById('schoolTodayBadge');
-
-      if (log.school === true) {
-        badge.textContent = 'می‌رم ✓';
-        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
-      } else if (log.school === false) {
-        badge.textContent = 'نمی‌رم';
-        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400';
-      } else {
-        badge.textContent = 'نامشخص';
-        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400';
-      }
-
-      const strip = document.getElementById('schoolWeekStrip');
-      strip.innerHTML = '';
-      const baseDate = isoToDateObj(selectedDateISO);
-      const diffToSaturday = (baseDate.getDay() + 1) % 7;
-      const saturday = new Date(baseDate);
-      saturday.setDate(baseDate.getDate() - diffToSaturday);
-
-      const weekLabels = ['ش', '۱ش', '۲ش', '۳ش', '۴ش', '۵ش', 'ج'];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(saturday);
-        d.setDate(saturday.getDate() + i);
-        const iso = dateObjToISO(d);
-        const dLog = pd.dailyLogs[iso] || { school: null };
-        const isSel = iso === selectedDateISO;
-
-        let statusIcon = '—';
-        let cellStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-400';
-        if (dLog.school === true) {
-          statusIcon = '✓';
-          cellStyle = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
-        } else if (dLog.school === false) {
-          statusIcon = '✕';
-          cellStyle = 'bg-amber-500/20 text-amber-400 border border-amber-500/40';
-        }
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `p-1 rounded-xl flex flex-col items-center text-[10px] font-bold cursor-pointer ${cellStyle} ${isSel ? 'ring-2 ring-indigo-500' : ''}`;
-        btn.innerHTML = `<span>${weekLabels[i]}</span><span class="text-xs font-black">${statusIcon}</span>`;
-        btn.addEventListener('click', () => {
-          const targetLog = ensureDayEntry(iso);
-          targetLog.school = targetLog.school === null ? true : (targetLog.school === true ? false : null);
-          saveStudentState();
-          renderSchoolCard();
-          renderCalendarView();
-        });
-        strip.appendChild(btn);
-      }
-    }
-
-    function renderDailyMetricsAndStudy() {
-      const pd = getStudentData();
-      const log = ensureDayEntry(selectedDateISO);
-      const sleepBadge = document.getElementById('todaySleepDurationBadge');
-      const sleepSummary = document.getElementById('sleepSummaryLine');
-
-      document.getElementById('manualSleepTime').value = log.sleepTime || '';
-      document.getElementById('manualWakeTime').value = log.wakeTime || '';
-
-      if (log.sleepTime && log.wakeTime) {
-        const mins = calcSleepDurationMinutes(log.sleepTime, log.wakeTime);
-        log.sleepMinutes = mins;
-        sleepBadge.textContent = formatMinutesReadable(mins);
-        sleepSummary.textContent = `از ${toPersianDigits(log.sleepTime)} تا ${toPersianDigits(log.wakeTime)} (${formatMinutesReadable(mins)})`;
-      } else if (log.sleepTime) {
-        sleepBadge.textContent = 'در حال خواب...';
-        sleepSummary.textContent = `ساعت خواب: ${toPersianDigits(log.sleepTime)}`;
-      } else {
-        sleepBadge.textContent = 'ثبت نشده';
-        sleepSummary.textContent = 'هنوز ثبت نشده است.';
-      }
-
-      document.getElementById('freeTimeHoursInput').value = log.freeHours || '';
-
-      const totalMins = Number(log.studyMinutes) || 0;
-      const goalMins = Number(pd.dailyStudyGoalMinutes) || 180;
-      const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
-
-      document.getElementById('dashStudyProgressText').textContent = formatMinutesReadable(totalMins);
-      document.getElementById('dashStudyGoalText').textContent = `هدف: ${toPersianDigits(goalMins)} د (${toPersianDigits(pct)}٪)`;
-      document.getElementById('dashStudyProgressBar').style.width = `${pct}%`;
-
-      document.getElementById('studyTabTotalBadge').textContent = formatMinutesReadable(totalMins);
-      document.getElementById('studyProgressPercentLabel').textContent = `${toPersianDigits(pct)}٪ از هدف روزانه`;
-      document.getElementById('studyGoalMinutesLabel').textContent = `هدف روزانه: ${formatMinutesReadable(goalMins)}`;
-      document.getElementById('studyMainProgressBar').style.width = `${pct}%`;
-      document.getElementById('dailyStudyGoalInput').value = goalMins;
-
-      const sessionsUl = document.getElementById('studySessionsListContainer');
-      sessionsUl.innerHTML = '';
-      if (!log.studySessions || log.studySessions.length === 0) {
-        sessionsUl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">هنوز پارت درسی برای این روز ثبت نشده است.</p>';
-      } else {
-        log.studySessions.forEach(ses => {
-          const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === ses.subjectId) || { name: ses.subjectName || 'درس', icon: '📚' };
-          const li = document.createElement('li');
-          li.className = 'p-3 rounded-2xl bg-slate-100/75 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-3';
-          li.innerHTML = `
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs sm:text-sm font-extrabold text-emerald-400">${sub.icon} ${sub.name}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300">${escapeHtml(ses.studyType || 'مطالعه')}</span>
-                <span class="text-xs font-black text-slate-200">${formatMinutesReadable(ses.minutes)}</span>
-                ${ses.testCount ? `<span class="text-[11px] font-bold text-amber-400">(${toPersianDigits(ses.testCount)} تست)</span>` : ''}
-              </div>
-              ${ses.topic ? `<p class="text-xs text-slate-400 truncate">${escapeHtml(ses.topic)}</p>` : ''}
-            </div>
-            <button type="button" data-del-study-ses="${ses.id}" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1 cursor-pointer">✕</button>
-          `;
-          sessionsUl.appendChild(li);
-        });
-      }
-
-      const subGrid = document.getElementById('subjectsBreakdownGrid');
-      subGrid.innerHTML = '';
-      GRADE12_MATH_SUBJECTS.forEach(sub => {
-        const subSessions = (log.studySessions || []).filter(s => s.subjectId === sub.id);
-        const subMins = subSessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
-        const subTests = subSessions.reduce((acc, s) => acc + (Number(s.testCount) || 0), 0);
-
-        const card = document.createElement('div');
-        card.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 ${
-          subMins > 0
-            ? 'bg-emerald-500/10 border-emerald-500/35'
-            : 'bg-slate-100/50 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-800'
-        }`;
-        card.innerHTML = `
-          <div>
-            <p class="text-xs font-extrabold">${sub.icon} ${sub.name}</p>
-            ${subTests > 0 ? `<p class="text-[10px] text-amber-400 mt-0.5">${toPersianDigits(subTests)} تست</p>` : ''}
-          </div>
-          <span class="text-xs font-black ${subMins > 0 ? 'text-emerald-400' : 'text-slate-500'}">
-            ${subMins > 0 ? formatMinutesReadable(subMins) : '۰ د'}
-          </span>
-        `;
-        subGrid.appendChild(card);
-      });
-    }
-
-    function renderTasks() {
-      const dayEntry = ensureDayEntry(selectedDateISO);
-      const tasks = dayEntry.tasks;
-
-      const dashUl = document.getElementById('dashTasksPreviewList');
-      dashUl.innerHTML = '';
-      if (tasks.length === 0) {
-        dashUl.innerHTML = '<p class="text-xs text-slate-400 py-3 text-center">کاری برای این روز ثبت نشده است.</p>';
-      } else {
-        tasks.slice(0, 5).forEach(task => {
-          const cat = CATEGORIES[task.category] || CATEGORIES.general;
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 text-xs';
-          li.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <button type="button" data-toggle-task="${task.id}"
-                class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 cursor-pointer ${
-                  task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400'
-                }">${task.completed ? '✓' : ''}</button>
-              <span class="truncate font-bold ${task.completed ? 'task-done-text' : ''}">${escapeHtml(task.title)}</span>
-            </div>
-            <span class="text-[10px] px-2 py-0.5 rounded-full ${cat.badge} shrink-0">${cat.label}</span>
-          `;
-          dashUl.appendChild(li);
-        });
-      }
-
-      const ul = document.getElementById('taskListContainer');
-      ul.innerHTML = '';
-      const total = tasks.length;
-      const done = tasks.filter(t => t.completed).length;
-      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-      document.getElementById('todayProgressBadge').textContent = `${toPersianDigits(pct)}٪`;
-
-      const filtered = tasks.filter(t => studentUiState.catFilter === 'all' || t.category === studentUiState.catFilter);
-      if (filtered.length === 0) {
-        ul.innerHTML = '<p class="text-center py-6 text-xs text-slate-400">کاری در این دسته ثبت نشده است.</p>';
-        return;
-      }
-
-      filtered.forEach(task => {
-        const cat = CATEGORIES[task.category] || CATEGORIES.general;
-        const li = document.createElement('li');
-        li.className = `flex items-center justify-between gap-3 p-3 rounded-2xl border ${
-          task.completed
-            ? 'bg-slate-100/50 dark:bg-slate-800/30 border-slate-200/40 dark:border-slate-800/50'
-            : 'bg-white dark:bg-slate-800/75 border-slate-200/80 dark:border-slate-700/70'
-        }`;
-        li.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <button type="button" data-toggle-task="${task.id}"
-              class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 cursor-pointer ${
-                task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
-              }">${task.completed ? '✓' : ''}</button>
-            <div class="min-w-0 flex-1">
-              <p class="text-xs sm:text-sm font-bold truncate ${task.completed ? 'task-done-text' : ''}">${escapeHtml(task.title)}</p>
-              <div class="flex items-center gap-2 mt-1">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cat.badge}">${cat.label}</span>
-                ${task.estMinutes ? `<span class="text-[10px] text-slate-400">~${toPersianDigits(task.estMinutes)} د</span>` : ''}
-              </div>
-            </div>
-          </div>
-          <button type="button" data-del-task="${task.id}" class="text-slate-400 hover:text-rose-400 text-xs px-2 py-1 cursor-pointer">✕</button>
-        `;
-        ul.appendChild(li);
-      });
-    }
-
-    function renderIdeas() {
-      const pd = getStudentData();
-      const dashUl = document.getElementById('dashIdeasPreviewList');
-      dashUl.innerHTML = '';
-      if (pd.ideas.length === 0) {
-        dashUl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">ایده‌ای ثبت نشده.</p>';
-      } else {
-        pd.ideas.slice(0, 4).forEach(idea => {
-          const li = document.createElement('li');
-          li.className = 'p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-medium truncate';
-          li.textContent = `💡 ${idea.text}`;
-          dashUl.appendChild(li);
-        });
-      }
-
-      const ul = document.getElementById('ideaListContainer');
-      ul.innerHTML = '';
-      if (pd.ideas.length === 0) {
-        ul.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 col-span-full">هنوز ایده‌ای در بانک ایده‌ها ذخیره نشده است.</p>';
-        return;
-      }
-      pd.ideas.forEach(idea => {
-        const jDate = idea.createdAtISO ? formatJalaliShort(idea.createdAtISO) : '';
-        const li = document.createElement('li');
-        li.className = 'p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start justify-between gap-2';
-        li.innerHTML = `
-          <div class="space-y-1">
-            <p class="text-xs sm:text-sm leading-6 font-bold">${escapeHtml(idea.text)}</p>
-            <div class="flex items-center gap-2 text-[10px] text-slate-400">
-              ${idea.tag ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">${escapeHtml(idea.tag)}</span>` : ''}
-              ${jDate ? `<span>${jDate}</span>` : ''}
-            </div>
-          </div>
-          <button type="button" data-del-idea="${idea.id}" class="text-xs text-slate-400 hover:text-rose-400 px-1.5 py-0.5 cursor-pointer">✕</button>
-        `;
-        ul.appendChild(li);
-      });
-    }
-
-    function initJalaliCountdownSelects() {
-      const ySel = document.getElementById('cdJalaliYear');
-      const mSel = document.getElementById('cdJalaliMonth');
-      const dSel = document.getElementById('cdJalaliDay');
-      const nowJ = isoToJalaliObj(getTodayISO());
-
-      ySel.innerHTML = '';
-      for (let y = nowJ.jy; y <= nowJ.jy + 3; y++) {
-        const opt = document.createElement('option');
-        opt.value = y;
-        opt.textContent = toPersianDigits(y);
-        ySel.appendChild(opt);
-      }
-
-      mSel.innerHTML = '';
-      for (let m = 1; m <= 12; m++) {
-        const opt = document.createElement('option');
-        opt.value = m;
-        opt.textContent = JALALI_MONTH_NAMES[m];
-        if (m === nowJ.jm) opt.selected = true;
-        mSel.appendChild(opt);
-      }
-
-      function populateDays() {
-        const days = getJalaliMonthDays(Number(ySel.value), Number(mSel.value));
-        const prev = Number(dSel.value) || nowJ.jd;
-        dSel.innerHTML = '';
-        for (let d = 1; d <= days; d++) {
-          const opt = document.createElement('option');
-          opt.value = d;
-          opt.textContent = toPersianDigits(d);
-          if (d === Math.min(prev, days)) opt.selected = true;
-          dSel.appendChild(opt);
-        }
-      }
-      ySel.addEventListener('change', populateDays);
-      mSel.addEventListener('change', populateDays);
-      populateDays();
-    }
-
-    function renderCountdowns() {
-      const pd = getStudentData();
-      const today = isoToDateObj(getTodayISO());
-
-      const dashCd = document.getElementById('dashCountdownsPreview');
-      dashCd.innerHTML = '';
-      if (pd.countdowns.length === 0) {
-        dashCd.innerHTML = '<p class="text-[11px] text-slate-400">روزشماری نیست.</p>';
-      } else {
-        pd.countdowns.slice(0, 2).forEach(cd => {
-          const diff = Math.ceil((isoToDateObj(cd.targetDate) - today) / (1000 * 60 * 60 * 24));
-          const div = document.createElement('div');
-          div.className = 'flex items-center justify-between text-xs p-2 rounded-xl bg-indigo-500/10';
-          div.innerHTML = `<span class="font-bold truncate">${escapeHtml(cd.title)}</span><span class="font-black text-indigo-400 shrink-0">${diff >= 0 ? toPersianDigits(diff) + ' روز' : 'گذشت'}</span>`;
-          dashCd.appendChild(div);
-        });
-      }
-
-      const grid = document.getElementById('countdownGrid');
-      grid.innerHTML = '';
-      if (pd.countdowns.length === 0) {
-        grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full">روزشماری ثبت نشده است.</p>';
-        return;
-      }
-      pd.countdowns.forEach(cd => {
-        const diffDays = Math.ceil((isoToDateObj(cd.targetDate) - today) / (1000 * 60 * 60 * 24));
-        const label = diffDays > 0
-          ? `${toPersianDigits(diffDays)} روز باقی‌مانده`
-          : (diffDays === 0 ? 'امروز روز موعود است!' : `${toPersianDigits(Math.abs(diffDays))} روز گذشته`);
-
-        const card = document.createElement('div');
-        card.className = 'p-4 rounded-2xl bg-gradient-to-br from-indigo-500/15 to-emerald-500/10 border border-indigo-500/30 flex flex-col justify-between gap-2';
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <h3 class="text-xs sm:text-sm font-extrabold">${escapeHtml(cd.title)}</h3>
-            <button type="button" data-del-cd="${cd.id}" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">✕</button>
-          </div>
-          <p class="text-lg font-black text-indigo-400">${label}</p>
-          <p class="text-[11px] text-slate-400">${formatJalaliFull(cd.targetDate)}</p>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function renderCalendarView() {
-      const pd = getStudentData();
-      const monthSelect = document.getElementById('calendarMonthSelect');
-      const container = document.getElementById('calendarWeeksContainer');
-
-      const allDates = new Set([getTodayISO(), selectedDateISO, ...Object.keys(pd.dailyLogs)]);
-      const jalaliMonthsSet = new Set();
-      allDates.forEach(iso => {
-        const { jy, jm } = isoToJalaliObj(iso);
-        jalaliMonthsSet.add(`${jy}-${String(jm).padStart(2, '0')}`);
-      });
-      const months = Array.from(jalaliMonthsSet).sort().reverse();
-
-      const prevSelected = monthSelect.value;
-      monthSelect.innerHTML = '';
-      months.forEach(ym => {
-        const [jy, jm] = ym.split('-').map(Number);
-        const opt = document.createElement('option');
-        opt.value = ym;
-        opt.textContent = `${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
-        monthSelect.appendChild(opt);
-      });
-      if (prevSelected && months.includes(prevSelected)) monthSelect.value = prevSelected;
-
-      const selectedYM = monthSelect.value || months[0];
-      const [selJY, selJM] = selectedYM.split('-').map(Number);
-      const daysInMonth = getJalaliMonthDays(selJY, selJM);
-
-      const weeks = [];
-      let currentWeek = [];
-      for (let jd = 1; jd <= daysInMonth; jd++) {
-        const iso = jalaliToISO(selJY, selJM, jd);
-        const dateObj = isoToDateObj(iso);
-        currentWeek.push({ iso, dateObj, jd });
-        if (dateObj.getDay() === 5 || jd === daysInMonth) {
-          weeks.push(currentWeek);
-          currentWeek = [];
-        }
-      }
-
-      container.innerHTML = '';
-      weeks.forEach((weekDays, wIdx) => {
-        let weekStudyMins = 0;
-        let weekSleepMins = 0;
-        let sleepDaysCount = 0;
-        let schoolGoCount = 0;
-
-        weekDays.forEach(wd => {
-          const lg = pd.dailyLogs[wd.iso];
-          if (lg) {
-            weekStudyMins += Number(lg.studyMinutes || 0);
-            if (lg.sleepMinutes > 0) {
-              weekSleepMins += Number(lg.sleepMinutes);
-              sleepDaysCount++;
-            }
-            if (lg.school === true) schoolGoCount++;
-          }
-        });
-
-        const avgSleep = sleepDaysCount > 0 ? formatMinutesReadable(weekSleepMins / sleepDaysCount) : '—';
-        const weekCard = document.createElement('div');
-        weekCard.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-3';
-        weekCard.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/60 dark:border-slate-700/60">
-            <h3 class="text-sm font-extrabold text-indigo-400">هفته ${toPersianDigits(wIdx + 1)} ${JALALI_MONTH_NAMES[selJM]}</h3>
-            <div class="flex flex-wrap gap-3 text-[11px] font-bold text-slate-400">
-              <span>📚 جمع درس: <strong class="text-emerald-400">${formatMinutesReadable(weekStudyMins)}</strong></span>
-              <span>🌙 میانگین خواب: <strong class="text-indigo-300">${avgSleep}</strong></span>
-              <span>🏫 مدرسه: <strong class="text-slate-200">${toPersianDigits(schoolGoCount)} روز</strong></span>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs">
-              <thead>
-                <tr class="text-[11px] text-slate-400 border-b border-slate-200/50 dark:border-slate-700/50">
-                  <th class="py-1.5 px-2">روز شمسی</th>
-                  <th class="py-1.5 px-2">مدرسه</th>
-                  <th class="py-1.5 px-2">خواب و بیداری</th>
-                  <th class="py-1.5 px-2">درس</th>
-                  <th class="py-1.5 px-2">تایم آزاد</th>
-                  <th class="py-1.5 px-2">کارها</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200/30 dark:divide-slate-800">
-                ${weekDays.map(wd => {
-                  const lg = pd.dailyLogs[wd.iso] || {};
-                  const wName = PERSIAN_WEEKDAYS[wd.dateObj.getDay()];
-                  const sch = lg.school === true ? '✅ رفتم' : (lg.school === false ? '❌ نرفتم' : '—');
-                  const slp = (lg.sleepTime && lg.wakeTime)
-                    ? `${toPersianDigits(lg.sleepTime)} تا ${toPersianDigits(lg.wakeTime)} (${formatMinutesReadable(lg.sleepMinutes)})`
-                    : (lg.sleepTime ? `خواب: ${toPersianDigits(lg.sleepTime)}` : '—');
-                  const std = lg.studyMinutes ? formatMinutesReadable(lg.studyMinutes) : '—';
-                  const fr = lg.freeHours ? `${toPersianDigits(lg.freeHours)} ساعت` : '—';
-                  const tCount = Array.isArray(lg.tasks) ? lg.tasks.length : 0;
-                  const tDone = Array.isArray(lg.tasks) ? lg.tasks.filter(t => t.completed).length : 0;
-                  const isSelRow = wd.iso === selectedDateISO;
-
-                  return `
-                    <tr onclick="jumpToDateFromLog('${wd.iso}')" class="cursor-pointer hover:bg-indigo-500/10 ${isSelRow ? 'bg-indigo-500/15 font-bold' : ''}">
-                      <td class="py-2 px-2 whitespace-nowrap">${wName} ${toPersianDigits(wd.jd)} ${JALALI_MONTH_NAMES[selJM]}</td>
-                      <td class="py-2 px-2 whitespace-nowrap">${sch}</td>
-                      <td class="py-2 px-2 whitespace-nowrap">${slp}</td>
-                      <td class="py-2 px-2 whitespace-nowrap text-emerald-400">${std}</td>
-                      <td class="py-2 px-2 whitespace-nowrap">${fr}</td>
-                      <td class="py-2 px-2 whitespace-nowrap">${tCount > 0 ? `${toPersianDigits(tDone)}/${toPersianDigits(tCount)}` : '—'}</td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-        container.appendChild(weekCard);
-      });
-    }
-
-    window.jumpToDateFromLog = function(iso) {
-      selectPlannerDate(iso);
-      switchMainTab('dashboard');
-      showToast(`پلنر ${formatJalaliShort(iso)} باز شد`, 'info');
-    };
-
-    function renderReminders() {
-      const pd = getStudentData();
-      const dashRem = document.getElementById('dashRemindersPreview');
-      dashRem.innerHTML = '';
-      const activeRems = pd.reminders.filter(r => r.enabled);
-      if (activeRems.length === 0) {
-        dashRem.innerHTML = '<p class="text-[11px] text-slate-400">ریمایندر فعالی نیست.</p>';
-      } else {
-        activeRems.slice(0, 2).forEach(rem => {
-          const div = document.createElement('div');
-          div.className = 'flex items-center justify-between text-xs p-2 rounded-xl bg-slate-100 dark:bg-slate-800/70';
-          div.innerHTML = `<span class="truncate font-bold">${escapeHtml(rem.title)}</span><span class="text-[10px] text-indigo-400 shrink-0">${rem.type === 'interval' ? 'هر ' + toPersianDigits(rem.intervalHours) + 'س' : toPersianDigits(rem.exactTime)}</span>`;
-          dashRem.appendChild(div);
-        });
-      }
-
-      const ul = document.getElementById('reminderListContainer');
-      ul.innerHTML = '';
-      if (pd.reminders.length === 0) {
-        ul.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ریمایندری ثبت نشده است.</p>';
-        return;
-      }
-      pd.reminders.forEach(rem => {
-        const scheduleText = rem.type === 'interval'
-          ? `هر ${toPersianDigits(rem.intervalHours)} ساعت یک‌بار`
-          : `ساعت ${toPersianDigits(rem.exactTime)}`;
-        const daysNames = (rem.days || []).map(d => PERSIAN_DAYS_SHORT[d]).join('، ');
-
-        const li = document.createElement('li');
-        li.className = 'p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3';
-        li.innerHTML = `
-          <div class="min-w-0 flex-1">
-            <p class="text-xs sm:text-sm font-extrabold ${rem.enabled ? '' : 'opacity-40'}">${escapeHtml(rem.title)}</p>
-            <p class="text-[11px] text-indigo-400 mt-0.5">${scheduleText}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">روزها: ${daysNames || 'هیچ روزی'}</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-toggle-rem="${rem.id}" class="px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer ${rem.enabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700 text-slate-400'}">
-              ${rem.enabled ? 'فعال' : 'خاموش'}
-            </button>
-            <button type="button" data-del-rem="${rem.id}" class="text-xs text-slate-400 hover:text-rose-400 px-1 cursor-pointer">✕</button>
-          </div>
-        `;
-        ul.appendChild(li);
-      });
-    }
-
-    function renderNotifications() {
-      const pd = getStudentData();
-      const ul = document.getElementById('notifListContainer');
-      const badge = document.getElementById('notifBadgeCount');
-      const unread = pd.notifications.filter(n => !n.read).length;
-
-      if (unread > 0) {
-        badge.classList.remove('hidden');
-        badge.textContent = toPersianDigits(unread);
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      ul.innerHTML = '';
-      if (pd.notifications.length === 0) {
-        ul.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">نوتیفیکیشنی وجود ندارد.</p>';
-        return;
-      }
-
-      pd.notifications.forEach(nt => {
-        const li = document.createElement('li');
-        li.className = `p-3 rounded-2xl border flex items-start justify-between gap-2 ${
-          nt.read
-            ? 'bg-slate-100/40 dark:bg-slate-800/30 border-slate-200/40 dark:border-slate-800'
-            : 'bg-indigo-500/10 border-indigo-500/30'
-        }`;
-        li.innerHTML = `
-          <div>
-            <p class="text-xs font-bold">${escapeHtml(nt.title)}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">${toPersianDigits(nt.time)} — ${nt.jalaliDate || ''}</p>
-          </div>
-          <button type="button" data-del-notif="${nt.id}" class="text-xs text-slate-400 hover:text-rose-400 cursor-pointer">✕</button>
-        `;
-        ul.appendChild(li);
-      });
-    }
-
-    async function runGeminiPreview() {
-      const pd = getStudentData();
-      const cmdInput = document.getElementById('aiCommandInput');
-      const prompt = cmdInput.value.trim();
-      if (!prompt) { showToast('ابتدا دستورت را بنویس.', 'error'); return; }
-      const apiKey = (pd.geminiApiKey || '').trim();
-      if (!apiKey) {
-        showToast('کلید Gemini API را در تنظیمات وارد کن.', 'error');
-        document.getElementById('settingsModal').classList.remove('hidden');
-        document.getElementById('settingsModal').classList.add('flex');
-        return;
-      }
-
-      const btn = document.getElementById('aiRunPreviewBtn');
-      btn.disabled = true;
-      document.getElementById('aiBtnLabel').textContent = 'در حال بررسی...';
-
-      try {
-        const dayEntry = ensureDayEntry(selectedDateISO);
-        const contextSnapshot = {
-          selectedDateISO,
-          selectedDateJalali: formatJalaliFull(selectedDateISO),
-          dailyStudyGoalMinutes: pd.dailyStudyGoalMinutes,
-          grade12Subjects: GRADE12_MATH_SUBJECTS,
-          selectedDayData: dayEntry,
-          ideas: pd.ideas,
-          countdowns: pd.countdowns,
-          reminders: pd.reminders
-        };
-
-        const sysPrompt = `تو دستیار هوشمند پلنر شخصی دانش‌آموز پایه دوازدهم ریاضی هستی.
-قوانین:
-1. کارهای کاربر را خودسرانه خرد نکن.
-2. خروجی تو به‌عنوان پیش‌نمایش نشان داده می‌شود تا با تایید کاربر روی روز انتخاب‌شده (${selectedDateISO}) اعمال شود.
-3. ایده‌های پارکینگ ایده صرفاً ایده هستند و به تسک تبدیل نمی‌شوند.
-انواع action مجاز:
-- add_study_session: { type: "add_study_session", subjectId ("hesaban2"|"hendese3"|"gosaste"|"fizik3"|"shimi3"|"farsi3"|"arabi3"|"dini3"|"zaban3"|"hoviat"), studyType ("مطالعه"|"تست/تمرین"|"مرور"|"آزمون"), minutes, testCount, topic }
-- add_task: { type: "add_task", title, category ("study"|"music"|"out"|"content"|"general"), estMinutes }
-- complete_task: { type: "complete_task", taskTitle }
-- delete_task: { type: "delete_task", taskTitle }
-- set_school: { type: "set_school", go (boolean) }
-- set_free_hours: { type: "set_free_hours", hours }
-- add_idea: { type: "add_idea", text, tag }
-- add_reminder: { type: "add_reminder", title, remType ("interval"|"time"), intervalHours, exactTime ("HH:MM") }`;
-
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `داده‌ها:\n${JSON.stringify(contextSnapshot)}\n\nدرخواست:\n${prompt}` }] }],
-            systemInstruction: { parts: [{ text: sysPrompt }] },
-            generationConfig: {
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: 'OBJECT',
-                properties: {
-                  reply: { type: 'STRING' },
-                  actions: {
-                    type: 'ARRAY',
-                    items: {
-                      type: 'OBJECT',
-                      properties: {
-                        type: { type: 'STRING' },
-                        subjectId: { type: 'STRING' },
-                        studyType: { type: 'STRING' },
-                        minutes: { type: 'INTEGER' },
-                        testCount: { type: 'INTEGER' },
-                        topic: { type: 'STRING' },
-                        title: { type: 'STRING' },
-                        category: { type: 'STRING' },
-                        estMinutes: { type: 'INTEGER' },
-                        taskTitle: { type: 'STRING' },
-                        go: { type: 'BOOLEAN' },
-                        hours: { type: 'NUMBER' },
-                        text: { type: 'STRING' },
-                        tag: { type: 'STRING' },
-                        remType: { type: 'STRING' },
-                        intervalHours: { type: 'INTEGER' },
-                        exactTime: { type: 'STRING' }
-                      },
-                      required: ['type']
-                    }
-                  }
-                },
-                required: ['reply', 'actions']
-              }
-            }
-          })
-        });
-
-        if (!res.ok) throw new Error('Gemini API Error');
-        const data = await res.json();
-        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
-
-        pendingAiPreview = parsed;
-        document.getElementById('aiPreviewReply').textContent = parsed.reply || '';
-        const actionsList = document.getElementById('aiPreviewActionsList');
-        const btnRow = document.getElementById('aiPreviewButtonsRow');
-        actionsList.innerHTML = '';
-
-        if (Array.isArray(parsed.actions) && parsed.actions.length > 0) {
-          actionsList.classList.remove('hidden');
-          btnRow.classList.remove('hidden');
-          parsed.actions.forEach(act => {
-            const li = document.createElement('li');
-            li.textContent = `• ${describeAiAction(act)}`;
-            actionsList.appendChild(li);
-          });
-        } else {
-          actionsList.classList.add('hidden');
-          btnRow.classList.add('hidden');
-        }
-        document.getElementById('aiPreviewCard').classList.remove('hidden');
-      } catch (e) {
-        showToast('خطا در ارتباط با Gemini.', 'error');
-      } finally {
-        btn.disabled = false;
-        document.getElementById('aiBtnLabel').textContent = 'بررسی و نمایش پیش‌نمایش';
-      }
-    }
-
-    function describeAiAction(act) {
-      switch (act.type) {
-        case 'add_study_session': {
-          const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === act.subjectId);
-          return `ثبت ${toPersianDigits(act.minutes)} دقیقه ${act.studyType || 'مطالعه'} درس ${sub ? sub.name : act.subjectId} ${act.topic ? `(${act.topic})` : ''}`;
-        }
-        case 'add_task': return `افزودن کار: «${act.title}» (${CATEGORIES[act.category]?.label || 'روزمره'})`;
-        case 'complete_task': return `تیک زدن کار: «${act.taskTitle}»`;
-        case 'delete_task': return `حذف کار: «${act.taskTitle}»`;
-        case 'set_school': return `تغییر وضعیت مدرسه به: ${act.go ? 'می‌رم' : 'نمی‌رم'}`;
-        case 'set_free_hours': return `ثبت ${toPersianDigits(act.hours)} ساعت تایم آزاد`;
-        case 'add_idea': return `ثبت ایده در پارکینگ ایده‌ها: «${act.text}»`;
-        case 'add_reminder': return `ساخت ریمایندر: «${act.title}»`;
-        default: return act.type;
-      }
-    }
-
-    function applyPendingAiActions() {
-      if (!pendingAiPreview || !Array.isArray(pendingAiPreview.actions)) return;
-      const pd = getStudentData();
-      const dayEntry = ensureDayEntry(selectedDateISO);
-
-      pendingAiPreview.actions.forEach((act, idx) => {
-        if (act.type === 'add_study_session' && act.minutes) {
-          const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === act.subjectId) || GRADE12_MATH_SUBJECTS[0];
-          dayEntry.studySessions.unshift({
-            id: `st-${Date.now()}-${idx}`,
-            subjectId: sub.id,
-            subjectName: sub.name,
-            studyType: act.studyType || 'مطالعه',
-            minutes: Number(act.minutes) || 30,
-            testCount: Number(act.testCount) || 0,
-            topic: act.topic || ''
-          });
-          recalcDayStudyMinutes(dayEntry);
-        } else if (act.type === 'add_task' && act.title) {
-          dayEntry.tasks.unshift({
-            id: `ai-${Date.now()}-${idx}`,
-            title: act.title,
-            category: CATEGORIES[act.category] ? act.category : 'general',
-            estMinutes: act.estMinutes || 30,
-            completed: false
-          });
-        } else if (act.type === 'complete_task' && act.taskTitle) {
-          const found = dayEntry.tasks.find(t => t.title.includes(act.taskTitle));
-          if (found) found.completed = true;
-        } else if (act.type === 'delete_task' && act.taskTitle) {
-          dayEntry.tasks = dayEntry.tasks.filter(t => !t.title.includes(act.taskTitle));
-        } else if (act.type === 'set_school') {
-          dayEntry.school = Boolean(act.go);
-        } else if (act.type === 'set_free_hours') {
-          dayEntry.freeHours = Number(act.hours) || 0;
-        } else if (act.type === 'add_idea' && act.text) {
-          pd.ideas.unshift({ id: `id-${Date.now()}-${idx}`, text: act.text, tag: act.tag || '', createdAtISO: getTodayISO() });
-        } else if (act.type === 'add_reminder' && act.title) {
-          pd.reminders.unshift({
-            id: `rem-${Date.now()}-${idx}`,
-            title: act.title,
-            type: act.remType === 'time' ? 'time' : 'interval',
-            intervalHours: act.intervalHours || 2,
-            exactTime: act.exactTime || '18:00',
-            days: [0,1,2,3,4,5,6],
-            enabled: true,
-            lastTriggeredAt: Date.now()
-          });
-        }
-      });
-
-      pendingAiPreview = null;
-      document.getElementById('aiPreviewCard').classList.add('hidden');
-      document.getElementById('aiCommandInput').value = '';
-      saveStudentState();
-      renderAllStudent();
-      showToast('اعمال شد ✓', 'success');
-    }
-
-    function switchMainTab(tabName) {
-      studentUiState.activeTab = tabName;
-      document.querySelectorAll('.main-tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
-
-      document.querySelectorAll('.main-tab-btn').forEach(b => {
-        b.className = b.dataset.mainTab === tabName
-          ? 'main-tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm cursor-pointer shrink-0'
-          : 'main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0';
-      });
-    }
-
-    function renderAllStudent() {
-      renderDaySwitcherAndCalDrawer();
-      renderNowFocus();
-      renderSchoolCard();
-      renderDailyMetricsAndStudy();
-      renderTasks();
-      renderIdeas();
-      renderCountdowns();
-      renderCalendarView();
-      renderReminders();
-      renderNotifications();
-    }
-
-    // ==================== راه‌اندازی اولیه برنامه ====================
-    document.addEventListener('DOMContentLoaded', async () => {
-      loadAccountsAndConfig();
-      populateSubjectDropdowns();
-      initJalaliCountdownSelects();
-      renderFocusTimer();
-      renderStudyStopwatch();
-      updateClockAndCheckReminders();
-      setInterval(updateClockAndCheckReminders, 1000);
-
-      await syncAccountsWithCustomCloud('pull');
-
-      // بررسی سشن فعال کاربر
-      const savedUsername = localStorage.getItem(SESSION_KEY);
-      if (savedUsername && accountsDB.users[savedUsername]) {
-        enterAuthenticatedSession(accountsDB.users[savedUsername]);
-      } else {
-        showMainView('landing');
-      }
-
-      // دکمه‌های صفحه فرود (Landing)
-      document.querySelectorAll('[data-open-auth]').forEach(btn => {
-        btn.addEventListener('click', () => openAuthScreen(btn.dataset.openAuth));
-      });
-      document.getElementById('landingThemeBtn').addEventListener('click', () => {
-        globalConfig.theme = globalConfig.theme === 'dark' ? 'light' : 'dark';
-        saveGlobalConfig();
-      });
-      document.getElementById('backToLandingBtn').addEventListener('click', () => showMainView('landing'));
-
-      // تب‌های فرم ورود و ثبت‌نام
-      document.getElementById('authTabLoginBtn').addEventListener('click', () => openAuthScreen('login'));
-      document.getElementById('authTabRegisterBtn').addEventListener('click', () => openAuthScreen('register'));
-
-      // ثبت‌نام کاربر جدید (دانش‌آموز یا مشاور)
-      document.getElementById('registerForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const fullName = document.getElementById('regFullNameInput').value.trim();
-        const username = document.getElementById('regUsernameInput').value.trim().toLowerCase();
-        const password = document.getElementById('regPasswordInput').value;
-        const role = document.querySelector('input[name="regRole"]:checked')?.value || 'student';
-        const customUrl = document.getElementById('authCustomCloudUrlInput').value.trim();
-
-        if (!fullName || !username || password.length < 4) {
-          showToast('نام، نام کاربری و رمز عبور (حداقل ۴ کاراکتر) را کامل وارد کنید.', 'error');
-          return;
-        }
-        if (customUrl) {
-          globalConfig.customCloudUrl = customUrl;
-          saveGlobalConfig();
-          await syncAccountsWithCustomCloud('pull');
-        }
-        if (accountsDB.users[username]) {
-          showToast('این نام کاربری قبلاً ثبت شده است. وارد شوید.', 'error');
-          return;
-        }
-
-        const randomCode = `STU-${Math.floor(100000 + Math.random() * 900000)}`;
-        const newUser = {
-          username,
-          fullName,
-          password,
-          role,
-          shareCode: role === 'student' ? randomCode : '',
-          linkedStudents: role === 'counselor' ? [] : undefined,
-          plannerData: role === 'student' ? createDefaultStudentPlannerData() : undefined
-        };
-
-        accountsDB.users[username] = newUser;
-        saveAccountsDB();
-        showToast('حساب کاربری با موفقیت ساخته شد ✓', 'success');
-        enterAuthenticatedSession(newUser);
-      });
-
-      // ورود کاربر
-      document.getElementById('loginForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const username = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
-        const password = document.getElementById('loginPasswordInput').value;
-        const customUrl = document.getElementById('authCustomCloudUrlInput').value.trim();
-
-        if (customUrl) {
-          globalConfig.customCloudUrl = customUrl;
-          saveGlobalConfig();
-          await syncAccountsWithCustomCloud('pull');
-        }
-
-        const user = accountsDB.users[username];
-        if (!user || user.password !== password) {
-          showToast('نام کاربری یا رمز عبور اشتباه است.', 'error');
-          return;
-        }
-        showToast(`خوش آمدی ${user.fullName} 👋`, 'success');
-        enterAuthenticatedSession(user);
-      });
-
-      // دکمه‌های پنل مشاور
-      document.getElementById('counselorLogoutBtn').addEventListener('click', logoutUser);
-      document.getElementById('counselorSyncBtn').addEventListener('click', async () => {
-        await syncAccountsWithCustomCloud('pull');
-        if (currentUser && accountsDB.users[currentUser.username]) {
-          currentUser = accountsDB.users[currentUser.username];
-        }
-        renderCounselorDashboard();
-        showToast('لاگ‌های دانش‌آموزان به‌روزرسانی شد ✓', 'info');
-      });
-
-      document.getElementById('addStudentToCounselorForm').addEventListener('submit', e => {
-        e.preventDefault();
-        if (!currentUser || currentUser.role !== 'counselor') return;
-        const inputVal = document.getElementById('studentConnectCodeInput').value.trim();
-        if (!inputVal) return;
-
-        const foundUser = Object.values(accountsDB.users).find(
-          u => u.role === 'student' && (u.shareCode?.toLowerCase() === inputVal.toLowerCase() || u.username === inputVal.toLowerCase())
-        );
-
-        if (!foundUser) {
-          showToast('دانش‌آموزی با این کد اتصال یا نام کاربری یافت نشد.', 'error');
-          return;
-        }
-        if (!Array.isArray(currentUser.linkedStudents)) currentUser.linkedStudents = [];
-        if (!currentUser.linkedStudents.includes(foundUser.username)) {
-          currentUser.linkedStudents.push(foundUser.username);
-          accountsDB.users[currentUser.username] = currentUser;
-          saveAccountsDB();
-        }
-        selectedCounselorStudentUsername = foundUser.username;
-        document.getElementById('studentConnectCodeInput').value = '';
-        renderCounselorDashboard();
-        showToast(`دانش‌آموز «${foundUser.fullName}» به لیست شما اضافه شد ✓`, 'success');
-      });
-
-      document.getElementById('counselorStudentsList').addEventListener('click', e => {
-        const remUsername = e.target.closest('[data-remove-stu]')?.dataset.removeStu;
-        if (!remUsername || !currentUser) return;
-        currentUser.linkedStudents = (currentUser.linkedStudents || []).filter(u => u !== remUsername);
-        accountsDB.users[currentUser.username] = currentUser;
-        saveAccountsDB();
-        renderCounselorDashboard();
-      });
-
-      // دکمه‌های پنل دانش‌آموز
-      document.getElementById('studentLogoutBtn').addEventListener('click', logoutUser);
-
-      document.getElementById('prevDayBtn').addEventListener('click', () => {
-        const d = isoToDateObj(selectedDateISO);
-        d.setDate(d.getDate() - 1);
-        selectPlannerDate(dateObjToISO(d));
-      });
-      document.getElementById('nextDayBtn').addEventListener('click', () => {
-        const d = isoToDateObj(selectedDateISO);
-        d.setDate(d.getDate() + 1);
-        selectPlannerDate(dateObjToISO(d));
-      });
-      document.getElementById('goTodayBtn').addEventListener('click', () => selectPlannerDate(getTodayISO()));
-      document.getElementById('toggleMiniJalaliCalBtn').addEventListener('click', () => {
-        document.getElementById('miniJalaliCalendarDrawer').classList.toggle('hidden');
-      });
-      document.getElementById('calPrevMonthBtn').addEventListener('click', () => {
-        calDrawerYM.jm--;
-        if (calDrawerYM.jm < 1) { calDrawerYM.jm = 12; calDrawerYM.jy--; }
-        renderDaySwitcherAndCalDrawer();
-      });
-      document.getElementById('calNextMonthBtn').addEventListener('click', () => {
-        calDrawerYM.jm++;
-        if (calDrawerYM.jm > 12) { calDrawerYM.jm = 1; calDrawerYM.jy++; }
-        renderDaySwitcherAndCalDrawer();
-      });
-
-      document.querySelectorAll('.main-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchMainTab(btn.dataset.mainTab));
-      });
-      document.querySelectorAll('[data-jump-tab]').forEach(btn => {
-        btn.addEventListener('click', () => switchMainTab(btn.dataset.jumpTab));
-      });
-
-      document.getElementById('openNotifDrawerBtn').addEventListener('click', () => {
-        const pd = getStudentData();
-        pd.notifications.forEach(n => n.read = true);
-        saveStudentState();
-        renderNotifications();
-        switchMainTab('reminders');
-      });
-
-      document.getElementById('themeToggleBtn').addEventListener('click', () => {
-        globalConfig.theme = globalConfig.theme === 'dark' ? 'light' : 'dark';
-        saveGlobalConfig();
-      });
-
-      // تایمر فوکوس
-      document.querySelectorAll('.preset-min').forEach(b => {
-        b.addEventListener('click', () => {
-          if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
-          document.getElementById('focusStartPauseBtn').textContent = 'شروع تایمر';
-          focusSeconds = Number(b.dataset.minutes) * 60;
-          renderFocusTimer();
-        });
-      });
-
-      document.getElementById('setCustomTimerBtn').addEventListener('click', () => {
-        const val = Number(document.getElementById('customTimerMinInput').value);
-        if (!val || val < 1) { showToast('عدد دقیقه معتبر وارد کن.', 'error'); return; }
-        if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
-        document.getElementById('focusStartPauseBtn').textContent = 'شروع تایمر';
-        focusSeconds = Math.round(val) * 60;
-        renderFocusTimer();
-        showToast(`تایمر روی ${toPersianDigits(Math.round(val))} دقیقه تنظیم شد.`, 'info');
-      });
-
-      document.getElementById('focusStartPauseBtn').addEventListener('click', () => {
-        const btn = document.getElementById('focusStartPauseBtn');
-        if (focusInterval) {
-          clearInterval(focusInterval);
-          focusInterval = null;
-          btn.textContent = 'ادامه';
-        } else {
-          btn.textContent = 'توقف';
-          focusInterval = setInterval(() => {
-            if (focusSeconds > 0) { focusSeconds--; renderFocusTimer(); }
-            else {
-              clearInterval(focusInterval); focusInterval = null;
-              btn.textContent = 'شروع تایمر';
-              pushNotification('⏱️ تایمر فوکوس تمام شد!', true);
-            }
-          }, 1000);
-        }
-      });
-
-      document.getElementById('focusResetBtn').addEventListener('click', () => {
-        if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
-        document.getElementById('focusStartPauseBtn').textContent = 'شروع تایمر';
-        focusSeconds = 25 * 60;
-        renderFocusTimer();
-      });
-
-      document.getElementById('skipCurrentTaskBtn').addEventListener('click', () => {
-        const pending = ensureDayEntry(selectedDateISO).tasks.filter(t => !t.completed);
-        if (pending.length <= 1) return;
-        const idx = pending.findIndex(t => t.id === studentUiState.focusTaskId);
-        studentUiState.focusTaskId = pending[(idx + 1) % pending.length].id;
-        renderNowFocus();
-      });
-
-      // مدرسه
-      document.getElementById('schoolGoBtn').addEventListener('click', () => {
-        ensureDayEntry(selectedDateISO).school = true;
-        saveStudentState(); renderSchoolCard(); renderCalendarView();
-      });
-      document.getElementById('schoolSkipBtn').addEventListener('click', () => {
-        ensureDayEntry(selectedDateISO).school = false;
-        saveStudentState(); renderSchoolCard(); renderCalendarView();
-      });
-
-      // خواب و بیداری + دکمه ریست
-      document.getElementById('sleepNowBtn').addEventListener('click', () => {
-        const now = new Date();
-        const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-        ensureDayEntry(selectedDateISO).sleepTime = hhmm;
-        saveStudentState(); renderDailyMetricsAndStudy(); renderCalendarView();
-        showToast(`ساعت خواب ثبت شد: ${toPersianDigits(hhmm)}`, 'info');
-      });
-
-      document.getElementById('wakeNowBtn').addEventListener('click', () => {
-        const now = new Date();
-        const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-        const log = ensureDayEntry(selectedDateISO);
-        log.wakeTime = hhmm;
-        if (log.sleepTime) log.sleepMinutes = calcSleepDurationMinutes(log.sleepTime, log.wakeTime);
-        saveStudentState(); renderDailyMetricsAndStudy(); renderCalendarView();
-        showToast(`ساعت بیداری ثبت شد: ${toPersianDigits(hhmm)}`, 'success');
-      });
-
-      document.getElementById('saveManualSleepBtn').addEventListener('click', () => {
-        const s = document.getElementById('manualSleepTime').value;
-        const w = document.getElementById('manualWakeTime').value;
-        const log = ensureDayEntry(selectedDateISO);
-        log.sleepTime = s; log.wakeTime = w;
-        log.sleepMinutes = calcSleepDurationMinutes(s, w);
-        saveStudentState(); renderDailyMetricsAndStudy(); renderCalendarView();
-        showToast('ساعت خواب و بیداری ذخیره شد.', 'success');
-      });
-
-      document.getElementById('resetSleepBtn').addEventListener('click', () => {
-        const log = ensureDayEntry(selectedDateISO);
-        log.sleepTime = ''; log.wakeTime = ''; log.sleepMinutes = 0;
-        saveStudentState(); renderDailyMetricsAndStudy(); renderCalendarView();
-        showToast('ساعت خواب و بیداری این روز ریست شد ↺', 'info');
-      });
-
-      // درس دوازدهم ریاضی
-      document.getElementById('saveDailyStudyGoalBtn').addEventListener('click', () => {
-        const val = Number(document.getElementById('dailyStudyGoalInput').value);
-        if (!val || val < 10) return;
-        getStudentData().dailyStudyGoalMinutes = val;
-        saveStudentState(); renderDailyMetricsAndStudy();
-        showToast('هدف مطالعه روزانه به‌روز شد ✓', 'success');
-      });
-
-      document.getElementById('dashQuickStudyLogForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const subjectId = document.getElementById('dashStudySubjectSelect').value;
-        const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === subjectId) || GRADE12_MATH_SUBJECTS[0];
-        const studyType = document.getElementById('dashStudyTypeSelect').value;
-        const minutes = Number(document.getElementById('dashStudyMinutesInput').value);
-        const topic = document.getElementById('dashStudyTopicInput').value.trim();
-        if (!minutes || minutes < 1) return;
-
-        const log = ensureDayEntry(selectedDateISO);
-        log.studySessions.unshift({ id: `st-${Date.now()}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes, testCount: 0, topic });
-        recalcDayStudyMinutes(log);
-        document.getElementById('dashStudyMinutesInput').value = '';
-        document.getElementById('dashStudyTopicInput').value = '';
-        saveStudentState(); renderDailyMetricsAndStudy(); renderCalendarView();
-        showToast(`${toPersianDigits(minutes)} دقیقه ${sub.name} ثبت شد 📚`, 'success');
-      });
-
-      document.getElementById('fullStudyLogForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const subjectId = document.getElementById('fullStudySubjectSelect').value;
-        const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === subjectId) || GRADE12_MATH_SUBJECTS[0];
-        const studyType = document.getElementById('fullStudyTypeSelect').value;
-        const minutes = Number(document.getElementById('fullStudyMinutesInput').value);
-        const testCount = Number(document.getElementById('fullStudyCountInput').value) || 0;
-        const topic = document.getElementById('fullStudyTopicInput').value.trim();
-        if (!minutes || minutes < 1) return;
-
-        const log = ensureDayEntry(selectedDateISO);
-        log.studySessions.unshift({ id: `st-${Date.now()}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes, testCount, topic });
-        recalcDayStudyMinutes(log);
-        document.getElementById('fullStudyMinutesInput').value = '';
-        document.getElementById('fullStudyCountInput').value = '';
-        document.getElementById('fullStudyTopicInput').value = '';
-        saveStudentState(); renderDailyMetricsAndStudy(); renderCalendarView();
-        showToast(`پارت درسی ${sub.name} ثبت شد ✓`, 'success');
-      });
-
-      document.getElementById('studyToggleBtn').addEventListener('click', () => {
-        const btn = document.getElementById('studyToggleBtn');
-        if (studyInterval) {
-          clearInterval(studyInterval); studyInterval = null; btn.textContent = 'ادامه کرنومتر';
-        } else {
-          btn.textContent = 'توقف موقت';
-          studyInterval = setInterval(() => { studySeconds++; renderStudyStopwatch(); }, 1000);
-        }
-      });
-
-      document.getElementById('studySaveSessionBtn').addEventListener('click', () => {
-        const mins = Math.round(studySeconds / 60);
-        if (mins < 1) { showToast('حداقل ۱ دقیقه با کرنومتر مطالعه کن.', 'error'); return; }
-        if (studyInterval) { clearInterval(studyInterval); studyInterval = null; }
-        document.getElementById('studyToggleBtn').textContent = 'شروع کرنومتر درس';
-        studySeconds = 0; renderStudyStopwatch();
-
-        const subjectId = document.getElementById('swSubjectSelect').value;
-        const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === subjectId) || GRADE12_MATH_SUBJECTS[0];
-        const studyType = document.getElementById('swTypeSelect').value;
-        const topic = document.getElementById('swTopicInput').value.trim();
-
-        const log = ensureDayEntry(selectedDateISO);
-        log.studySessions.unshift({ id: `st-${Date.now()}`, subjectId: sub.id, subjectName: sub.name, studyType, minutes: mins, testCount: 0, topic });
-        recalcDayStudyMinutes(log);
-        document.getElementById('swTopicInput').value = '';
-        saveStudentState(); renderDailyMetricsAndStudy(); renderCalendarView();
-        showToast(`${toPersianDigits(mins)} دقیقه ${sub.name} ثبت شد ✓`, 'success');
-      });
-
-      document.getElementById('studySessionsListContainer').addEventListener('click', e => {
-        const delId = e.target.closest('[data-del-study-ses]')?.dataset.delStudySes;
-        if (!delId) return;
-        const log = ensureDayEntry(selectedDateISO);
-        log.studySessions = log.studySessions.filter(s => s.id !== delId);
-        recalcDayStudyMinutes(log);
-        saveStudentState(); renderDailyMetricsAndStudy(); renderCalendarView();
-      });
-
-      document.getElementById('saveFreeTimeBtn').addEventListener('click', () => {
-        const val = Number(document.getElementById('freeTimeHoursInput').value);
-        if (isNaN(val) || val < 0) return;
-        ensureDayEntry(selectedDateISO).freeHours = val;
-        saveStudentState(); renderCalendarView();
-        showToast('تایم آزاد ثبت شد.', 'success');
-      });
-
-      // کارها
-      document.getElementById('quickDashTaskForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const title = document.getElementById('quickDashTaskTitle').value.trim();
-        if (!title) return;
-        const category = document.getElementById('quickDashTaskCat').value;
-        const dayEntry = ensureDayEntry(selectedDateISO);
-        const item = { id: `m-${Date.now()}`, title, category, estMinutes: 30, completed: false };
-        dayEntry.tasks.unshift(item);
-        if (!studentUiState.focusTaskId) studentUiState.focusTaskId = item.id;
-        document.getElementById('quickDashTaskTitle').value = '';
-        saveStudentState(); renderAllStudent();
-      });
-
-      document.getElementById('manualTaskForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const title = document.getElementById('newTaskTitle').value.trim();
-        if (!title) return;
-        const category = document.getElementById('newTaskCategory').value;
-        const estMinutes = Number(document.getElementById('newTaskEstMin').value) || 30;
-        const dayEntry = ensureDayEntry(selectedDateISO);
-        const item = { id: `m-${Date.now()}`, title, category, estMinutes, completed: false };
-        dayEntry.tasks.unshift(item);
-        if (!studentUiState.focusTaskId) studentUiState.focusTaskId = item.id;
-        document.getElementById('newTaskTitle').value = '';
-        document.getElementById('newTaskEstMin').value = '';
-        saveStudentState(); renderAllStudent();
-      });
-
-      function handleTaskClick(e) {
-        const toggleId = e.target.closest('[data-toggle-task]')?.dataset.toggleTask;
-        const delId = e.target.closest('[data-del-task]')?.dataset.delTask;
-        const dayEntry = ensureDayEntry(selectedDateISO);
-        if (toggleId) {
-          const t = dayEntry.tasks.find(x => x.id === toggleId);
-          if (t) {
-            t.completed = !t.completed;
-            if (t.completed && studentUiState.focusTaskId === t.id) studentUiState.focusTaskId = null;
-            saveStudentState(); renderAllStudent();
-          }
-        } else if (delId) {
-          dayEntry.tasks = dayEntry.tasks.filter(x => x.id !== delId);
-          if (studentUiState.focusTaskId === delId) studentUiState.focusTaskId = null;
-          saveStudentState(); renderAllStudent();
-        }
-      }
-      document.getElementById('taskListContainer').addEventListener('click', handleTaskClick);
-      document.getElementById('dashTasksPreviewList').addEventListener('click', handleTaskClick);
-
-      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          studentUiState.catFilter = btn.dataset.catFilter;
-          document.querySelectorAll('.cat-filter-btn').forEach(b => {
-            b.className = b.dataset.catFilter === studentUiState.catFilter
-              ? 'cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-600 text-white cursor-pointer'
-              : 'cat-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-pointer';
-          });
-          renderTasks();
-        });
-      });
-
-      document.getElementById('clearCompletedBtn').addEventListener('click', () => {
-        const dayEntry = ensureDayEntry(selectedDateISO);
-        dayEntry.tasks = dayEntry.tasks.filter(t => !t.completed);
-        saveStudentState(); renderAllStudent();
-      });
-
-      document.getElementById('copyUnfinishedToTomorrowBtn').addEventListener('click', () => {
-        const dayEntry = ensureDayEntry(selectedDateISO);
-        const unfinished = dayEntry.tasks.filter(t => !t.completed);
-        if (unfinished.length === 0) { showToast('کار انجام‌نشده‌ای وجود ندارد.', 'info'); return; }
-        const nextD = isoToDateObj(selectedDateISO);
-        nextD.setDate(nextD.getDate() + 1);
-        const nextEntry = ensureDayEntry(dateObjToISO(nextD));
-        unfinished.forEach((t, idx) => nextEntry.tasks.unshift({ ...t, id: `cp-${Date.now()}-${idx}` }));
-        saveStudentState();
-        showToast(`${toPersianDigits(unfinished.length)} کار به روز بعد کپی شد.`, 'success');
-      });
-
-      // پارکینگ ایده‌ها
-      document.getElementById('quickDashIdeaForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const inp = document.getElementById('quickDashIdeaInput');
-        const text = inp.value.trim();
-        if (!text) return;
-        getStudentData().ideas.unshift({ id: `id-${Date.now()}`, text, tag: '', createdAtISO: getTodayISO() });
-        inp.value = '';
-        saveStudentState(); renderIdeas();
-        showToast('ایده در پارکینگ ایده‌ها ذخیره شد 💡', 'info');
-      });
-
-      document.getElementById('ideaForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const inp = document.getElementById('ideaInput');
-        const tagInp = document.getElementById('ideaTagInput');
-        const text = inp.value.trim();
-        if (!text) return;
-        getStudentData().ideas.unshift({ id: `id-${Date.now()}`, text, tag: tagInp.value.trim(), createdAtISO: getTodayISO() });
-        inp.value = ''; tagInp.value = '';
-        saveStudentState(); renderIdeas();
-        showToast('ایده ثبت شد 💡', 'info');
-      });
-
-      document.getElementById('ideaListContainer').addEventListener('click', e => {
-        const delId = e.target.closest('[data-del-idea]')?.dataset.delIdea;
-        if (!delId) return;
-        const pd = getStudentData();
-        pd.ideas = pd.ideas.filter(i => i.id !== delId);
-        saveStudentState(); renderIdeas();
-      });
-
-      // روزشمارها و تقویم
-      document.getElementById('countdownForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const title = document.getElementById('countdownTitleInput').value.trim();
-        if (!title) return;
-        const jy = Number(document.getElementById('cdJalaliYear').value);
-        const jm = Number(document.getElementById('cdJalaliMonth').value);
-        const jd = Number(document.getElementById('cdJalaliDay').value);
-        getStudentData().countdowns.unshift({ id: `cd-${Date.now()}`, title, targetDate: jalaliToISO(jy, jm, jd) });
-        document.getElementById('countdownTitleInput').value = '';
-        saveStudentState(); renderCountdowns();
-      });
-
-      document.getElementById('countdownGrid').addEventListener('click', e => {
-        const delId = e.target.closest('[data-del-cd]')?.dataset.delCd;
-        if (!delId) return;
-        const pd = getStudentData();
-        pd.countdowns = pd.countdowns.filter(c => c.id !== delId);
-        saveStudentState(); renderCountdowns();
-      });
-
-      document.getElementById('calendarMonthSelect').addEventListener('change', renderCalendarView);
-
-      // ریمایندرها و نوتیفیکیشن‌ها
-      document.getElementById('remTypeSelect').addEventListener('change', e => {
-        const isInterval = e.target.value === 'interval';
-        document.getElementById('remIntervalBox').classList.toggle('hidden', !isInterval);
-        document.getElementById('remTimeBox').classList.toggle('hidden', isInterval);
-      });
-
-      document.getElementById('testSoundBtn').addEventListener('click', () => {
-        playChimeSound(); showToast('صدای یادآور پخش شد 🔔', 'info');
-      });
-
-      document.getElementById('reminderForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const title = document.getElementById('remTitleInput').value.trim();
-        if (!title) return;
-        const type = document.getElementById('remTypeSelect').value;
-        const intervalHours = Number(document.getElementById('remIntervalHours').value) || 2;
-        const exactTime = document.getElementById('remExactTime').value || '18:00';
-        const days = Array.from(document.querySelectorAll('#remDaysSelector input:checked')).map(c => Number(c.value));
-
-        getStudentData().reminders.unshift({
-          id: `rem-${Date.now()}`, title, type, intervalHours, exactTime, days, enabled: true, lastTriggeredAt: Date.now()
-        });
-        document.getElementById('remTitleInput').value = '';
-        saveStudentState(); renderReminders();
-        showToast('ریمایندر ثبت شد.', 'success');
-      });
-
-      document.getElementById('reminderListContainer').addEventListener('click', e => {
-        const togId = e.target.closest('[data-toggle-rem]')?.dataset.toggleRem;
-        const delId = e.target.closest('[data-del-rem]')?.dataset.delRem;
-        const pd = getStudentData();
-        if (togId) {
-          const r = pd.reminders.find(x => x.id === togId);
-          if (r) { r.enabled = !r.enabled; saveStudentState(); renderReminders(); }
-        } else if (delId) {
-          pd.reminders = pd.reminders.filter(x => x.id !== delId);
-          saveStudentState(); renderReminders();
-        }
-      });
-
-      document.getElementById('notifListContainer').addEventListener('click', e => {
-        const delId = e.target.closest('[data-del-notif]')?.dataset.delNotif;
-        if (!delId) return;
-        const pd = getStudentData();
-        pd.notifications = pd.notifications.filter(n => n.id !== delId);
-        saveStudentState(); renderNotifications();
-      });
-
-      document.getElementById('clearAllNotifsBtn').addEventListener('click', () => {
-        getStudentData().notifications = [];
-        saveStudentState(); renderNotifications();
-      });
-
-      document.getElementById('dismissLiveBannerBtn').addEventListener('click', () => {
-        document.getElementById('liveReminderBanner').classList.add('hidden');
-      });
-
-      // دستیار Gemini
-      document.getElementById('aiRunPreviewBtn').addEventListener('click', runGeminiPreview);
-      document.getElementById('aiConfirmApplyBtn').addEventListener('click', applyPendingAiActions);
-      document.getElementById('aiDiscardPreviewBtn').addEventListener('click', () => {
-        pendingAiPreview = null;
-        document.getElementById('aiPreviewCard').classList.add('hidden');
-      });
-
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRec) {
-        const rec = new SpeechRec();
-        rec.lang = 'fa-IR';
-        document.getElementById('voiceInputBtn').addEventListener('click', () => {
-          document.getElementById('voiceStatusText').textContent = 'در حال گوش دادن...';
-          rec.start();
-        });
-        rec.onresult = ev => {
-          const txt = ev.results[0][0].transcript;
-          const el = document.getElementById('aiCommandInput');
-          el.value = el.value ? `${el.value} ${txt}` : txt;
-        };
-        rec.onend = () => {
-          document.getElementById('voiceStatusText').textContent = 'نتیجه قبل از تغییر در پلنر به تو نمایش داده می‌شود.';
-        };
-      }
-
-      // مودال تنظیمات دانش‌آموز
-      const modal = document.getElementById('settingsModal');
-      document.getElementById('openSettingsBtn').addEventListener('click', () => {
-        const pd = getStudentData();
-        document.getElementById('geminiKeyInput').value = pd.geminiApiKey || '';
-        document.getElementById('customCloudUrlInput').value = globalConfig.customCloudUrl || '';
-        document.getElementById('studentShareCodeDisplay').textContent = currentUser?.shareCode || '';
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      });
-      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
-      document.getElementById('copyStudentCodeBtn').addEventListener('click', () => {
-        const code = currentUser?.shareCode || '';
-        navigator.clipboard?.writeText(code);
-        showToast(`کد اتصال ${code} کپی شد ✓`, 'success');
-      });
-
-      document.getElementById('exportBackupBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(getStudentData(), null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `planner-${currentUser?.username || 'backup'}-${getTodayISO()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('فایل پشتیبان دانلود شد ✓', 'success');
-      });
-
-      document.getElementById('importBackupInput').addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const imported = JSON.parse(ev.target.result);
-            const pd = getStudentData();
-            if (imported.dailyLogs) pd.dailyLogs = mergeDailyLogs(pd.dailyLogs, imported.dailyLogs);
-            if (Array.isArray(imported.ideas)) pd.ideas = mergeById(pd.ideas, imported.ideas);
-            if (Array.isArray(imported.countdowns)) pd.countdowns = mergeById(pd.countdowns, imported.countdowns);
-            if (Array.isArray(imported.reminders)) pd.reminders = mergeById(pd.reminders, imported.reminders);
-            if (imported.dailyStudyGoalMinutes) pd.dailyStudyGoalMinutes = Number(imported.dailyStudyGoalMinutes);
-            saveStudentState(); renderAllStudent();
-            showToast('فایل پشتیبان بازیابی و ادغام شد ✓', 'success');
-          } catch (err) {
-            showToast('فایل پشتیبان معتبر نیست.', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
-        const pd = getStudentData();
-        pd.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
-        globalConfig.customCloudUrl = document.getElementById('customCloudUrlInput').value.trim();
-        saveGlobalConfig();
-        saveStudentState();
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        showToast('تنظیمات ذخیره شد ✓', 'success');
-      });
-    });
-  </script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
