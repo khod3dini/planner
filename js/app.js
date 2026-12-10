@@ -18,19 +18,6 @@ function showToast(msg, type = 'info') {
   setTimeout(() => el.remove(), 3000);
 }
 
-function renderSystemBroadcast() {
-  const banner = document.getElementById('adminBroadcastBanner');
-  const textEl = document.getElementById('adminBroadcastText');
-  const msg = (store.accountsDB.systemConfig?.broadcastMessage || '').trim();
-  if (!banner || !textEl) return;
-  if (msg) {
-    textEl.textContent = msg;
-    banner.classList.remove('hidden');
-  } else {
-    banner.classList.add('hidden');
-  }
-}
-
 function logoutSession() {
   store.currentUser = null;
   localStorage.removeItem(SESSION_KEY);
@@ -68,7 +55,6 @@ function applyActiveSessionView() {
         );
       }
       migrateLegacyIntoStudent(user, showToast);
-      renderSystemBroadcast();
       showMainView('student');
       ensureDayEntry(getTodayISO());
       renderAllStudent(showToast);
@@ -90,7 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   bindAuthEvents({
     onStudentLoginSuccess: () => {
-      renderSystemBroadcast();
       ensureDayEntry(getTodayISO());
       renderAllStudent(showToast);
     },
@@ -135,12 +120,9 @@ document.addEventListener('DOMContentLoaded', () => {
     store.saveGlobalConfig();
   });
 
-  document.getElementById('adminLogoutBtn').addEventListener('click', logoutSession);
-  document.getElementById('counselorLogoutBtn').addEventListener('click', logoutSession);
-  document.getElementById('studentLogoutBtn').addEventListener('click', logoutSession);
   document.getElementById('accModalLogoutBtn')?.addEventListener('click', logoutSession);
 
-  // دکمه‌های باز کردن پنل مدیریت حساب کاربری در تمام نقش‌ها
+  // دکمه‌های آیکون حساب کاربری (سمت چپ هدر در تمام نقش‌ها)
   document.getElementById('openStudentAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
   document.getElementById('openCounselorAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
   document.getElementById('openAdminAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
