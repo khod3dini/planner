@@ -122,10 +122,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('accModalLogoutBtn')?.addEventListener('click', logoutSession);
 
-  // دکمه‌های آیکون حساب کاربری (سمت چپ هدر در تمام نقش‌ها)
-  document.getElementById('openStudentAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
-  document.getElementById('openCounselorAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
-  document.getElementById('openAdminAccountBtn')?.addEventListener('click', () => openAccountModal(showToast));
+  document.getElementById('openStudentAccountBtn')?.addEventListener('click', () => openAccountModal());
+  document.getElementById('openCounselorAccountBtn')?.addEventListener('click', () => openAccountModal());
+  document.getElementById('openAdminAccountBtn')?.addEventListener('click', () => openAccountModal());
 
   const accountModal = document.getElementById('accountModal');
   document.getElementById('closeAccountModalBtn')?.addEventListener('click', () => {
