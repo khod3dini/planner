@@ -1,4 +1,4 @@
-import {
+mport {
   GRADE_TRACKS, getSubjectsForTrack, getTrackLabel,
   createDefaultStudentPlannerData, getActiveItems
 } from './storage.js';
@@ -63,7 +63,6 @@ export function populateSubjectDropdowns(dayEntry = null) {
     }
   });
 
-  // کرنومتر از بین درس‌های برنامه درسی امروز انتخاب کند
   const swSel = document.getElementById('swPlanItemSelect');
   if (swSel) {
     const prevSw = swSel.value;
@@ -124,7 +123,6 @@ export function renderStudySection(dayEntry) {
   document.getElementById('studyMainProgressBar').style.width = `${pct}%`;
   document.getElementById('dailyStudyGoalInput').value = goalMins;
 
-  // لیست برنامه درسی امروز
   const planUl = document.getElementById('studySessionsListContainer');
   planUl.innerHTML = '';
   if (activePlan.length === 0) {
@@ -176,7 +174,6 @@ export function renderStudySection(dayEntry) {
     });
   }
 
-  // تفکیک دروس پایه تحصیلی کاربر (برنامه vs خوانده‌شده)
   const subGrid = document.getElementById('subjectsBreakdownGrid');
   subGrid.innerHTML = '';
   subjects.forEach(sub => {
