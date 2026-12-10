@@ -100,6 +100,8 @@ export function mergeDailyLogs(targetLogs = {}, sourceLogs = {}) {
   return result;
 }
 
+let pushDebounceTimer = null;
+
 export const store = {
   accountsDB: {
     users: {},
@@ -145,6 +147,15 @@ export const store = {
   saveAccountsLocal() {
     this.accountsDB.updatedAt = Date.now();
     localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
+  },
+
+  scheduleBackgroundPush(onToast, delayMs = 350) {
+    this.saveAccountsLocal();
+    if (pushDebounceTimer) clearTimeout(pushDebounceTimer);
+    pushDebounceTimer = setTimeout(() => {
+      pushDebounceTimer = null;
+      this.pushToWorker(onToast);
+    }, delayMs);
   },
 
   async saveAndSync(onToast) {
