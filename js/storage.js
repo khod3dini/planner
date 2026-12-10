@@ -1,15 +1,17 @@
 import { getTodayISO, jalaliToISO, isoToJalaliObj } from './jalali.js';
 
-export const ACCOUNTS_DB_KEY = 'adhd_planner_github_accounts_db_v1';
-export const SESSION_KEY = 'adhd_planner_active_session_v1';
-export const GLOBAL_CONFIG_KEY = 'adhd_planner_global_cfg_v1';
+export const ACCOUNTS_DB_KEY = 'adhd_planner_accounts_db_v2';
+export const SESSION_KEY = 'adhd_planner_active_session_v2';
+export const GLOBAL_CONFIG_KEY = 'adhd_planner_global_cfg_v2';
 export const LEGACY_KEYS = [
-  'adhd_planner_accounts_db_v1',
+  'adhd_planner_github_accounts_db_v1',
   'adhd_personal_planner_persistent_store',
   'adhd_personal_planner_jalali_v4',
   'adhd_personal_planner_jalali_v3',
   'adhd_personal_planner_v2'
 ];
+
+export const WORKER_API_URL = 'https://planner-sync.a-dinpoor7.workers.dev';
 
 export const GRADE12_MATH_SUBJECTS = [
   { id: 'hesaban2', name: 'حسابان ۲', icon: '📐' },
@@ -100,7 +102,7 @@ export function mergeDailyLogs(targetLogs = {}, sourceLogs = {}) {
 
 export const store = {
   accountsDB: { users: {}, updatedAt: 0 },
-  globalConfig: { theme: 'dark', gistId: '', githubToken: '' },
+  globalConfig: { theme: 'dark' },
   currentUser: null,
 
   load() {
@@ -132,131 +134,85 @@ export const store = {
 
   async saveAndSync(onToast) {
     this.saveAccountsLocal();
-    await this.pushToGithubGist(onToast);
+    await this.pushToWorker(onToast);
   },
 
-  // همگام‌سازی واقعی حساب‌ها و لاگ‌ها با GitHub Gist API
-  async pullFromGithubGist(onToast) {
-    const token = (this.globalConfig.githubToken || '').trim();
-    const gistId = (this.globalConfig.gistId || '').trim();
-    const badge = document.getElementById('syncStatusBadge');
+  mergeRemoteUsers(remoteDb) {
+    if (!remoteDb || !remoteDb.users) return;
+    Object.keys(remoteDb.users).forEach(uname => {
+      const rUser = remoteDb.users[uname];
+      const lUser = this.accountsDB.users[uname];
+      if (!lUser) {
+        this.accountsDB.users[uname] = rUser;
+      } else {
+        lUser.fullName = rUser.fullName || lUser.fullName;
+        lUser.role = rUser.role || lUser.role;
+        if (rUser.shareCode) lUser.shareCode = rUser.shareCode;
+        if (rUser.role === 'counselor') {
+          lUser.linkedStudents = Array.from(new Set([...(lUser.linkedStudents || []), ...(rUser.linkedStudents || [])]));
+        }
+        if (rUser.role === 'student' && rUser.plannerData && lUser.plannerData) {
+          lUser.plannerData.dailyLogs = mergeDailyLogs(rUser.plannerData.dailyLogs, lUser.plannerData.dailyLogs);
+          lUser.plannerData.ideas = mergeById(rUser.plannerData.ideas, lUser.plannerData.ideas);
+          lUser.plannerData.countdowns = mergeById(rUser.plannerData.countdowns, lUser.plannerData.countdowns);
+          lUser.plannerData.reminders = mergeById(rUser.plannerData.reminders, lUser.plannerData.reminders);
+          if (rUser.plannerData.dailyStudyGoalMinutes) {
+            lUser.plannerData.dailyStudyGoalMinutes = Number(rUser.plannerData.dailyStudyGoalMinutes);
+          }
+        }
+      }
+    });
+    this.accountsDB.updatedAt = Math.max(Number(this.accountsDB.updatedAt || 0), Number(remoteDb.updatedAt || 0));
+    localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
+    if (this.currentUser && this.accountsDB.users[this.currentUser.username]) {
+      this.currentUser = this.accountsDB.users[this.currentUser.username];
+    }
+  },
 
-    if (!gistId) {
+  async pullFromWorker(onToast) {
+    const endpoint = (WORKER_API_URL || '').trim().replace(/\/+$/, '');
+    const badge = document.getElementById('syncStatusBadge');
+    if (!endpoint) {
       if (badge) badge.textContent = 'ذخیره محلی';
       return false;
     }
 
     try {
-      const headers = { 'Accept': 'application/vnd.github+json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, { headers });
+      const res = await fetch(`${endpoint}/db`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const gistJson = await res.json();
-      const fileContentStr = gistJson.files?.['planner_db.json']?.content;
-      if (!fileContentStr) return false;
-
-      const remoteDb = JSON.parse(fileContentStr);
+      const remoteDb = await res.json();
       if (remoteDb && remoteDb.users) {
-        Object.keys(remoteDb.users).forEach(uname => {
-          const rUser = remoteDb.users[uname];
-          const lUser = this.accountsDB.users[uname];
-          if (!lUser) {
-            this.accountsDB.users[uname] = rUser;
-          } else {
-            lUser.fullName = rUser.fullName || lUser.fullName;
-            lUser.role = rUser.role || lUser.role;
-            if (rUser.shareCode) lUser.shareCode = rUser.shareCode;
-            if (rUser.role === 'counselor') {
-              lUser.linkedStudents = Array.from(new Set([...(lUser.linkedStudents || []), ...(rUser.linkedStudents || [])]));
-            }
-            if (rUser.role === 'student' && rUser.plannerData && lUser.plannerData) {
-              lUser.plannerData.dailyLogs = mergeDailyLogs(rUser.plannerData.dailyLogs, lUser.plannerData.dailyLogs);
-              lUser.plannerData.ideas = mergeById(rUser.plannerData.ideas, lUser.plannerData.ideas);
-              lUser.plannerData.countdowns = mergeById(rUser.plannerData.countdowns, lUser.plannerData.countdowns);
-              lUser.plannerData.reminders = mergeById(rUser.plannerData.reminders, lUser.plannerData.reminders);
-              if (rUser.plannerData.dailyStudyGoalMinutes) {
-                lUser.plannerData.dailyStudyGoalMinutes = Number(rUser.plannerData.dailyStudyGoalMinutes);
-              }
-            }
-          }
-        });
-
-        this.accountsDB.updatedAt = Math.max(Number(this.accountsDB.updatedAt || 0), Number(remoteDb.updatedAt || 0));
-        localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(this.accountsDB));
-
-        if (this.currentUser && this.accountsDB.users[this.currentUser.username]) {
-          this.currentUser = this.accountsDB.users[this.currentUser.username];
-        }
+        this.mergeRemoteUsers(remoteDb);
       }
-
-      if (badge) badge.textContent = 'همگام با GitHub ✓';
+      if (badge) badge.textContent = 'همگام ✓';
       return true;
-    } catch (err) {
-      if (badge) badge.textContent = 'خطای اتصال GitHub';
-      if (onToast) onToast('خطا در خواندن از GitHub Gist. Gist ID و Token را بررسی کنید.', 'error');
+    } catch (e) {
+      if (badge) badge.textContent = 'آفلاین / محلی';
+      if (onToast) onToast('عدم دسترسی به سرور همگام‌سازی؛ اطلاعات محلی در دسترس است.', 'info');
       return false;
     }
   },
 
-  async pushToGithubGist(onToast) {
-    const token = (this.globalConfig.githubToken || '').trim();
-    const gistId = (this.globalConfig.gistId || '').trim();
+  async pushToWorker(onToast) {
+    const endpoint = (WORKER_API_URL || '').trim().replace(/\/+$/, '');
     const badge = document.getElementById('syncStatusBadge');
-
-    if (!token) {
-      if (badge) badge.textContent = gistId ? 'فقط خواندن Gist' : 'ذخیره محلی';
+    if (!endpoint) {
+      if (badge) badge.textContent = 'ذخیره محلی';
       return false;
     }
 
-    const payloadContent = JSON.stringify(this.accountsDB, null, 2);
-
     try {
-      if (!gistId) {
-        // ساخت خودکار یک Gist مخفی جدید در حساب GitHub کاربر
-        const createRes = await fetch('https://api.github.com/gists', {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/vnd.github+json',
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            description: 'ADHD Smart Planner Database (Accounts & Logs)',
-            public: false,
-            files: {
-              'planner_db.json': { content: payloadContent }
-            }
-          })
-        });
-        if (!createRes.ok) throw new Error(`HTTP ${createRes.status}`);
-        const created = await createRes.json();
-        this.globalConfig.gistId = created.id;
-        this.saveGlobalConfig();
-        if (badge) badge.textContent = 'همگام با GitHub ✓';
-        if (onToast) onToast(`دیتابیس جدید در GitHub ساخته شد (Gist ID: ${created.id}) ✓`, 'success');
-        return true;
-      } else {
-        const patchRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
-          method: 'PATCH',
-          headers: {
-            'Accept': 'application/vnd.github+json',
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            files: {
-              'planner_db.json': { content: payloadContent }
-            }
-          })
-        });
-        if (!patchRes.ok) throw new Error(`HTTP ${patchRes.status}`);
-        if (badge) badge.textContent = 'همگام با GitHub ✓';
-        return true;
-      }
-    } catch (err) {
-      if (badge) badge.textContent = 'خطای ارسال GitHub';
-      if (onToast) onToast('خطا در ذخیره روی GitHub Gist.', 'error');
+      const res = await fetch(`${endpoint}/db`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.accountsDB)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (badge) badge.textContent = 'همگام ✓';
+      return true;
+    } catch (e) {
+      if (badge) badge.textContent = 'آفلاین / محلی';
+      if (onToast) onToast('تغییر به‌صورت محلی ذخیره شد و پس از اتصال ارسال می‌شود.', 'info');
       return false;
     }
   }
