@@ -224,10 +224,8 @@
     </header>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <!-- کارت‌های آمار کلی و سلامت همگام‌سازی -->
       <div id="adminStatsGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
 
-      <!-- تنظیمات عمومی سیستم و اعلان سراسری -->
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
         <h2 class="text-sm sm:text-base font-extrabold">⚙️ تنظیمات عمومی سیستم و اعلان سراسری</h2>
         <form id="adminSystemSettingsForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
@@ -249,7 +247,6 @@
         </form>
       </section>
 
-      <!-- مدیریت ارتباط مشاور و دانش‌آموز -->
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold">🔗 مدیریت ارتباط مشاور و دانش‌آموز</h2>
@@ -269,7 +266,6 @@
         <div id="adminLinksList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- مدیریت کاربران -->
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm sm:text-base font-extrabold">👥 مدیریت حساب‌های کاربری</h2>
@@ -410,7 +406,6 @@
         </div>
       </div>
 
-      <!-- بنر اعلان سراسری ادمین در صورت وجود -->
       <div id="adminBroadcastBanner" class="hidden bg-amber-500/15 border-t border-amber-500/30 text-amber-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 text-xs font-bold flex items-center gap-2">
           <span>📢</span>
@@ -418,7 +413,6 @@
         </div>
       </div>
 
-      <!-- نوار سوییچ سریع روزهای شمسی -->
       <div class="bg-slate-100/80 dark:bg-slate-950/60 border-t border-slate-200/50 dark:border-slate-800/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -1006,7 +1000,7 @@
     </div>
   </div>
 
-  <!-- مودال تنظیمات دانش‌آموز (کد اتصال مشاور + Gemini API + پشتیبان‌گیری) -->
+  <!-- مودال تنظیمات دانش‌آموز -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
       <div class="flex items-center justify-between">
@@ -1014,7 +1008,6 @@
         <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
 
-      <!-- کد اتصال مشاور -->
       <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-1.5">
         <p class="text-xs font-extrabold text-indigo-400">🔗 کد اتصال شما برای مشاور</p>
         <div class="flex items-center justify-between gap-2">
@@ -1036,7 +1029,6 @@
           class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs" />
       </div>
 
-      <!-- پشتیبان‌گیری و بازیابی -->
       <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
         <p class="text-xs font-bold text-emerald-400">💾 پشتیبان‌گیری و بازیابی فایل (JSON)</p>
         <div class="flex flex-wrap gap-2 pt-1">
