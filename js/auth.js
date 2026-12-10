@@ -1,7 +1,8 @@
 import {
-  store, SESSION_KEY, LEGACY_KEYS,
+  store, SESSION_KEY, SESSIONS_LOG_KEY, LEGACY_KEYS,
+  GRADE_TRACKS, getTrackLabel,
   createDefaultStudentPlannerData, mergeDailyLogs, mergeById,
-  normalizeUsername, createPasswordCredentials, verifyUserPassword
+  validateUsernameOrEmail, createPasswordCredentials, verifyUserPassword
 } from './storage.js';
 import {
   formatJalaliFull, formatMinutesReadable, formatJalaliShort,
@@ -10,15 +11,51 @@ import {
 
 let selectedCounselorStudentUsername = null;
 
+function detectDeviceLabel() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua)) return '📱 iOS / iPhone';
+  if (/Android/i.test(ua)) return '📱 Android';
+  if (/Windows/i.test(ua)) return '💻 Windows PC';
+  if (/Mac/i.test(ua)) return '💻 Mac';
+  return '🌐 مرورگر وب';
+}
+
+export function getSessionsHistory(username) {
+  try {
+    const raw = localStorage.getItem(SESSIONS_LOG_KEY);
+    const all = raw ? JSON.parse(raw) : {};
+    return Array.isArray(all[username]) ? all[username] : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+export function setSessionsHistory(username, list) {
+  try {
+    const raw = localStorage.getItem(SESSIONS_LOG_KEY);
+    const all = raw ? JSON.parse(raw) : {};
+    all[username] = list;
+    localStorage.setItem(SESSIONS_LOG_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+
 export function saveSession(user) {
   if (!user || !user.username) return;
+  const statusVal = user.status || (user.disabled ? 'disabled' : 'active');
   const sessionObj = {
     username: user.username,
     role: user.role || 'student',
+    status: statusVal,
     loggedInAt: Date.now(),
-    sessionId: `ses-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    device: detectDeviceLabel(),
+    sessionId: `ses-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
   };
   localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+
+  const history = getSessionsHistory(user.username).filter(s => s.sessionId !== sessionObj.sessionId);
+  history.unshift(sessionObj);
+  if (history.length > 8) history.length = 8;
+  setSessionsHistory(user.username, history);
 }
 
 export function getSavedSession() {
@@ -27,9 +64,24 @@ export function getSavedSession() {
     if (!raw) return null;
     if (raw.startsWith('{')) {
       const parsed = JSON.parse(raw);
-      return parsed && parsed.username ? parsed : null;
+      if (!parsed || !parsed.username) return null;
+      return {
+        username: parsed.username,
+        role: parsed.role || 'student',
+        status: parsed.status || 'active',
+        loggedInAt: Number(parsed.loggedInAt) || Date.now(),
+        device: parsed.device || detectDeviceLabel(),
+        sessionId: parsed.sessionId || 'ses-current'
+      };
     }
-    return { username: raw, loggedInAt: Date.now(), sessionId: 'legacy' };
+    return {
+      username: raw,
+      role: 'student',
+      status: 'active',
+      loggedInAt: Date.now(),
+      device: detectDeviceLabel(),
+      sessionId: 'ses-legacy'
+    };
   } catch (e) {
     return null;
   }
@@ -38,6 +90,18 @@ export function getSavedSession() {
 export function generateShareCode() {
   const num = Math.floor(100000 + Math.random() * 900000);
   return `STU-${num}`;
+}
+
+export function populateGradeTrackSelect(selectEl, selectedVal = '12_math') {
+  if (!selectEl) return;
+  selectEl.innerHTML = '';
+  Object.values(GRADE_TRACKS).forEach(tr => {
+    const opt = document.createElement('option');
+    opt.value = tr.id;
+    opt.textContent = tr.label;
+    if (tr.id === selectedVal) opt.selected = true;
+    selectEl.appendChild(opt);
+  });
 }
 
 export function showMainView(viewName) {
@@ -69,7 +133,8 @@ export function openAuthScreen(tab = 'login') {
 
 export function migrateLegacyIntoStudent(user, onToast) {
   if (!user || user.role !== 'student') return;
-  const pd = user.plannerData || createDefaultStudentPlannerData(store.accountsDB.systemConfig?.defaultStudyGoalMinutes || 180);
+  const track = user.gradeTrack || '12_math';
+  const pd = user.plannerData || createDefaultStudentPlannerData(store.accountsDB.systemConfig?.defaultStudyGoalMinutes || 180, track);
   let migrated = false;
 
   LEGACY_KEYS.forEach(k => {
@@ -101,6 +166,42 @@ export function migrateLegacyIntoStudent(user, onToast) {
   }
 }
 
+export function renderAccountSessionsList(user) {
+  const container = document.getElementById('accSessionsListContainer');
+  if (!container || !user) return;
+  const currentSes = getSavedSession();
+  const history = getSessionsHistory(user.username);
+
+  if (history.length === 0) {
+    container.innerHTML = '<p class="text-[11px] text-slate-400">نشست ثبت‌شده‌ای وجود ندارد.</p>';
+    return;
+  }
+
+  container.innerHTML = history.map(ses => {
+    const isCurrent = currentSes && ses.sessionId === currentSes.sessionId;
+    const timeStr = new Date(ses.loggedInAt).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' });
+    return `
+      <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold truncate">${escapeHtml(ses.device || 'مرورگر')}</span>
+            ${isCurrent
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold">نشست فعلی</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400 text-[10px] font-bold">قبلی</span>'}
+          </div>
+          <p class="text-[10px] text-slate-400 mt-0.5" dir="ltr">${escapeHtml(ses.sessionId)} • ${timeStr}</p>
+        </div>
+        ${!isCurrent ? `
+          <button type="button" data-revoke-session="${escapeHtml(ses.sessionId)}"
+            class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-[10px] font-bold cursor-pointer shrink-0">
+            حذف نشست
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
 export function openAccountModal(onToast) {
   const user = store.currentUser;
   if (!user) return;
@@ -114,15 +215,24 @@ export function openAccountModal(onToast) {
     admin: '🛡️ مدیر کل (ادمین)'
   };
 
+  const statusVal = user.status || (user.disabled ? 'disabled' : 'active');
   document.getElementById('accProfileFullNameInput').value = user.fullName || '';
   document.getElementById('accProfileUsernameText').textContent = user.username || '';
   document.getElementById('accProfileRoleBadge').textContent = roleLabels[user.role] || user.role;
 
+  const statusBadge = document.getElementById('accProfileStatusBadge');
+  if (statusBadge) {
+    statusBadge.textContent = statusVal === 'active' ? '● فعال' : '● غیرفعال';
+    statusBadge.className = statusVal === 'active'
+      ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+      : 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30';
+  }
+
   const session = getSavedSession();
   const loginTimeText = session?.loggedInAt
     ? new Date(session.loggedInAt).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' })
-    : 'نشست فعال فعلی';
-  document.getElementById('accSessionInfoText').textContent = `ورود فعال: ${loginTimeText}`;
+    : 'نشست فعال';
+  document.getElementById('accSessionInfoText').textContent = `شناسه نشست: ${session?.sessionId || '—'} • ورود: ${loginTimeText}`;
 
   const studentSection = document.getElementById('accStudentToolsSection');
   const counselorSection = document.getElementById('accCounselorToolsSection');
@@ -132,6 +242,9 @@ export function openAccountModal(onToast) {
     counselorSection.classList.add('hidden');
     if (!user.shareCode) user.shareCode = generateShareCode();
     document.getElementById('studentShareCodeDisplay').textContent = user.shareCode;
+
+    const currentTrack = user.gradeTrack || user.plannerData?.gradeTrack || '12_math';
+    populateGradeTrackSelect(document.getElementById('accStudentGradeTrackSelect'), currentTrack);
   } else if (user.role === 'counselor') {
     studentSection.classList.add('hidden');
     counselorSection.classList.remove('hidden');
@@ -141,6 +254,8 @@ export function openAccountModal(onToast) {
     counselorSection.classList.add('hidden');
   }
 
+  renderAccountSessionsList(user);
+
   document.getElementById('accCurrentPassInput').value = '';
   document.getElementById('accNewPassInput').value = '';
   document.getElementById('accConfirmPassInput').value = '';
@@ -149,7 +264,7 @@ export function openAccountModal(onToast) {
   modal.classList.add('flex');
 }
 
-function renderAccountCounselorLinks(onToast) {
+function renderAccountCounselorLinks() {
   const user = store.currentUser;
   const listEl = document.getElementById('accCounselorLinkedList');
   if (!listEl || !user || user.role !== 'counselor') return;
@@ -201,6 +316,7 @@ export function renderCounselorDashboard() {
     if (!stu) {
       return `<li class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-400">${escapeHtml(uname)} (در انتظار همگام‌سازی)</li>`;
     }
+    const trackLabel = getTrackLabel(stu.gradeTrack || stu.plannerData?.gradeTrack || '12_math');
     return `
       <li>
         <button type="button" data-select-counselor-stu="${escapeHtml(uname)}"
@@ -211,7 +327,7 @@ export function renderCounselorDashboard() {
           }">
           <div>
             <p class="text-xs sm:text-sm font-bold">${escapeHtml(stu.fullName)}</p>
-            <p class="text-[10px] text-slate-400" dir="ltr">${escapeHtml(stu.shareCode || uname)}</p>
+            <p class="text-[10px] text-slate-400">${escapeHtml(trackLabel)} • <span dir="ltr">${escapeHtml(stu.shareCode || uname)}</span></p>
           </div>
           <span class="text-xs">←</span>
         </button>
@@ -231,6 +347,7 @@ function renderSelectedStudentForCounselor(username) {
   }
 
   const pd = stu.plannerData || createDefaultStudentPlannerData();
+  const trackLabel = getTrackLabel(stu.gradeTrack || pd.gradeTrack || '12_math');
   const todayISO = getTodayISO();
   const todayLog = pd.dailyLogs[todayISO] || {};
   const goalMins = Number(pd.dailyStudyGoalMinutes) || 180;
@@ -245,14 +362,14 @@ function renderSelectedStudentForCounselor(username) {
     const iso = dateObjToISO(d);
     const lg = pd.dailyLogs[iso] || {};
     const mins = Number(lg.studyMinutes) || 0;
-    const tests = Array.isArray(lg.studySessions)
-      ? lg.studySessions.reduce((s, x) => s + (Number(x.testCount) || 0), 0)
-      : 0;
+    const activeSes = Array.isArray(lg.studySessions) ? lg.studySessions.filter(x => !x.deleted) : [];
+    const tests = activeSes.reduce((s, x) => s + (Number(x.testCount) || 0), 0);
     weekStudyMins += mins;
     weekTests += tests;
 
-    const tasksTotal = Array.isArray(lg.tasks) ? lg.tasks.length : 0;
-    const tasksDone = Array.isArray(lg.tasks) ? lg.tasks.filter(t => t.completed).length : 0;
+    const activeTasks = Array.isArray(lg.tasks) ? lg.tasks.filter(t => !t.deleted) : [];
+    const tasksTotal = activeTasks.length;
+    const tasksDone = activeTasks.filter(t => t.completed).length;
     const schText = lg.school === true ? '✅ رفت' : (lg.school === false ? '❌ نرفت' : '—');
     const sleepText = lg.sleepMinutes > 0 ? formatMinutesReadable(lg.sleepMinutes) : '—';
 
@@ -268,13 +385,13 @@ function renderSelectedStudentForCounselor(username) {
     `);
   }
 
-  const todaySessions = Array.isArray(todayLog.studySessions) ? todayLog.studySessions : [];
+  const todaySessions = Array.isArray(todayLog.studySessions) ? todayLog.studySessions.filter(x => !x.deleted) : [];
 
   container.innerHTML = `
     <div class="space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/60 dark:border-slate-800">
         <div>
-          <h3 class="text-base font-black">${escapeHtml(stu.fullName)}</h3>
+          <h3 class="text-base font-black">${escapeHtml(stu.fullName)} <span class="text-xs font-bold text-indigo-400">(${escapeHtml(trackLabel)})</span></h3>
           <p class="text-[11px] text-slate-400">کد اتصال: <span dir="ltr" class="font-bold">${escapeHtml(stu.shareCode || '')}</span> • هدف مطالعه روزانه: ${toPersianDigits(goalMins)} دقیقه</p>
         </div>
       </div>
@@ -333,21 +450,31 @@ function renderSelectedStudentForCounselor(username) {
   `;
 }
 
-export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onToast }) {
+export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onStudentTrackChanged, onToast }) {
+  populateGradeTrackSelect(document.getElementById('regGradeTrackSelect'), '12_math');
+
+  document.querySelectorAll('input[name="regRole"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const isStudent = document.querySelector('input[name="regRole"]:checked')?.value === 'student';
+      document.getElementById('regGradeTrackBox')?.classList.toggle('hidden', !isStudent);
+    });
+  });
+
   // ثبت‌نام
   document.getElementById('registerForm').addEventListener('submit', async e => {
     e.preventDefault();
     const fullName = document.getElementById('regFullNameInput').value.trim();
-    const username = normalizeUsername(document.getElementById('regUsernameInput').value);
+    const userCheck = validateUsernameOrEmail(document.getElementById('regUsernameInput').value);
     const password = document.getElementById('regPasswordInput').value;
     const role = document.querySelector('input[name="regRole"]:checked')?.value || 'student';
+    const gradeTrack = document.getElementById('regGradeTrackSelect')?.value || '12_math';
 
     if (!fullName || fullName.length < 2) {
       onToast('لطفاً نام و نام خانوادگی معتبر وارد کنید.', 'error');
       return;
     }
-    if (!username || username.length < 3) {
-      onToast('نام کاربری یا ایمیل باید حداقل ۳ کاراکتر باشد.', 'error');
+    if (!userCheck.valid) {
+      onToast(userCheck.error, 'error');
       return;
     }
     if (!password || password.length < 4) {
@@ -355,6 +482,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
       return;
     }
 
+    const username = userCheck.value;
     const btn = document.getElementById('registerSubmitBtn');
     btn.disabled = true;
     btn.textContent = 'در حال ساخت حساب...';
@@ -367,17 +495,21 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
         return;
       }
 
-      const passwordCred = await createPasswordCredentials(password);
+      const { passwordHash, passwordSalt } = await createPasswordCredentials(password);
       const defaultGoal = Number(store.accountsDB.systemConfig?.defaultStudyGoalMinutes) || 180;
       const newUser = {
         username,
         fullName,
-        password: passwordCred,
+        password: '',
+        passwordHash,
+        passwordSalt,
         role,
+        status: 'active',
         disabled: false,
+        gradeTrack: role === 'student' ? gradeTrack : '12_math',
         shareCode: role === 'student' ? generateShareCode() : '',
         linkedStudents: [],
-        plannerData: role === 'student' ? createDefaultStudentPlannerData(defaultGoal) : null,
+        plannerData: role === 'student' ? createDefaultStudentPlannerData(defaultGoal, gradeTrack) : null,
         updatedAt: Date.now()
       };
 
@@ -406,11 +538,16 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
   // ورود
   document.getElementById('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const username = normalizeUsername(document.getElementById('loginUsernameInput').value);
+    const userCheck = validateUsernameOrEmail(document.getElementById('loginUsernameInput').value);
     const password = document.getElementById('loginPasswordInput').value;
 
-    if (!username || !password) return;
+    if (!userCheck.valid) {
+      onToast(userCheck.error, 'error');
+      return;
+    }
+    if (!password) return;
 
+    const username = userCheck.value;
     const btn = document.getElementById('loginSubmitBtn');
     btn.disabled = true;
     btn.textContent = 'در حال بررسی...';
@@ -423,7 +560,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
         onToast('حسابی با این نام کاربری یافت نشد.', 'error');
         return;
       }
-      if (user.disabled) {
+      if (user.status === 'disabled' || user.disabled) {
         onToast('این حساب کاربری توسط مدیر سیستم غیرفعال شده است.', 'error');
         return;
       }
@@ -434,12 +571,17 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
         return;
       }
 
-      // ارتقای خودکار رمزهای قدیمی به فرمت هش‌شده
-      if (!String(user.password || '').startsWith('sha256$')) {
-        user.password = await createPasswordCredentials(password);
+      // انتقال رمزهای قدیمی به ستون‌های جداگانه passwordHash و passwordSalt
+      if (!user.passwordHash || !user.passwordSalt) {
+        const creds = await createPasswordCredentials(password);
+        user.passwordHash = creds.passwordHash;
+        user.passwordSalt = creds.passwordSalt;
+        user.password = '';
         await store.pushSingleUserToSupabase(user);
       }
 
+      user.status = 'active';
+      user.disabled = false;
       store.currentUser = user;
       saveSession(user);
       onToast(`خوش آمدی ${user.fullName} 👋`, 'success');
@@ -452,7 +594,10 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
         renderCounselorDashboard();
       } else {
         if (!user.plannerData) {
-          user.plannerData = createDefaultStudentPlannerData(store.accountsDB.systemConfig?.defaultStudyGoalMinutes || 180);
+          user.plannerData = createDefaultStudentPlannerData(
+            store.accountsDB.systemConfig?.defaultStudyGoalMinutes || 180,
+            user.gradeTrack || '12_math'
+          );
         }
         migrateLegacyIntoStudent(user, onToast);
         showMainView('student');
@@ -507,7 +652,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
     onToast('اطلاعات دانش‌آموزان بروزرسانی شد ✓', 'success');
   });
 
-  // رویدادهای بخش مدیریت حساب کاربری (پروفایل، تغییر رمز، بازتولید کد، قطع اتصال دانش‌آموز)
+  // ویرایش نام نمایشی در حساب کاربری
   document.getElementById('accProfileForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const user = store.currentUser;
@@ -532,9 +677,27 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
       if (badgeEl) badgeEl.textContent = user.fullName;
     }
 
-    onToast('نام پروفایل با موفقیت به‌روز شد ✓', 'success');
+    onToast('نام پروفایل به‌روز شد ✓', 'success');
   });
 
+  // تغییر پایه و رشته تحصیلی دانش‌آموز در حساب کاربری
+  document.getElementById('accSaveGradeTrackBtn')?.addEventListener('click', async () => {
+    const user = store.currentUser;
+    if (!user || user.role !== 'student') return;
+    const newTrack = document.getElementById('accStudentGradeTrackSelect')?.value;
+    if (!newTrack || !GRADE_TRACKS[newTrack]) return;
+
+    user.gradeTrack = newTrack;
+    if (user.plannerData) {
+      user.plannerData.gradeTrack = newTrack;
+    }
+    store.accountsDB.users[user.username] = user;
+    await store.pushSingleUserToSupabase(user);
+    if (onStudentTrackChanged) onStudentTrackChanged();
+    onToast(`پایه و رشته تحصیلی به «${getTrackLabel(newTrack)}» تغییر کرد ✓`, 'success');
+  });
+
+  // تغییر رمز عبور با ذخیره جداگانه passwordHash و passwordSalt
   document.getElementById('accPasswordForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const user = store.currentUser;
@@ -563,7 +726,10 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
       return;
     }
 
-    user.password = await createPasswordCredentials(newPass);
+    const creds = await createPasswordCredentials(newPass);
+    user.passwordHash = creds.passwordHash;
+    user.passwordSalt = creds.passwordSalt;
+    user.password = '';
     store.accountsDB.users[user.username] = user;
     await store.pushSingleUserToSupabase(user);
 
@@ -573,6 +739,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
     onToast('رمز عبور حساب شما با موفقیت تغییر کرد ✓', 'success');
   });
 
+  // بازتولید کد اتصال دانش‌آموز
   document.getElementById('regenerateStudentCodeBtn')?.addEventListener('click', async () => {
     const user = store.currentUser;
     if (!user || user.role !== 'student') return;
@@ -583,13 +750,34 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onT
     onToast(`کد اتصال جدید ساخته شد: ${user.shareCode}`, 'success');
   });
 
+  // قطع اتصال دانش‌آموز در حساب مشاور
   document.getElementById('accCounselorLinkedList')?.addEventListener('click', async e => {
     const targetUsername = e.target.closest('[data-acc-unlink-stu]')?.dataset.accUnlinkStu;
     if (!targetUsername || !store.currentUser || store.currentUser.role !== 'counselor') return;
     store.currentUser.linkedStudents = (store.currentUser.linkedStudents || []).filter(u => u !== targetUsername);
     await store.pushSingleUserToSupabase(store.currentUser);
-    renderAccountCounselorLinks(onToast);
+    renderAccountCounselorLinks();
     renderCounselorDashboard();
     onToast('اتصال دانش‌آموز قطع شد.', 'info');
+  });
+
+  // مدیریت نشست‌ها (حذف نشست‌های قبلی یا بستن سایر نشست‌ها)
+  document.getElementById('accSessionsListContainer')?.addEventListener('click', e => {
+    const revokeId = e.target.closest('[data-revoke-session]')?.dataset.revokeSession;
+    const user = store.currentUser;
+    if (!revokeId || !user) return;
+    const updated = getSessionsHistory(user.username).filter(s => s.sessionId !== revokeId);
+    setSessionsHistory(user.username, updated);
+    renderAccountSessionsList(user);
+    onToast('نشست انتخاب‌شده حذف شد.', 'info');
+  });
+
+  document.getElementById('accClearOtherSessionsBtn')?.addEventListener('click', () => {
+    const user = store.currentUser;
+    if (!user) return;
+    const cur = getSavedSession();
+    setSessionsHistory(user.username, cur ? [cur] : []);
+    renderAccountSessionsList(user);
+    onToast('تمام نشست‌های دیگر پاک شدند ✓', 'success');
   });
 }
