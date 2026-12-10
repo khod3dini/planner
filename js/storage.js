@@ -1,9 +1,11 @@
 import { getTodayISO, jalaliToISO, isoToJalaliObj } from './jalali.js';
 
-export const ACCOUNTS_DB_KEY = 'adhd_planner_accounts_db_v2';
-export const SESSION_KEY = 'adhd_planner_active_session_v2';
+export const ACCOUNTS_DB_KEY = 'adhd_planner_accounts_db_v3';
+export const SESSION_KEY = 'adhd_planner_active_session_v3';
+export const SESSIONS_LOG_KEY = 'adhd_planner_sessions_history_v3';
 export const GLOBAL_CONFIG_KEY = 'adhd_planner_global_cfg_v2';
 export const LEGACY_KEYS = [
+  'adhd_planner_accounts_db_v2',
   'adhd_planner_github_accounts_db_v1',
   'adhd_personal_planner_persistent_store',
   'adhd_personal_planner_jalali_v4',
@@ -14,18 +16,119 @@ export const LEGACY_KEYS = [
 export const SUPABASE_URL = 'https://mwucmagvjetbsbnfnxar.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_m9J-QNHsVPJDz0e1AQ1QHQ_q09p4_zp';
 
-export const GRADE12_MATH_SUBJECTS = [
-  { id: 'hesaban2', name: 'حسابان ۲', icon: '📐' },
-  { id: 'hendese3', name: 'هندسه ۳', icon: '📏' },
-  { id: 'gosaste', name: 'ریاضیات گسسته', icon: '🔢' },
-  { id: 'fizik3', name: 'فیزیک ۳', icon: '⚛️' },
-  { id: 'shimi3', name: 'شیمی ۳', icon: '🧪' },
-  { id: 'farsi3', name: 'فارسی ۳', icon: '📖' },
-  { id: 'arabi3', name: 'عربی ۳', icon: '🕌' },
-  { id: 'dini3', name: 'دینی ۳', icon: '✨' },
-  { id: 'zaban3', name: 'زبان انگلیسی ۳', icon: '🌐' },
-  { id: 'hoviat', name: 'هویت و سلامت', icon: '🌿' }
-];
+export const GRADE_TRACKS = {
+  '10_math': {
+    id: '10_math',
+    label: 'دهم ریاضی فیزیک',
+    subjects: [
+      { id: 'riazi1', name: 'ریاضی ۱', icon: '📐' },
+      { id: 'hendese1', name: 'هندسه ۱', icon: '📏' },
+      { id: 'fizik1', name: 'فیزیک ۱', icon: '⚛️' },
+      { id: 'shimi1', name: 'شیمی ۱', icon: '🧪' },
+      { id: 'farsi1', name: 'فارسی ۱', icon: '📖' },
+      { id: 'negaresh1', name: 'نگارش ۱', icon: '✍️' },
+      { id: 'arabi1', name: 'عربی ۱', icon: '🕌' },
+      { id: 'dini1', name: 'دینی ۱', icon: '✨' },
+      { id: 'zaban1', name: 'زبان انگلیسی ۱', icon: '🌐' },
+      { id: 'joghrafia', name: 'جغرافیا', icon: '🗺️' },
+      { id: 'defai', name: 'آمادگی دفاعی', icon: '🛡️' }
+    ]
+  },
+  '10_experimental': {
+    id: '10_experimental',
+    label: 'دهم علوم تجربی',
+    subjects: [
+      { id: 'zist1', name: 'زیست‌شناسی ۱', icon: '🧬' },
+      { id: 'riazi1', name: 'ریاضی ۱', icon: '📐' },
+      { id: 'fizik1', name: 'فیزیک ۱', icon: '⚛️' },
+      { id: 'shimi1', name: 'شیمی ۱', icon: '🧪' },
+      { id: 'farsi1', name: 'فارسی ۱', icon: '📖' },
+      { id: 'negaresh1', name: 'نگارش ۱', icon: '✍️' },
+      { id: 'arabi1', name: 'عربی ۱', icon: '🕌' },
+      { id: 'dini1', name: 'دینی ۱', icon: '✨' },
+      { id: 'zaban1', name: 'زبان انگلیسی ۱', icon: '🌐' },
+      { id: 'joghrafia', name: 'جغرافیا', icon: '🗺️' },
+      { id: 'defai', name: 'آمادگی دفاعی', icon: '🛡️' }
+    ]
+  },
+  '11_math': {
+    id: '11_math',
+    label: 'یازدهم ریاضی فیزیک',
+    subjects: [
+      { id: 'hesaban1', name: 'حسابان ۱', icon: '📐' },
+      { id: 'hendese2', name: 'هندسه ۲', icon: '📏' },
+      { id: 'amar', name: 'آمار و احتمال', icon: '📊' },
+      { id: 'fizik2', name: 'فیزیک ۲', icon: '⚛️' },
+      { id: 'shimi2', name: 'شیمی ۲', icon: '🧪' },
+      { id: 'farsi2', name: 'فارسی ۲', icon: '📖' },
+      { id: 'negaresh2', name: 'نگارش ۲', icon: '✍️' },
+      { id: 'arabi2', name: 'عربی ۲', icon: '🕌' },
+      { id: 'dini2', name: 'دینی ۲', icon: '✨' },
+      { id: 'zaban2', name: 'زبان انگلیسی ۲', icon: '🌐' },
+      { id: 'tarikh2', name: 'تاریخ معاصر', icon: '🏛️' },
+      { id: 'ensan', name: 'انسان و محیط زیست', icon: '🌱' }
+    ]
+  },
+  '11_experimental': {
+    id: '11_experimental',
+    label: 'یازدهم علوم تجربی',
+    subjects: [
+      { id: 'zist2', name: 'زیست‌شناسی ۲', icon: '🧬' },
+      { id: 'riazi2', name: 'ریاضی ۲', icon: '📐' },
+      { id: 'fizik2', name: 'فیزیک ۲', icon: '⚛️' },
+      { id: 'shimi2', name: 'شیمی ۲', icon: '🧪' },
+      { id: 'zamin', name: 'زمین‌شناسی', icon: '🪨' },
+      { id: 'farsi2', name: 'فارسی ۲', icon: '📖' },
+      { id: 'negaresh2', name: 'نگارش ۲', icon: '✍️' },
+      { id: 'arabi2', name: 'عربی ۲', icon: '🕌' },
+      { id: 'dini2', name: 'دینی ۲', icon: '✨' },
+      { id: 'zaban2', name: 'زبان انگلیسی ۲', icon: '🌐' },
+      { id: 'tarikh2', name: 'تاریخ معاصر', icon: '🏛️' },
+      { id: 'ensan', name: 'انسان و محیط زیست', icon: '🌱' }
+    ]
+  },
+  '12_math': {
+    id: '12_math',
+    label: 'دوازدهم ریاضی فیزیک',
+    subjects: [
+      { id: 'hesaban2', name: 'حسابان ۲', icon: '📐' },
+      { id: 'hendese3', name: 'هندسه ۳', icon: '📏' },
+      { id: 'gosaste', name: 'ریاضیات گسسته', icon: '🔢' },
+      { id: 'fizik3', name: 'فیزیک ۳', icon: '⚛️' },
+      { id: 'shimi3', name: 'شیمی ۳', icon: '🧪' },
+      { id: 'farsi3', name: 'فارسی ۳', icon: '📖' },
+      { id: 'arabi3', name: 'عربی ۳', icon: '🕌' },
+      { id: 'dini3', name: 'دینی ۳', icon: '✨' },
+      { id: 'zaban3', name: 'زبان انگلیسی ۳', icon: '🌐' },
+      { id: 'hoviat', name: 'هویت و سلامت', icon: '🌿' }
+    ]
+  },
+  '12_experimental': {
+    id: '12_experimental',
+    label: 'دوازدهم علوم تجربی',
+    subjects: [
+      { id: 'zist3', name: 'زیست‌شناسی ۳', icon: '🧬' },
+      { id: 'riazi3', name: 'ریاضی ۳', icon: '📐' },
+      { id: 'fizik3', name: 'فیزیک ۳', icon: '⚛️' },
+      { id: 'shimi3', name: 'شیمی ۳', icon: '🧪' },
+      { id: 'farsi3', name: 'فارسی ۳', icon: '📖' },
+      { id: 'arabi3', name: 'عربی ۳', icon: '🕌' },
+      { id: 'dini3', name: 'دینی ۳', icon: '✨' },
+      { id: 'zaban3', name: 'زبان انگلیسی ۳', icon: '🌐' },
+      { id: 'hoviat', name: 'هویت و سلامت', icon: '🌿' }
+    ]
+  }
+};
+
+export const GRADE12_MATH_SUBJECTS = GRADE_TRACKS['12_math'].subjects;
+
+export function getSubjectsForTrack(trackId = '12_math') {
+  return (GRADE_TRACKS[trackId] || GRADE_TRACKS['12_math']).subjects;
+}
+
+export function getTrackLabel(trackId = '12_math') {
+  return (GRADE_TRACKS[trackId] || GRADE_TRACKS['12_math']).label;
+}
 
 export const CATEGORIES = {
   study: { label: '📚 درس', badge: 'bg-emerald-500/15 text-emerald-400' },
@@ -37,6 +140,29 @@ export const CATEGORIES = {
 
 export function normalizeUsername(raw = '') {
   return String(raw || '').trim().toLowerCase();
+}
+
+export function validateUsernameOrEmail(raw = '') {
+  const val = normalizeUsername(raw);
+  if (!val) {
+    return { valid: false, value: val, error: 'نام کاربری یا ایمیل را وارد کنید.' };
+  }
+  if (val.includes('@')) {
+    const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+    if (!emailRegex.test(val)) {
+      return { valid: false, value: val, error: 'فرمت ایمیل واردشده معتبر نیست.' };
+    }
+    return { valid: true, value: val };
+  }
+  const userRegex = /^[a-z0-9._-]{3,32}$/;
+  if (!userRegex.test(val)) {
+    return {
+      valid: false,
+      value: val,
+      error: 'نام کاربری باید ۳ تا ۳۲ کاراکتر و فقط شامل حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد.'
+    };
+  }
+  return { valid: true, value: val };
 }
 
 export function generateSalt(length = 16) {
@@ -65,105 +191,153 @@ export async function hashPasswordWithSalt(password, salt) {
 }
 
 export async function createPasswordCredentials(plainPassword) {
-  const salt = generateSalt(16);
-  const hash = await hashPasswordWithSalt(plainPassword, salt);
-  return `sha256$${salt}$${hash}`;
+  const passwordSalt = generateSalt(16);
+  const passwordHash = await hashPasswordWithSalt(plainPassword, passwordSalt);
+  return { passwordHash, passwordSalt };
 }
 
 export async function verifyUserPassword(user, plainPassword) {
   if (!user) return false;
-  const stored = String(user.password || '');
-  if (stored.startsWith('sha256$')) {
-    const parts = stored.split('$');
+  if (user.passwordHash && user.passwordSalt) {
+    const actualHash = await hashPasswordWithSalt(plainPassword, user.passwordSalt);
+    return actualHash === user.passwordHash;
+  }
+  const legacyStored = String(user.password || '');
+  if (legacyStored.startsWith('sha256$')) {
+    const parts = legacyStored.split('$');
     if (parts.length !== 3) return false;
     const [, salt, expectedHash] = parts;
     const actualHash = await hashPasswordWithSalt(plainPassword, salt);
     return actualHash === expectedHash;
   }
-  return stored === String(plainPassword || '');
+  return legacyStored !== '' && legacyStored === String(plainPassword || '');
 }
 
-export function createDefaultStudentPlannerData(defaultGoalMinutes = 180) {
+export function createDefaultStudentPlannerData(defaultGoalMinutes = 180, gradeTrack = '12_math') {
+  const now = Date.now();
   return {
+    gradeTrack: GRADE_TRACKS[gradeTrack] ? gradeTrack : '12_math',
     dailyStudyGoalMinutes: Number(defaultGoalMinutes) || 180,
-    lastUpdated: Date.now(),
+    schoolStartTime: '07:00',
+    schoolEndTime: '15:00',
+    lastUpdated: now,
     dailyLogs: {},
     ideas: [
-      { id: 'id-1', text: 'ایده تیک‌تاک کوتاه از پشت صحنه ساخت موزیک', tag: 'محتوا', createdAtISO: getTodayISO() }
+      { id: 'id-1', text: 'ایده تیک‌تاک کوتاه از پشت صحنه ساخت موزیک', tag: 'محتوا', createdAtISO: getTodayISO(), updatedAt: now }
     ],
     countdowns: [
-      { id: 'cd-1', title: 'امتحانات دی ماه', targetDate: jalaliToISO(isoToJalaliObj(getTodayISO()).jy, 10, 15) }
+      { id: 'cd-1', title: 'امتحانات دی ماه', targetDate: jalaliToISO(isoToJalaliObj(getTodayISO()).jy, 10, 15), updatedAt: now }
     ],
     reminders: [
-      { id: 'rem-1', title: '💧 آب خوردن', type: 'interval', intervalHours: 2, exactTime: '', days: [0,1,2,3,4,5,6], enabled: true, lastTriggeredAt: 0 },
-      { id: 'rem-2', title: '🎬 ادیت ویدیو / تیک‌تاک', type: 'time', intervalHours: 2, exactTime: '19:00', days: [6,1,3], enabled: true, lastTriggeredAt: 0 }
+      { id: 'rem-1', title: '💧 آب خوردن', type: 'interval', intervalHours: 2, exactTime: '', days: [0,1,2,3,4,5,6], enabled: true, lastTriggeredAt: 0, updatedAt: now },
+      { id: 'rem-2', title: '🎬 ادیت ویدیو / تیک‌تاک', type: 'time', intervalHours: 2, exactTime: '19:00', days: [6,1,3], enabled: true, lastTriggeredAt: 0, updatedAt: now }
     ],
     notifications: []
   };
 }
 
+// ادغام لیست‌های دارای id با پشتیبانی از مهر زمان تغییر (updatedAt) و حذف منطقی (deleted / deletedAt)
 export function mergeById(primaryArr = [], secondaryArr = []) {
   const map = new Map();
-  (Array.isArray(primaryArr) ? primaryArr : []).forEach(item => {
-    if (item && item.id) map.set(item.id, item);
-  });
-  (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(item => {
-    if (item && item.id && !map.has(item.id)) map.set(item.id, item);
-  });
+  const applyItem = item => {
+    if (!item || !item.id) return;
+    const existing = map.get(item.id);
+    if (!existing) {
+      map.set(item.id, { ...item });
+    } else {
+      const exTs = Number(existing.deletedAt || existing.updatedAt || 0);
+      const curTs = Number(item.deletedAt || item.updatedAt || 0);
+      if (curTs > exTs) {
+        map.set(item.id, { ...item });
+      } else if (curTs === exTs && item.deleted && !existing.deleted) {
+        map.set(item.id, { ...item });
+      }
+    }
+  };
+  (Array.isArray(primaryArr) ? primaryArr : []).forEach(applyItem);
+  (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(applyItem);
   return Array.from(map.values());
 }
 
+export function getActiveItems(arr = []) {
+  return (Array.isArray(arr) ? arr : []).filter(item => item && !item.deleted);
+}
+
 export function mergeDailyLogs(localLogs = {}, remoteLogs = {}) {
-  const result = { ...remoteLogs };
-  Object.keys(localLogs || {}).forEach(dateKey => {
-    const loc = localLogs[dateKey];
-    if (!loc || typeof loc !== 'object') return;
+  const allDates = new Set([...Object.keys(remoteLogs || {}), ...Object.keys(localLogs || {})]);
+  const result = {};
+
+  allDates.forEach(dateKey => {
+    const loc = localLogs?.[dateKey];
     const rem = remoteLogs?.[dateKey];
-    if (!rem || typeof rem !== 'object') {
+    if (!loc && rem) {
+      result[dateKey] = {
+        school: rem.school ?? null,
+        schoolUpdatedAt: Number(rem.schoolUpdatedAt) || 0,
+        sleepTime: rem.sleepTime || '',
+        wakeTime: rem.wakeTime || '',
+        sleepMinutes: Number(rem.sleepMinutes) || 0,
+        sleepUpdatedAt: Number(rem.sleepUpdatedAt) || 0,
+        studyMinutes: Number(rem.studyMinutes) || 0,
+        studySessions: Array.isArray(rem.studySessions) ? rem.studySessions : [],
+        freeHours: Number(rem.freeHours) || 0,
+        tasks: Array.isArray(rem.tasks) ? rem.tasks : [],
+        scheduleBlocks: Array.isArray(rem.scheduleBlocks) ? rem.scheduleBlocks : []
+      };
+      return;
+    }
+    if (loc && !rem) {
       result[dateKey] = {
         school: loc.school ?? null,
         schoolUpdatedAt: Number(loc.schoolUpdatedAt) || 0,
         sleepTime: loc.sleepTime || '',
         wakeTime: loc.wakeTime || '',
         sleepMinutes: Number(loc.sleepMinutes) || 0,
+        sleepUpdatedAt: Number(loc.sleepUpdatedAt) || 0,
         studyMinutes: Number(loc.studyMinutes) || 0,
         studySessions: Array.isArray(loc.studySessions) ? loc.studySessions : [],
         freeHours: Number(loc.freeHours) || 0,
-        tasks: Array.isArray(loc.tasks) ? loc.tasks : []
+        tasks: Array.isArray(loc.tasks) ? loc.tasks : [],
+        scheduleBlocks: Array.isArray(loc.scheduleBlocks) ? loc.scheduleBlocks : []
       };
-    } else {
-      const locSchTs = Number(loc.schoolUpdatedAt) || 0;
-      const remSchTs = Number(rem.schoolUpdatedAt) || 0;
-      let schoolVal;
-      if (locSchTs > 0 || remSchTs > 0) {
-        schoolVal = locSchTs >= remSchTs ? (loc.school ?? null) : (rem.school ?? null);
-      } else {
-        schoolVal = (loc.school !== null && loc.school !== undefined) ? loc.school : (rem.school ?? null);
-      }
-      const sleepTimeVal = loc.sleepTime !== undefined ? loc.sleepTime : (rem.sleepTime || '');
-      const wakeTimeVal = loc.wakeTime !== undefined ? loc.wakeTime : (rem.wakeTime || '');
-      const sleepMinutesVal = (loc.sleepMinutes !== undefined && loc.sleepMinutes !== null) ? Number(loc.sleepMinutes) : (Number(rem.sleepMinutes) || 0);
-      const freeHoursVal = (loc.freeHours !== undefined && loc.freeHours !== null) ? Number(loc.freeHours) : (Number(rem.freeHours) || 0);
-
-      const mergedTasks = mergeById(loc.tasks, rem.tasks);
-      const mergedSessions = mergeById(loc.studySessions, rem.studySessions);
-      const computedStudyMins = mergedSessions.length > 0
-        ? mergedSessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0)
-        : Math.max(Number(loc.studyMinutes) || 0, Number(rem.studyMinutes) || 0);
-
-      result[dateKey] = {
-        school: schoolVal,
-        schoolUpdatedAt: Math.max(locSchTs, remSchTs),
-        sleepTime: sleepTimeVal,
-        wakeTime: wakeTimeVal,
-        sleepMinutes: sleepMinutesVal,
-        studyMinutes: computedStudyMins,
-        studySessions: mergedSessions,
-        freeHours: freeHoursVal,
-        tasks: mergedTasks
-      };
+      return;
     }
+
+    const locSchTs = Number(loc.schoolUpdatedAt) || 0;
+    const remSchTs = Number(rem.schoolUpdatedAt) || 0;
+    let schoolVal;
+    if (locSchTs > 0 || remSchTs > 0) {
+      schoolVal = locSchTs >= remSchTs ? (loc.school ?? null) : (rem.school ?? null);
+    } else {
+      schoolVal = (loc.school !== null && loc.school !== undefined) ? loc.school : (rem.school ?? null);
+    }
+
+    const locSlpTs = Number(loc.sleepUpdatedAt) || 0;
+    const remSlpTs = Number(rem.sleepUpdatedAt) || 0;
+    const sleepWinner = locSlpTs >= remSlpTs ? loc : rem;
+
+    const mergedTasks = mergeById(loc.tasks, rem.tasks);
+    const mergedSessions = mergeById(loc.studySessions, rem.studySessions);
+    const mergedBlocks = mergeById(loc.scheduleBlocks, rem.scheduleBlocks);
+
+    const activeSessions = getActiveItems(mergedSessions);
+    const computedStudyMins = activeSessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
+
+    result[dateKey] = {
+      school: schoolVal,
+      schoolUpdatedAt: Math.max(locSchTs, remSchTs),
+      sleepTime: sleepWinner.sleepTime || '',
+      wakeTime: sleepWinner.wakeTime || '',
+      sleepMinutes: Number(sleepWinner.sleepMinutes) || 0,
+      sleepUpdatedAt: Math.max(locSlpTs, remSlpTs),
+      studyMinutes: computedStudyMins,
+      studySessions: mergedSessions,
+      freeHours: (loc.freeHours !== undefined && loc.freeHours !== null) ? Number(loc.freeHours) : (Number(rem.freeHours) || 0),
+      tasks: mergedTasks,
+      scheduleBlocks: mergedBlocks
+    };
   });
+
   return result;
 }
 
@@ -195,7 +369,7 @@ export const store = {
     } catch (e) {}
 
     try {
-      const rawDb = localStorage.getItem(ACCOUNTS_DB_KEY);
+      const rawDb = localStorage.getItem(ACCOUNTS_DB_KEY) || localStorage.getItem('adhd_planner_accounts_db_v2');
       if (rawDb) {
         const parsed = JSON.parse(rawDb);
         if (parsed && parsed.users) {
@@ -256,12 +430,23 @@ export const store = {
       if (!r || !r.username) return;
       const uUpdated = Number(r.updated_at) || 0;
       if (uUpdated > maxUpdated) maxUpdated = uUpdated;
+      const statusVal = r.status || (r.disabled ? 'disabled' : 'active');
+      const gradeTrackVal = r.grade_track || r.planner_data?.gradeTrack || '12_math';
+
+      if (r.planner_data && !r.planner_data.gradeTrack) {
+        r.planner_data.gradeTrack = gradeTrackVal;
+      }
+
       usersObj[r.username] = {
         username: r.username,
         fullName: r.full_name || r.username,
         password: r.password || '',
+        passwordHash: r.password_hash || '',
+        passwordSalt: r.password_salt || '',
         role: r.role || 'student',
-        disabled: Boolean(r.disabled),
+        status: statusVal,
+        disabled: statusVal === 'disabled' || Boolean(r.disabled),
+        gradeTrack: gradeTrackVal,
         shareCode: r.share_code || '',
         linkedStudents: Array.isArray(r.linked_students) ? r.linked_students : [],
         plannerData: r.planner_data || null,
@@ -285,6 +470,29 @@ export const store = {
     return { users: usersObj, systemConfig, updatedAt: maxUpdated };
   },
 
+  buildSupabaseUserRow(u, nowTs = Date.now()) {
+    const statusVal = u.status || (u.disabled ? 'disabled' : 'active');
+    const gradeTrackVal = u.gradeTrack || u.plannerData?.gradeTrack || '12_math';
+    if (u.plannerData) {
+      u.plannerData.gradeTrack = gradeTrackVal;
+    }
+    return {
+      username: u.username,
+      full_name: u.fullName || u.username,
+      password: u.password || '',
+      password_hash: u.passwordHash || '',
+      password_salt: u.passwordSalt || '',
+      role: u.role || 'student',
+      status: statusVal,
+      disabled: statusVal === 'disabled',
+      grade_track: gradeTrackVal,
+      share_code: u.shareCode || '',
+      linked_students: Array.isArray(u.linkedStudents) ? u.linkedStudents : [],
+      planner_data: u.plannerData || null,
+      updated_at: nowTs
+    };
+  },
+
   async pushSingleUserToSupabase(user) {
     const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
     if (!base || !SUPABASE_ANON_KEY || !user || !user.username) return false;
@@ -293,17 +501,7 @@ export const store = {
     user.updatedAt = nowTs;
     if (user.plannerData) user.plannerData.lastUpdated = nowTs;
 
-    const payload = {
-      username: user.username,
-      full_name: user.fullName || user.username,
-      password: user.password || '',
-      role: user.role || 'student',
-      disabled: Boolean(user.disabled),
-      share_code: user.shareCode || '',
-      linked_students: Array.isArray(user.linkedStudents) ? user.linkedStudents : [],
-      planner_data: user.plannerData || null,
-      updated_at: nowTs
-    };
+    const payload = this.buildSupabaseUserRow(user, nowTs);
 
     const res = await fetch(`${base}/rest/v1/planner_users?on_conflict=username`, {
       method: 'POST',
@@ -320,17 +518,9 @@ export const store = {
     if (!base || !SUPABASE_ANON_KEY) return false;
 
     const nowTs = Date.now();
-    const userPayload = Object.values(this.accountsDB.users || {}).map(u => ({
-      username: u.username,
-      full_name: u.fullName || u.username,
-      password: u.password || '',
-      role: u.role || 'student',
-      disabled: Boolean(u.disabled),
-      share_code: u.shareCode || '',
-      linked_students: Array.isArray(u.linkedStudents) ? u.linkedStudents : [],
-      planner_data: u.plannerData || null,
-      updated_at: Number(u.updatedAt || u.plannerData?.lastUpdated) || nowTs
-    }));
+    const userPayload = Object.values(this.accountsDB.users || {}).map(u =>
+      this.buildSupabaseUserRow(u, Number(u.updatedAt || u.plannerData?.lastUpdated) || nowTs)
+    );
 
     if (userPayload.length > 0) {
       const upRes = await fetch(`${base}/rest/v1/planner_users?on_conflict=username`, {
@@ -371,8 +561,16 @@ export const store = {
 
         lUser.fullName = localNewer ? (lUser.fullName || rUser.fullName) : (rUser.fullName || lUser.fullName);
         lUser.role = localNewer ? (lUser.role || rUser.role) : (rUser.role || lUser.role);
+        lUser.passwordHash = localNewer ? (lUser.passwordHash || rUser.passwordHash) : (rUser.passwordHash || lUser.passwordHash);
+        lUser.passwordSalt = localNewer ? (lUser.passwordSalt || rUser.passwordSalt) : (rUser.passwordSalt || lUser.passwordSalt);
         lUser.password = localNewer ? (lUser.password || rUser.password) : (rUser.password || lUser.password);
-        lUser.disabled = Boolean(rUser.disabled);
+
+        const remoteStatus = rUser.status || (rUser.disabled ? 'disabled' : 'active');
+        lUser.status = remoteStatus;
+        lUser.disabled = remoteStatus === 'disabled';
+
+        const chosenTrack = localNewer ? (lUser.gradeTrack || rUser.gradeTrack || '12_math') : (rUser.gradeTrack || lUser.gradeTrack || '12_math');
+        lUser.gradeTrack = chosenTrack;
         lUser.shareCode = localNewer ? (lUser.shareCode || rUser.shareCode) : (rUser.shareCode || lUser.shareCode);
         lUser.updatedAt = Math.max(lTs, rTs);
 
@@ -385,7 +583,9 @@ export const store = {
         if (rUser.role === 'student' && rUser.plannerData) {
           if (!lUser.plannerData) {
             lUser.plannerData = rUser.plannerData;
+            lUser.plannerData.gradeTrack = chosenTrack;
           } else {
+            lUser.plannerData.gradeTrack = chosenTrack;
             lUser.plannerData.dailyLogs = mergeDailyLogs(lUser.plannerData.dailyLogs, rUser.plannerData.dailyLogs);
             lUser.plannerData.ideas = mergeById(lUser.plannerData.ideas, rUser.plannerData.ideas);
             lUser.plannerData.countdowns = mergeById(lUser.plannerData.countdowns, rUser.plannerData.countdowns);
@@ -393,6 +593,12 @@ export const store = {
             lUser.plannerData.notifications = mergeById(lUser.plannerData.notifications, rUser.plannerData.notifications);
             if (!localNewer && rUser.plannerData.dailyStudyGoalMinutes) {
               lUser.plannerData.dailyStudyGoalMinutes = Number(rUser.plannerData.dailyStudyGoalMinutes);
+            }
+            if (!localNewer && rUser.plannerData.schoolStartTime) {
+              lUser.plannerData.schoolStartTime = rUser.plannerData.schoolStartTime;
+            }
+            if (!localNewer && rUser.plannerData.schoolEndTime) {
+              lUser.plannerData.schoolEndTime = rUser.plannerData.schoolEndTime;
             }
             lUser.plannerData.lastUpdated = Math.max(
               Number(lUser.plannerData.lastUpdated || 0),
@@ -427,6 +633,11 @@ export const store = {
       const remoteDb = await this.fetchRemoteFromSupabase();
       if (remoteDb && remoteDb.users) {
         this.mergeRemoteUsers(remoteDb);
+      }
+
+      if (this.currentUser && (this.currentUser.status === 'disabled' || this.currentUser.disabled)) {
+        window.dispatchEvent(new CustomEvent('planner:force-logout'));
+        return true;
       }
 
       if (this.currentUser) {
