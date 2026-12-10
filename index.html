@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ADHD Plan" />
-  <title>ADHD Smart Planner | پلنر شخصی شمسی</title>
+  <title>ADHD Smart Planner | پلنر شخصی دوازدهم ریاضی</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,7 +72,6 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- زنگوله نوتیفیکیشن‌ها -->
         <button id="openNotifDrawerBtn" type="button" title="صندوق نوتیف‌ها"
           class="relative p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white transition-all cursor-pointer">
           🔔
@@ -81,13 +80,11 @@
           </span>
         </button>
 
-        <!-- تنظیمات -->
         <button id="openSettingsBtn" type="button"
           class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white text-xs font-bold transition-all cursor-pointer">
           ⚙️ <span class="hidden sm:inline">تنظیمات و کد اتاق</span>
         </button>
 
-        <!-- تم -->
         <button id="themeToggleBtn" type="button" title="تغییر تم"
           class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-all cursor-pointer">
           🌓
@@ -95,7 +92,7 @@
       </div>
     </div>
 
-    <!-- نوار سوییچ سریع روزهای شمسی (یکپارچه در بالای کل پلنر) -->
+    <!-- نوار سوییچ سریع روزهای شمسی -->
     <div class="bg-slate-100/80 dark:bg-slate-950/60 border-t border-slate-200/50 dark:border-slate-800/60">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
@@ -118,7 +115,7 @@
         </div>
       </div>
 
-      <!-- تقویم کشویی شمسی برای پرش سریع به هر روز و دیدن وضعیت روزها -->
+      <!-- تقویم کشویی شمسی -->
       <div id="miniJalaliCalendarDrawer" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-3">
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-xl">
           <div class="flex items-center justify-between mb-2.5">
@@ -134,10 +131,13 @@
       </div>
     </div>
 
-    <!-- نوار تب‌ها: داشبورد (شورت‌کات همه‌چیز) + بخش‌های Expanded همان‌ها -->
+    <!-- نوار تب‌ها: داشبورد + بخش‌های Expanded همان‌ها -->
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-200/50 dark:border-slate-800/60 flex gap-1.5 py-2 overflow-x-auto no-scrollbar">
       <button type="button" data-main-tab="dashboard" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm cursor-pointer shrink-0">
         🏠 داشبورد (دسترسی سریع به همه‌چیز)
+      </button>
+      <button type="button" data-main-tab="study" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
+        📚 درس و مطالعه دوازدهم (کامل)
       </button>
       <button type="button" data-main-tab="tasks" class="main-tab-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0">
         📋 کارهای این روز (کامل)
@@ -164,7 +164,6 @@
 
       <!-- ردیف اول داشبورد: فوکوس فعلی + تایمر دستی/سریع -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- باکس الان فقط روی این تمرکز کن -->
         <section class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-indigo-600/15 via-white/90 to-emerald-500/15 dark:from-indigo-600/20 dark:via-slate-900/90 dark:to-emerald-500/10 backdrop-blur-xl border border-indigo-500/30 p-5 shadow-xl flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-600 text-white">
@@ -177,7 +176,7 @@
           <div id="currentFocusContent" class="my-1"></div>
         </section>
 
-        <!-- تایمر فوکوس (پیش‌فرض‌های ۲۵، ۵۰، ۶۰ + عدد دستی) -->
+        <!-- تایمر فوکوس (۲۵، ۵۰، ۶۰ + عدد دستی) -->
         <section class="lg:col-span-5 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-slate-400">⏱️ تایمر فوکوس</span>
@@ -190,7 +189,6 @@
 
           <div class="flex items-center justify-between gap-3">
             <div id="focusTimerDisplay" dir="ltr" class="text-4xl font-black text-emerald-500 tabular-nums">۲۵:۰۰</div>
-            <!-- تنظیم دستی دقیقه -->
             <div class="flex items-center gap-1">
               <input type="number" id="customTimerMinInput" min="1" max="300" placeholder="دقیقه دستی"
                 class="w-24 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-center" />
@@ -209,7 +207,7 @@
         </section>
       </div>
 
-      <!-- ردیف دوم داشبورد: شورت‌کات مدرسه | خواب و بیداری | درس و تایم آزاد -->
+      <!-- ردیف دوم داشبورد: مدرسه | خواب و بیداری (با دکمه ریست) | شورت‌کات درس دوازدهم ریاضی -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
         <!-- شورت‌کات ۱: مدرسه -->
@@ -229,11 +227,17 @@
           <div id="schoolWeekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
         </section>
 
-        <!-- شورت‌کات ۲: خواب و بیداری -->
+        <!-- شورت‌کات ۲: خواب و بیداری + دکمه ریست -->
         <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-1">
             <h2 class="text-sm font-extrabold">🌙 خواب و بیداری</h2>
-            <span id="todaySleepDurationBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">ثبت نشده</span>
+            <div class="flex items-center gap-1.5">
+              <span id="todaySleepDurationBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">ثبت نشده</span>
+              <button id="resetSleepBtn" type="button" title="ریست کردن ساعت خواب و بیداری این روز"
+                class="px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white text-[10px] font-extrabold transition-all cursor-pointer">
+                ریست ↺
+              </button>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button id="sleepNowBtn" type="button" class="py-2 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-extrabold cursor-pointer">
@@ -253,37 +257,59 @@
           <p id="sleepSummaryLine" class="text-[11px] text-slate-400 truncate">هنوز ثبت نشده است.</p>
         </section>
 
-        <!-- شورت‌کات ۳: درس و تایم آزاد -->
-        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
+        <!-- شورت‌کات ۳: درس و مطالعه دوازدهم ریاضی -->
+        <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-emerald-500/30 p-5 shadow-xl space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold">📚 درس و تایم آزاد</h2>
-            <span id="todayStudyTotalBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">۰ دقیقه درس</span>
+            <h2 class="text-sm font-extrabold">📚 درس دوازدهم ریاضی</h2>
+            <button type="button" data-jump-tab="study" class="text-xs font-bold text-emerald-400 hover:underline cursor-pointer">بخش کامل ←</button>
           </div>
-          <div class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-[10px] text-slate-400">کرنومتر مطالعه</p>
-              <p id="studyStopwatchDisplay" dir="ltr" class="text-base font-black text-emerald-400 tabular-nums">۰۰:۰۰:۰۰</p>
+
+          <!-- نوار پیشرفت هدف مطالعه روزانه -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span id="dashStudyProgressText" class="text-emerald-400">۰ دقیقه مطالعه</span>
+              <span id="dashStudyGoalText" class="text-slate-400">هدف: ۱۸۰ د</span>
             </div>
-            <div class="flex gap-1">
-              <button id="studyToggleBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold cursor-pointer">شروع</button>
-              <button id="studySaveSessionBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer">ثبت</button>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="dashStudyProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="flex gap-1">
-              <input type="number" id="quickStudyMinInput" min="5" placeholder="+ دقیقه درس" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
-              <button id="addQuickStudyBtn" type="button" class="px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">+</button>
+
+          <!-- ثبت سریع پارت مطالعه در داشبورد -->
+          <form id="dashQuickStudyLogForm" class="space-y-1.5">
+            <div class="grid grid-cols-12 gap-1.5">
+              <select id="dashStudySubjectSelect" class="col-span-5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs font-bold"></select>
+              <select id="dashStudyTypeSelect" class="col-span-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs font-bold">
+                <option value="مطالعه">📖 مطالعه</option>
+                <option value="تست/تمرین">✍️ تست/تمرین</option>
+                <option value="مرور">🔁 مرور</option>
+                <option value="آزمون">📝 آزمون</option>
+              </select>
+              <input type="number" id="dashStudyMinutesInput" min="5" max="600" placeholder="دقیقه" required
+                class="col-span-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs text-center" />
             </div>
-            <div class="flex gap-1">
-              <input type="number" id="freeTimeHoursInput" step="0.5" min="0" placeholder="تایم آزاد (ساعت)" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs" />
-              <button id="saveFreeTimeBtn" type="button" class="px-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">✓</button>
+            <div class="flex gap-1.5">
+              <input type="text" id="dashStudyTopicInput" placeholder="مبحث (مثلاً: حد و پیوستگی / فصل ۲)"
+                class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                + ثبت
+              </button>
+            </div>
+          </form>
+
+          <!-- تایم آزاد این روز -->
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/50 dark:border-slate-800">
+            <span class="text-[11px] text-slate-400">تایم آزاد امروز (ساعت):</span>
+            <div class="flex gap-1 w-28">
+              <input type="number" id="freeTimeHoursInput" step="0.5" min="0" placeholder="مثلاً 4" class="w-full rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs text-center" />
+              <button id="saveFreeTimeBtn" type="button" class="px-2 rounded-lg bg-indigo-600 text-white text-xs font-bold cursor-pointer">✓</button>
             </div>
           </div>
         </section>
 
       </div>
 
-      <!-- ردیف سوم داشبورد: شورت‌کات کارهای این روز + شورت‌کات پارکینگ ایده‌ها + شورت‌کات روزشمار و ریمایندر -->
+      <!-- ردیف سوم داشبورد: شورت‌کات کارهای این روز + پارکینگ ایده‌ها + روزشمار و ریمایندر -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
         <!-- شورت‌کات کارهای این روز -->
@@ -307,7 +333,7 @@
           <ul id="dashTasksPreviewList" class="space-y-2"></ul>
         </section>
 
-        <!-- شورت‌کات پارکینگ ایده‌ها (فقط آرشیو ایده) -->
+        <!-- شورت‌کات پارکینگ ایده‌ها -->
         <section class="lg:col-span-3 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-extrabold">💡 پارکینگ ایده‌ها</h2>
@@ -321,7 +347,7 @@
           <ul id="dashIdeasPreviewList" class="space-y-2"></ul>
         </section>
 
-        <!-- شورت‌کات روزشمارها و ریمایندرهای فعال -->
+        <!-- شورت‌کات روزشمارها و ریمایندرها -->
         <section class="lg:col-span-3 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xl space-y-4">
           <div class="space-y-2">
             <div class="flex items-center justify-between">
@@ -343,7 +369,118 @@
       </div>
     </div>
 
-    <!-- ==================== تب ۲ (Expanded): کارهای این روز (کامل) ==================== -->
+    <!-- ==================== تب ۲ (Expanded): درس و مطالعه دوازدهم ریاضی (کامل) ==================== -->
+    <div id="tab-study" class="main-tab-panel hidden space-y-6">
+
+      <!-- ردیف بالای تب درس: هدف روزانه + کرنومتر زنده درس + آمار کلی این روز -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- هدف روزانه و پیشرفت -->
+        <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-emerald-500/30 p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold">🎯 هدف و پیشرفت مطالعه <span id="studyTabDateLabel" class="text-emerald-400"></span></h2>
+              <p class="text-xs text-slate-400 mt-0.5">دوازدهم ریاضی فیزیک</p>
+            </div>
+            <span id="studyTabTotalBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400">۰ دقیقه</span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span id="studyProgressPercentLabel">۰٪ از هدف روزانه</span>
+              <span id="studyGoalMinutesLabel" class="text-slate-400">هدف روزانه: ۱۸۰ دقیقه</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="studyMainProgressBar" class="h-full bg-gradient-to-l from-emerald-400 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- تغییر هدف روزانه -->
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800">
+            <span class="text-xs font-bold text-slate-400">تنظیم هدف مطالعه روزانه (دقیقه):</span>
+            <div class="flex gap-1.5">
+              <input type="number" id="dailyStudyGoalInput" min="15" max="900" step="15" value="180"
+                class="w-24 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-center" />
+              <button id="saveDailyStudyGoalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+                ذخیره هدف
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- کرنومتر زنده مطالعه با انتخاب مستقیم درس و نوع مطالعه -->
+        <section class="lg:col-span-6 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold">⏱️ کرنومتر زنده پارت درسی</h2>
+            <span id="studyStopwatchDisplay" dir="ltr" class="text-2xl sm:text-3xl font-black text-emerald-400 tabular-nums">۰۰:۰۰:۰۰</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <select id="swSubjectSelect" class="sm:col-span-4 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold"></select>
+            <select id="swTypeSelect" class="sm:col-span-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold">
+              <option value="مطالعه">📖 مطالعه</option>
+              <option value="تست/تمرین">✍️ تست/تمرین</option>
+              <option value="مرور">🔁 مرور</option>
+              <option value="آزمون">📝 آزمون</option>
+            </select>
+            <input type="text" id="swTopicInput" placeholder="مبحث یا شماره تمرین..."
+              class="sm:col-span-5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+          </div>
+
+          <div class="flex gap-2">
+            <button id="studyToggleBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+              شروع کرنومتر درس
+            </button>
+            <button id="studySaveSessionBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
+              ✓ پایان و ثبت در لاگ درس
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- فرم ثبت دستی پارت مطالعه + تفکیک دروس دوازدهم ریاضی -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- ثبت پارت درسی جدید و تاریخچه پارت‌های این روز -->
+        <section class="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+          <h3 class="text-base font-extrabold">✍️ ثبت پارت درسی و ریز گزارش مطالعه امروز</h3>
+
+          <form id="fullStudyLogForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
+            <select id="fullStudySubjectSelect" class="sm:col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold"></select>
+            <select id="fullStudyTypeSelect" class="sm:col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold">
+              <option value="مطالعه">📖 مطالعه</option>
+              <option value="تست/تمرین">✍️ تست/تمرین</option>
+              <option value="مرور">🔁 مرور</option>
+              <option value="آزمون">📝 آزمون</option>
+            </select>
+            <input type="number" id="fullStudyMinutesInput" min="5" max="600" required placeholder="مدت (دقیقه)"
+              class="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs text-center" />
+            <input type="number" id="fullStudyCountInput" min="0" max="500" placeholder="تعداد تست"
+              class="sm:col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs text-center" />
+            <input type="text" id="fullStudyTopicInput" placeholder="یادداشت کوتاه یا مبحث خوانده‌شده (مثلاً: مشتق توابع مثلثاتی - صفحات ۴۰ تا ۵۲)"
+              class="sm:col-span-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+            <button type="submit" class="sm:col-span-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+              + ثبت پارت درسی
+            </button>
+          </form>
+
+          <ul id="studySessionsListContainer" class="space-y-2.5"></ul>
+        </section>
+
+        <!-- کارت‌های جمع ساعت هر درس دوازدهم ریاضی -->
+        <section class="lg:col-span-5 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold">📐 تفکیک دروس دوازدهم ریاضی</h3>
+            <span class="text-[11px] text-slate-400">جمع مطالعه امروز</span>
+          </div>
+          <div id="subjectsBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ==================== تب ۳ (Expanded): کارهای این روز (کامل) ==================== -->
     <div id="tab-tasks" class="main-tab-panel hidden space-y-5">
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -391,7 +528,7 @@
       </section>
     </div>
 
-    <!-- ==================== تب ۳ (Expanded): لاگ‌های شمسی (ماه ← هفته) و روزشمار ==================== -->
+    <!-- ==================== تب ۴ (Expanded): لاگ‌های شمسی (ماه ← هفته) و روزشمار ==================== -->
     <div id="tab-logs" class="main-tab-panel hidden space-y-6">
       <section class="rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
         <div>
@@ -425,12 +562,12 @@
       </section>
     </div>
 
-    <!-- ==================== تب ۴ (Expanded): پارکینگ ایده‌ها (صرفاً ایده) ==================== -->
+    <!-- ==================== تب ۵ (Expanded): پارکینگ ایده‌ها ==================== -->
     <div id="tab-ideas" class="main-tab-panel hidden space-y-5">
       <section class="max-w-4xl mx-auto rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
         <div>
           <h2 class="text-base font-extrabold">💡 پارکینگ ایده‌های یهویی (آرشیو شخصی)</h2>
-          <p class="text-xs text-slate-400 mt-1">تمام ایده‌هایی که اینجا می‌نویسی صرفاً به‌عنوان بانک ایده ذخیره می‌شوند تا هر وقت خواستی به آن‌ها سر بزنی (وارد لیست کارهای روزانه نمی‌شوند).</p>
+          <p class="text-xs text-slate-400 mt-1">تمام ایده‌هایی که اینجا می‌نویسی صرفاً به‌عنوان بانک ایده ذخیره می‌شوند تا هر وقت خواستی به آن‌ها سر بزنی.</p>
         </div>
 
         <form id="ideaForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -447,7 +584,7 @@
       </section>
     </div>
 
-    <!-- ==================== تب ۵ (Expanded): ریمایندرها و نوتیفیکیشن‌ها ==================== -->
+    <!-- ==================== تب ۶ (Expanded): ریمایندرها و نوتیفیکیشن‌ها ==================== -->
     <div id="tab-reminders" class="main-tab-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section class="lg:col-span-7 rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
@@ -517,19 +654,19 @@
       </div>
     </div>
 
-    <!-- ==================== تب ۶: دستیار هوشمند Gemini (با پیش‌نمایش) ==================== -->
+    <!-- ==================== تب ۷: دستیار هوشمند Gemini (با پیش‌نمایش) ==================== -->
     <div id="tab-assistant" class="main-tab-panel hidden space-y-6">
       <section class="max-w-4xl mx-auto rounded-3xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold">✨ دستیار کامل Gemini (با پیش‌نمایش قبل از اعمال)</h2>
           <p class="text-xs text-slate-400 mt-1 leading-6">
-            جمنای به تمام بخش‌های پلنر و روز انتخاب‌شده دسترسی دارد. دستور را بنویس تا پیش‌نمایش نتیجه را ببینی و با تایید تو اعمال شود.
+            جمنای به تمام بخش‌های پلنر (از جمله دروس دوازدهم ریاضی، خواب، مدرسه، تسک‌ها و ایده‌ها) دسترسی دارد. دستور را بنویس تا پیش‌نمایش نتیجه را ببینی و با تایید تو اعمال شود.
           </p>
         </div>
 
         <div class="relative">
           <textarea id="aiCommandInput" rows="3"
-            placeholder="دستورت رو بنویس... مثلاً: برای امروز ۲ ساعت درس و ۱ ساعت موزیک اضافه کن، یا یه ایده تو پارکینگ ایده‌ها ثبت کن"
+            placeholder="دستورت رو بنویس... مثلاً: ۶۰ دقیقه مطالعه حسابان ۲ مبحث مشتق ثبت کن و یه ایده تو پارکینگ ایده‌ها بذار"
             class="w-full rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 pl-12 text-sm leading-7 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
           <button id="voiceInputBtn" type="button" title="ورود صوتی"
             class="absolute left-3 bottom-3 w-9 h-9 rounded-xl bg-white dark:bg-slate-700 hover:bg-indigo-500 hover:text-white flex items-center justify-center cursor-pointer">
@@ -608,8 +745,22 @@
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'adhd_personal_planner_jalali_v3';
+    const STORAGE_KEY = 'adhd_personal_planner_jalali_v4';
     const DEFAULT_FIREBASE_URL = 'https://planner-1818-default-rtdb.firebaseio.com';
+
+    // دروس پایه دوازدهم رشته ریاضی فیزیک
+    const GRADE12_MATH_SUBJECTS = [
+      { id: 'hesaban2', name: 'حسابان ۲', icon: '📐' },
+      { id: 'hendese3', name: 'هندسه ۳', icon: '📏' },
+      { id: 'gosaste', name: 'ریاضیات گسسته', icon: '🔢' },
+      { id: 'fizik3', name: 'فیزیک ۳', icon: '⚛️' },
+      { id: 'shimi3', name: 'شیمی ۳', icon: '🧪' },
+      { id: 'farsi3', name: 'فارسی ۳', icon: '📖' },
+      { id: 'arabi3', name: 'عربی ۳', icon: '🕌' },
+      { id: 'dini3', name: 'دینی ۳', icon: '✨' },
+      { id: 'zaban3', name: 'زبان انگلیسی ۳', icon: '🌐' },
+      { id: 'hoviat', name: 'هویت و سلامت', icon: '🌿' }
+    ];
 
     const JALALI_MONTH_NAMES = [
       '', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
@@ -626,7 +777,7 @@
       general: { label: '⚡ روزمره', badge: 'bg-amber-500/15 text-amber-400' }
     };
 
-    // ==================== توابع دقیق تبدیل میلادی <-> هجری شمسی ====================
+    // ==================== توابع تبدیل میلادی <-> هجری شمسی ====================
     function gregorianToJalali(gy, gm, gd) {
       const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
       const gy2 = (gm > 2) ? (gy + 1) : gy;
@@ -668,8 +819,7 @@
     }
 
     function isJalaliLeap(jy) {
-      const rem = jy % 33;
-      return [1, 5, 9, 13, 17, 22, 26, 30].includes(rem);
+      return [1, 5, 9, 13, 17, 22, 26, 30].includes(jy % 33);
     }
 
     function getJalaliMonthDays(jy, jm) {
@@ -704,15 +854,13 @@
     function formatJalaliFull(iso) {
       const d = isoToDateObj(iso);
       const { jy, jm, jd } = isoToJalaliObj(iso);
-      const wName = PERSIAN_WEEKDAYS[d.getDay()];
-      return `${wName} ${toPersianDigits(jd)} ${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
+      return `${PERSIAN_WEEKDAYS[d.getDay()]} ${toPersianDigits(jd)} ${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
     }
 
     function formatJalaliShort(iso) {
       const d = isoToDateObj(iso);
       const { jm, jd } = isoToJalaliObj(iso);
-      const wName = PERSIAN_WEEKDAYS[d.getDay()];
-      return `${wName} ${toPersianDigits(jd)} ${JALALI_MONTH_NAMES[jm]}`;
+      return `${PERSIAN_WEEKDAYS[d.getDay()]} ${toPersianDigits(jd)} ${JALALI_MONTH_NAMES[jm]}`;
     }
 
     function toPersianDigits(str) {
@@ -758,14 +906,13 @@
       activeTab: 'dashboard',
       catFilter: 'all',
       focusTaskId: null,
+      dailyStudyGoalMinutes: 180,
       lastUpdated: 0,
       settings: {
         geminiApiKey: '',
         syncRoom: ''
       },
-      // هر روز (YYYY-MM-DD) لاگ و تسک‌های اختصاصی خودش را دارد
       dailyLogs: {},
-      // پارکینگ ایده‌ها: صرفاً آرشیو ایده بدون انتقال به تسک‌ها
       ideas: [
         { id: 'id-1', text: 'ایده تیک‌تاک کوتاه از پشت صحنه ساخت موزیک', tag: 'محتوا', createdAtISO: getTodayISO() }
       ],
@@ -789,14 +936,22 @@
           wakeTime: '',
           sleepMinutes: 0,
           studyMinutes: 0,
+          studySessions: [],
           freeHours: 0,
           tasks: []
         };
       }
-      if (!Array.isArray(state.dailyLogs[dateStr].tasks)) {
-        state.dailyLogs[dateStr].tasks = [];
-      }
+      if (!Array.isArray(state.dailyLogs[dateStr].tasks)) state.dailyLogs[dateStr].tasks = [];
+      if (!Array.isArray(state.dailyLogs[dateStr].studySessions)) state.dailyLogs[dateStr].studySessions = [];
       return state.dailyLogs[dateStr];
+    }
+
+    function recalcDayStudyMinutes(dayEntry) {
+      if (Array.isArray(dayEntry.studySessions) && dayEntry.studySessions.length > 0) {
+        dayEntry.studyMinutes = dayEntry.studySessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+      } else {
+        dayEntry.studyMinutes = 0;
+      }
     }
 
     function playChimeSound() {
@@ -898,6 +1053,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             updatedAt: nowTs,
+            dailyStudyGoalMinutes: state.dailyStudyGoalMinutes,
             dailyLogs: state.dailyLogs,
             ideas: state.ideas,
             countdowns: state.countdowns,
@@ -925,6 +1081,7 @@
         if (data && typeof data === 'object') {
           const remoteTs = Number(data.updatedAt || 0);
           if (remoteTs > Number(state.lastUpdated || 0)) {
+            if (data.dailyStudyGoalMinutes) state.dailyStudyGoalMinutes = Number(data.dailyStudyGoalMinutes);
             if (data.dailyLogs && typeof data.dailyLogs === 'object') state.dailyLogs = data.dailyLogs;
             if (Array.isArray(data.ideas)) state.ideas = data.ideas;
             if (Array.isArray(data.countdowns)) state.countdowns = data.countdowns;
@@ -1001,8 +1158,8 @@
       const label = formatJalaliFull(selectedDateISO);
       document.getElementById('selectedDayBannerLabel').textContent = isToday ? `امروز — ${label}` : `در حال ویرایش: ${label}`;
       document.getElementById('tasksTabDateTitle').textContent = isToday ? 'امروز' : label;
+      document.getElementById('studyTabDateLabel').textContent = isToday ? 'امروز' : label;
 
-      // رندر تقویم کشویی شمسی
       const { jy, jm } = calDrawerYM;
       document.getElementById('calDrawerMonthTitle').textContent = `${JALALI_MONTH_NAMES[jm]} ${toPersianDigits(jy)}`;
       const grid = document.getElementById('calDrawerDaysGrid');
@@ -1010,7 +1167,7 @@
 
       const firstDayISO = jalaliToISO(jy, jm, 1);
       const firstDayObj = isoToDateObj(firstDayISO);
-      const startOffset = (firstDayObj.getDay() + 1) % 7; // شنبه = 0
+      const startOffset = (firstDayObj.getDay() + 1) % 7;
 
       for (let i = 0; i < startOffset; i++) {
         grid.appendChild(document.createElement('div'));
@@ -1036,14 +1193,12 @@
           <span>${toPersianDigits(d)}</span>
           <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${hasActivity ? (isSelected ? 'bg-white' : 'bg-emerald-400') : 'bg-transparent'}"></span>
         `;
-        btn.addEventListener('click', () => {
-          selectPlannerDate(dISO);
-        });
+        btn.addEventListener('click', () => selectPlannerDate(dISO));
         grid.appendChild(btn);
       }
     }
 
-    // ==================== تایمر فوکوس (۲۵، ۵۰، ۶۰ + دستی) ====================
+    // ==================== تایمر فوکوس و کرنومتر مطالعه ====================
     let focusSeconds = 25 * 60;
     let focusInterval = null;
     function renderFocusTimer() {
@@ -1052,7 +1207,6 @@
       document.getElementById('focusTimerDisplay').textContent = toPersianDigits(`${m}:${s}`);
     }
 
-    // کرنومتر مطالعه
     let studySeconds = 0;
     let studyInterval = null;
     function renderStudyStopwatch() {
@@ -1062,7 +1216,24 @@
       document.getElementById('studyStopwatchDisplay').textContent = toPersianDigits(`${h}:${m}:${s}`);
     }
 
-    // ==================== رندر کارت‌های داشبورد و بخش‌های Expanded ====================
+    function populateSubjectDropdowns() {
+      const selectIds = ['dashStudySubjectSelect', 'swSubjectSelect', 'fullStudySubjectSelect'];
+      selectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = '';
+        GRADE12_MATH_SUBJECTS.forEach(sub => {
+          const opt = document.createElement('option');
+          opt.value = sub.id;
+          opt.textContent = `${sub.icon} ${sub.name}`;
+          el.appendChild(opt);
+        });
+        if (prev) el.value = prev;
+      });
+    }
+
+    // ==================== رندر بخش‌های داشبورد و بخش‌های Expanded ====================
     function renderNowFocus() {
       const box = document.getElementById('currentFocusContent');
       const dayEntry = ensureDayEntry(selectedDateISO);
@@ -1154,7 +1325,7 @@
       }
     }
 
-    function renderDailyMetricsCards() {
+    function renderDailyMetricsAndStudy() {
       const log = ensureDayEntry(selectedDateISO);
       const sleepBadge = document.getElementById('todaySleepDurationBadge');
       const sleepSummary = document.getElementById('sleepSummaryLine');
@@ -1175,15 +1346,80 @@
         sleepSummary.textContent = 'هنوز ثبت نشده است.';
       }
 
-      document.getElementById('todayStudyTotalBadge').textContent = `${formatMinutesReadable(log.studyMinutes)} درس`;
       document.getElementById('freeTimeHoursInput').value = log.freeHours || '';
+
+      // به‌روزرسانی آمار و نوار پیشرفت درس دوازدهم ریاضی
+      const totalMins = Number(log.studyMinutes) || 0;
+      const goalMins = Number(state.dailyStudyGoalMinutes) || 180;
+      const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
+
+      document.getElementById('dashStudyProgressText').textContent = formatMinutesReadable(totalMins);
+      document.getElementById('dashStudyGoalText').textContent = `هدف: ${toPersianDigits(goalMins)} د (${toPersianDigits(pct)}٪)`;
+      document.getElementById('dashStudyProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('studyTabTotalBadge').textContent = formatMinutesReadable(totalMins);
+      document.getElementById('studyProgressPercentLabel').textContent = `${toPersianDigits(pct)}٪ از هدف روزانه`;
+      document.getElementById('studyGoalMinutesLabel').textContent = `هدف روزانه: ${formatMinutesReadable(goalMins)}`;
+      document.getElementById('studyMainProgressBar').style.width = `${pct}%`;
+      document.getElementById('dailyStudyGoalInput').value = goalMins;
+
+      // رندر تاریخچه پارت‌های درسی این روز
+      const sessionsUl = document.getElementById('studySessionsListContainer');
+      sessionsUl.innerHTML = '';
+      if (!log.studySessions || log.studySessions.length === 0) {
+        sessionsUl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">هنوز پارت درسی برای این روز ثبت نشده است.</p>';
+      } else {
+        log.studySessions.forEach(ses => {
+          const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === ses.subjectId) || { name: ses.subjectName || 'درس', icon: '📚' };
+          const li = document.createElement('li');
+          li.className = 'p-3 rounded-2xl bg-slate-100/75 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-3';
+          li.innerHTML = `
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-emerald-400">${sub.icon} ${sub.name}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300">${escapeHtml(ses.studyType || 'مطالعه')}</span>
+                <span class="text-xs font-black text-slate-200">${formatMinutesReadable(ses.minutes)}</span>
+                ${ses.testCount ? `<span class="text-[11px] font-bold text-amber-400">(${toPersianDigits(ses.testCount)} تست)</span>` : ''}
+              </div>
+              ${ses.topic ? `<p class="text-xs text-slate-400 truncate">${escapeHtml(ses.topic)}</p>` : ''}
+            </div>
+            <button type="button" data-del-study-ses="${ses.id}" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1 cursor-pointer">✕</button>
+          `;
+          sessionsUl.appendChild(li);
+        });
+      }
+
+      // رندر کارت‌های تفکیک دروس دوازدهم ریاضی
+      const subGrid = document.getElementById('subjectsBreakdownGrid');
+      subGrid.innerHTML = '';
+      GRADE12_MATH_SUBJECTS.forEach(sub => {
+        const subSessions = (log.studySessions || []).filter(s => s.subjectId === sub.id);
+        const subMins = subSessions.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+        const subTests = subSessions.reduce((acc, s) => acc + (Number(s.testCount) || 0), 0);
+
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 ${
+          subMins > 0
+            ? 'bg-emerald-500/10 border-emerald-500/35'
+            : 'bg-slate-100/50 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-800'
+        }`;
+        card.innerHTML = `
+          <div>
+            <p class="text-xs font-extrabold">${sub.icon} ${sub.name}</p>
+            ${subTests > 0 ? `<p class="text-[10px] text-amber-400 mt-0.5">${toPersianDigits(subTests)} تست</p>` : ''}
+          </div>
+          <span class="text-xs font-black ${subMins > 0 ? 'text-emerald-400' : 'text-slate-500'}">
+            ${subMins > 0 ? formatMinutesReadable(subMins) : '۰ د'}
+          </span>
+        `;
+        subGrid.appendChild(card);
+      });
     }
 
     function renderTasks() {
       const dayEntry = ensureDayEntry(selectedDateISO);
       const tasks = dayEntry.tasks;
 
-      // پیش‌نمایش شورت‌کات در داشبورد
       const dashUl = document.getElementById('dashTasksPreviewList');
       dashUl.innerHTML = '';
       if (tasks.length === 0) {
@@ -1207,7 +1443,6 @@
         });
       }
 
-      // لیست کامل در تب کارهای این روز
       const ul = document.getElementById('taskListContainer');
       ul.innerHTML = '';
       const total = tasks.length;
@@ -1249,9 +1484,7 @@
       });
     }
 
-    // پارکینگ ایده‌ها (صرفاً ایده - بدون انتقال به تسک)
     function renderIdeas() {
-      // شورت‌کات داشبورد
       const dashUl = document.getElementById('dashIdeasPreviewList');
       dashUl.innerHTML = '';
       if (state.ideas.length === 0) {
@@ -1265,7 +1498,6 @@
         });
       }
 
-      // تب کامل پارکینگ ایده‌ها
       const ul = document.getElementById('ideaListContainer');
       ul.innerHTML = '';
       if (state.ideas.length === 0) {
@@ -1290,7 +1522,6 @@
       });
     }
 
-    // روزشمارها (شمسی)
     function initJalaliCountdownSelects() {
       const ySel = document.getElementById('cdJalaliYear');
       const mSel = document.getElementById('cdJalaliMonth');
@@ -1334,7 +1565,6 @@
     function renderCountdowns() {
       const today = isoToDateObj(getTodayISO());
 
-      // شورت‌کات داشبورد
       const dashCd = document.getElementById('dashCountdownsPreview');
       dashCd.innerHTML = '';
       if (state.countdowns.length === 0) {
@@ -1349,7 +1579,6 @@
         });
       }
 
-      // تب کامل
       const grid = document.getElementById('countdownGrid');
       grid.innerHTML = '';
       if (state.countdowns.length === 0) {
@@ -1376,7 +1605,6 @@
       });
     }
 
-    // تقویم و لاگ‌ها (ماه شمسی ← هفته ← روز)
     function renderCalendarView() {
       const monthSelect = document.getElementById('calendarMonthSelect');
       const container = document.getElementById('calendarWeeksContainer');
@@ -1498,9 +1726,7 @@
       showToast(`پلنر ${formatJalaliShort(iso)} باز شد`, 'info');
     };
 
-    // ریمایندرها و نوتیفیکیشن‌ها
     function renderReminders() {
-      // شورت‌کات داشبورد
       const dashRem = document.getElementById('dashRemindersPreview');
       dashRem.innerHTML = '';
       const activeRems = state.reminders.filter(r => r.enabled);
@@ -1515,7 +1741,6 @@
         });
       }
 
-      // تب کامل
       const ul = document.getElementById('reminderListContainer');
       ul.innerHTML = '';
       if (state.reminders.length === 0) {
@@ -1605,23 +1830,25 @@
         const contextSnapshot = {
           selectedDateISO,
           selectedDateJalali: formatJalaliFull(selectedDateISO),
+          dailyStudyGoalMinutes: state.dailyStudyGoalMinutes,
+          grade12Subjects: GRADE12_MATH_SUBJECTS,
           selectedDayData: dayEntry,
           ideas: state.ideas,
           countdowns: state.countdowns,
           reminders: state.reminders
         };
 
-        const sysPrompt = `تو دستیار هوشمند یک پلنر شخصی شمسی هستی.
+        const sysPrompt = `تو دستیار هوشمند پلنر شخصی دانش‌آموز پایه دوازدهم ریاضی هستی.
 قوانین:
 1. کارهای کاربر را خودسرانه خرد نکن.
 2. خروجی تو به‌عنوان پیش‌نمایش نشان داده می‌شود تا با تایید کاربر روی روز انتخاب‌شده (${selectedDateISO}) اعمال شود.
 3. ایده‌های پارکینگ ایده صرفاً ایده هستند و به تسک تبدیل نمی‌شوند.
 انواع action مجاز:
+- add_study_session: { type: "add_study_session", subjectId ("hesaban2"|"hendese3"|"gosaste"|"fizik3"|"shimi3"|"farsi3"|"arabi3"|"dini3"|"zaban3"|"hoviat"), studyType ("مطالعه"|"تست/تمرین"|"مرور"|"آزمون"), minutes, testCount, topic }
 - add_task: { type: "add_task", title, category ("study"|"music"|"out"|"content"|"general"), estMinutes }
 - complete_task: { type: "complete_task", taskTitle }
 - delete_task: { type: "delete_task", taskTitle }
 - set_school: { type: "set_school", go (boolean) }
-- add_study_minutes: { type: "add_study_minutes", minutes }
 - set_free_hours: { type: "set_free_hours", hours }
 - add_idea: { type: "add_idea", text, tag }
 - add_reminder: { type: "add_reminder", title, remType ("interval"|"time"), intervalHours, exactTime ("HH:MM") }`;
@@ -1645,12 +1872,16 @@
                       type: 'OBJECT',
                       properties: {
                         type: { type: 'STRING' },
+                        subjectId: { type: 'STRING' },
+                        studyType: { type: 'STRING' },
+                        minutes: { type: 'INTEGER' },
+                        testCount: { type: 'INTEGER' },
+                        topic: { type: 'STRING' },
                         title: { type: 'STRING' },
                         category: { type: 'STRING' },
                         estMinutes: { type: 'INTEGER' },
                         taskTitle: { type: 'STRING' },
                         go: { type: 'BOOLEAN' },
-                        minutes: { type: 'INTEGER' },
                         hours: { type: 'NUMBER' },
                         text: { type: 'STRING' },
                         tag: { type: 'STRING' },
@@ -1701,11 +1932,14 @@
 
     function describeAiAction(act) {
       switch (act.type) {
+        case 'add_study_session': {
+          const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === act.subjectId);
+          return `ثبت ${toPersianDigits(act.minutes)} دقیقه ${act.studyType || 'مطالعه'} درس ${sub ? sub.name : act.subjectId} ${act.topic ? `(${act.topic})` : ''}`;
+        }
         case 'add_task': return `افزودن کار: «${act.title}» (${CATEGORIES[act.category]?.label || 'روزمره'})`;
         case 'complete_task': return `تیک زدن کار: «${act.taskTitle}»`;
         case 'delete_task': return `حذف کار: «${act.taskTitle}»`;
         case 'set_school': return `تغییر وضعیت مدرسه به: ${act.go ? 'می‌رم' : 'نمی‌رم'}`;
-        case 'add_study_minutes': return `ثبت ${toPersianDigits(act.minutes)} دقیقه درس`;
         case 'set_free_hours': return `ثبت ${toPersianDigits(act.hours)} ساعت تایم آزاد`;
         case 'add_idea': return `ثبت ایده در پارکینگ ایده‌ها: «${act.text}»`;
         case 'add_reminder': return `ساخت ریمایندر: «${act.title}»`;
@@ -1718,7 +1952,19 @@
       const dayEntry = ensureDayEntry(selectedDateISO);
 
       pendingAiPreview.actions.forEach((act, idx) => {
-        if (act.type === 'add_task' && act.title) {
+        if (act.type === 'add_study_session' && act.minutes) {
+          const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === act.subjectId) || GRADE12_MATH_SUBJECTS[0];
+          dayEntry.studySessions.unshift({
+            id: `st-${Date.now()}-${idx}`,
+            subjectId: sub.id,
+            subjectName: sub.name,
+            studyType: act.studyType || 'مطالعه',
+            minutes: Number(act.minutes) || 30,
+            testCount: Number(act.testCount) || 0,
+            topic: act.topic || ''
+          });
+          recalcDayStudyMinutes(dayEntry);
+        } else if (act.type === 'add_task' && act.title) {
           dayEntry.tasks.unshift({
             id: `ai-${Date.now()}-${idx}`,
             title: act.title,
@@ -1733,8 +1979,6 @@
           dayEntry.tasks = dayEntry.tasks.filter(t => !t.title.includes(act.taskTitle));
         } else if (act.type === 'set_school') {
           dayEntry.school = Boolean(act.go);
-        } else if (act.type === 'add_study_minutes') {
-          dayEntry.studyMinutes = (dayEntry.studyMinutes || 0) + (Number(act.minutes) || 0);
         } else if (act.type === 'set_free_hours') {
           dayEntry.freeHours = Number(act.hours) || 0;
         } else if (act.type === 'add_idea' && act.text) {
@@ -1782,7 +2026,7 @@
       renderDaySwitcherAndCalDrawer();
       renderNowFocus();
       renderSchoolCard();
-      renderDailyMetricsCards();
+      renderDailyMetricsAndStudy();
       renderTasks();
       renderIdeas();
       renderCountdowns();
@@ -1793,6 +2037,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
+      populateSubjectDropdowns();
       initJalaliCountdownSelects();
       renderAll();
       renderFocusTimer();
@@ -1814,9 +2059,7 @@
         d.setDate(d.getDate() + 1);
         selectPlannerDate(dateObjToISO(d));
       });
-      document.getElementById('goTodayBtn').addEventListener('click', () => {
-        selectPlannerDate(getTodayISO());
-      });
+      document.getElementById('goTodayBtn').addEventListener('click', () => selectPlannerDate(getTodayISO()));
       document.getElementById('toggleMiniJalaliCalBtn').addEventListener('click', () => {
         document.getElementById('miniJalaliCalendarDrawer').classList.toggle('hidden');
       });
@@ -1831,7 +2074,7 @@
         renderDaySwitcherAndCalDrawer();
       });
 
-      // ناوبری تب‌ها و دکمه‌های پرش از داشبورد
+      // ناوبری تب‌ها
       document.querySelectorAll('.main-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchMainTab(btn.dataset.mainTab));
       });
@@ -1852,7 +2095,7 @@
         applyTheme();
       });
 
-      // تایمر فوکوس (۲۵، ۵۰، ۶۰ + عدد دستی)
+      // تایمر فوکوس (۲۵، ۵۰، ۶۰ + دستی)
       document.querySelectorAll('.preset-min').forEach(b => {
         b.addEventListener('click', () => {
           if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
@@ -1923,13 +2166,13 @@
         renderCalendarView();
       });
 
-      // خواب و بیداری
+      // خواب و بیداری + دکمه ریست
       document.getElementById('sleepNowBtn').addEventListener('click', () => {
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         ensureDayEntry(selectedDateISO).sleepTime = hhmm;
         saveState();
-        renderDailyMetricsCards();
+        renderDailyMetricsAndStudy();
         renderCalendarView();
         showToast(`ساعت خواب ثبت شد: ${toPersianDigits(hhmm)}`, 'info');
       });
@@ -1941,7 +2184,7 @@
         log.wakeTime = hhmm;
         if (log.sleepTime) log.sleepMinutes = calcSleepDurationMinutes(log.sleepTime, log.wakeTime);
         saveState();
-        renderDailyMetricsCards();
+        renderDailyMetricsAndStudy();
         renderCalendarView();
         showToast(`ساعت بیداری ثبت شد: ${toPersianDigits(hhmm)}`, 'success');
       });
@@ -1954,20 +2197,101 @@
         log.wakeTime = w;
         log.sleepMinutes = calcSleepDurationMinutes(s, w);
         saveState();
-        renderDailyMetricsCards();
+        renderDailyMetricsAndStudy();
         renderCalendarView();
         showToast('ساعت خواب و بیداری ذخیره شد.', 'success');
       });
 
-      // مطالعه و تایم آزاد
+      document.getElementById('resetSleepBtn').addEventListener('click', () => {
+        const log = ensureDayEntry(selectedDateISO);
+        log.sleepTime = '';
+        log.wakeTime = '';
+        log.sleepMinutes = 0;
+        saveState();
+        renderDailyMetricsAndStudy();
+        renderCalendarView();
+        showToast('ساعت خواب و بیداری این روز ریست شد ↺', 'info');
+      });
+
+      // ==================== مدیریت بخش درس دوازدهم ریاضی ====================
+      document.getElementById('saveDailyStudyGoalBtn').addEventListener('click', () => {
+        const val = Number(document.getElementById('dailyStudyGoalInput').value);
+        if (!val || val < 10) return;
+        state.dailyStudyGoalMinutes = val;
+        saveState();
+        renderDailyMetricsAndStudy();
+        showToast('هدف مطالعه روزانه به‌روز شد ✓', 'success');
+      });
+
+      // ثبت سریع پارت مطالعه از داشبورد
+      document.getElementById('dashQuickStudyLogForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const subjectId = document.getElementById('dashStudySubjectSelect').value;
+        const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === subjectId) || GRADE12_MATH_SUBJECTS[0];
+        const studyType = document.getElementById('dashStudyTypeSelect').value;
+        const minutes = Number(document.getElementById('dashStudyMinutesInput').value);
+        const topic = document.getElementById('dashStudyTopicInput').value.trim();
+        if (!minutes || minutes < 1) return;
+
+        const log = ensureDayEntry(selectedDateISO);
+        log.studySessions.unshift({
+          id: `st-${Date.now()}`,
+          subjectId: sub.id,
+          subjectName: sub.name,
+          studyType,
+          minutes,
+          testCount: 0,
+          topic
+        });
+        recalcDayStudyMinutes(log);
+        document.getElementById('dashStudyMinutesInput').value = '';
+        document.getElementById('dashStudyTopicInput').value = '';
+        saveState();
+        renderDailyMetricsAndStudy();
+        renderCalendarView();
+        showToast(`${toPersianDigits(minutes)} دقیقه ${sub.name} ثبت شد 📚`, 'success');
+      });
+
+      // ثبت کامل پارت مطالعه از تب درس
+      document.getElementById('fullStudyLogForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const subjectId = document.getElementById('fullStudySubjectSelect').value;
+        const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === subjectId) || GRADE12_MATH_SUBJECTS[0];
+        const studyType = document.getElementById('fullStudyTypeSelect').value;
+        const minutes = Number(document.getElementById('fullStudyMinutesInput').value);
+        const testCount = Number(document.getElementById('fullStudyCountInput').value) || 0;
+        const topic = document.getElementById('fullStudyTopicInput').value.trim();
+        if (!minutes || minutes < 1) return;
+
+        const log = ensureDayEntry(selectedDateISO);
+        log.studySessions.unshift({
+          id: `st-${Date.now()}`,
+          subjectId: sub.id,
+          subjectName: sub.name,
+          studyType,
+          minutes,
+          testCount,
+          topic
+        });
+        recalcDayStudyMinutes(log);
+        document.getElementById('fullStudyMinutesInput').value = '';
+        document.getElementById('fullStudyCountInput').value = '';
+        document.getElementById('fullStudyTopicInput').value = '';
+        saveState();
+        renderDailyMetricsAndStudy();
+        renderCalendarView();
+        showToast(`پارت درسی ${sub.name} ثبت شد ✓`, 'success');
+      });
+
+      // کرنومتر مطالعه در تب درس
       document.getElementById('studyToggleBtn').addEventListener('click', () => {
         const btn = document.getElementById('studyToggleBtn');
         if (studyInterval) {
           clearInterval(studyInterval);
           studyInterval = null;
-          btn.textContent = 'ادامه';
+          btn.textContent = 'ادامه کرنومتر';
         } else {
-          btn.textContent = 'توقف';
+          btn.textContent = 'توقف موقت';
           studyInterval = setInterval(() => {
             studySeconds++;
             renderStudyStopwatch();
@@ -1977,33 +2301,48 @@
 
       document.getElementById('studySaveSessionBtn').addEventListener('click', () => {
         const mins = Math.round(studySeconds / 60);
-        if (mins < 1) { showToast('حداقل ۱ دقیقه مطالعه ثبت کن.', 'error'); return; }
+        if (mins < 1) { showToast('حداقل ۱ دقیقه با کرنومتر مطالعه کن.', 'error'); return; }
         if (studyInterval) { clearInterval(studyInterval); studyInterval = null; }
-        document.getElementById('studyToggleBtn').textContent = 'شروع';
+        document.getElementById('studyToggleBtn').textContent = 'شروع کرنومتر درس';
         studySeconds = 0;
         renderStudyStopwatch();
 
+        const subjectId = document.getElementById('swSubjectSelect').value;
+        const sub = GRADE12_MATH_SUBJECTS.find(s => s.id === subjectId) || GRADE12_MATH_SUBJECTS[0];
+        const studyType = document.getElementById('swTypeSelect').value;
+        const topic = document.getElementById('swTopicInput').value.trim();
+
         const log = ensureDayEntry(selectedDateISO);
-        log.studyMinutes = (log.studyMinutes || 0) + mins;
+        log.studySessions.unshift({
+          id: `st-${Date.now()}`,
+          subjectId: sub.id,
+          subjectName: sub.name,
+          studyType,
+          minutes: mins,
+          testCount: 0,
+          topic
+        });
+        recalcDayStudyMinutes(log);
+        document.getElementById('swTopicInput').value = '';
         saveState();
-        renderDailyMetricsCards();
+        renderDailyMetricsAndStudy();
         renderCalendarView();
-        showToast(`${toPersianDigits(mins)} دقیقه درس ثبت شد.`, 'success');
+        showToast(`${toPersianDigits(mins)} دقیقه ${sub.name} در لاگ درس ثبت شد ✓`, 'success');
       });
 
-      document.getElementById('addQuickStudyBtn').addEventListener('click', () => {
-        const inp = document.getElementById('quickStudyMinInput');
-        const val = Number(inp.value);
-        if (!val || val <= 0) return;
+      // حذف پارت مطالعه
+      document.getElementById('studySessionsListContainer').addEventListener('click', e => {
+        const delId = e.target.closest('[data-del-study-ses]')?.dataset.delStudySes;
+        if (!delId) return;
         const log = ensureDayEntry(selectedDateISO);
-        log.studyMinutes = (log.studyMinutes || 0) + val;
-        inp.value = '';
+        log.studySessions = log.studySessions.filter(s => s.id !== delId);
+        recalcDayStudyMinutes(log);
         saveState();
-        renderDailyMetricsCards();
+        renderDailyMetricsAndStudy();
         renderCalendarView();
-        showToast('دقیقه مطالعه اضافه شد.', 'success');
       });
 
+      // تایم آزاد
       document.getElementById('saveFreeTimeBtn').addEventListener('click', () => {
         const val = Number(document.getElementById('freeTimeHoursInput').value);
         if (isNaN(val) || val < 0) return;
@@ -2013,7 +2352,7 @@
         showToast('تایم آزاد ثبت شد.', 'success');
       });
 
-      // افزودن کار از داشبورد و از تب کارها
+      // کارهای روزانه
       document.getElementById('quickDashTaskForm').addEventListener('submit', e => {
         e.preventDefault();
         const title = document.getElementById('quickDashTaskTitle').value.trim();
@@ -2100,7 +2439,7 @@
         showToast(`${toPersianDigits(unfinished.length)} کار به روز بعد کپی شد.`, 'success');
       });
 
-      // پارکینگ ایده‌ها (فقط ذخیره ایده)
+      // پارکینگ ایده‌ها
       document.getElementById('quickDashIdeaForm').addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('quickDashIdeaInput');
