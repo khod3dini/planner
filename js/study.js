@@ -178,7 +178,6 @@ export function renderStudySection(dayEntry) {
   subGrid.innerHTML = '';
   subjects.forEach(sub => {
     const subItems = activePlan.filter(p => p.subjectId === sub.id);
-    const plannedMins = subItems.reduce((acc, p) => acc + (Number(p.plannedMinutes) || 0), 0);
     const actualMins = subItems
       .filter(p => p.status === 'completed')
       .reduce((acc, p) => acc + (Number(p.actualMinutes) || 0), 0);
@@ -186,25 +185,18 @@ export function renderStudySection(dayEntry) {
       .filter(p => p.status === 'completed')
       .reduce((acc, p) => acc + (Number(p.testCount) || 0), 0);
 
-    const hasAny = plannedMins > 0 || actualMins > 0;
-    const card = document.createElement('div');
-    card.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 ${
+    const row = document.createElement('div');
+    row.className = `px-3 py-2 rounded-xl flex items-center justify-between gap-2 ${
       actualMins > 0
-        ? 'bg-emerald-500/10 border-emerald-500/35'
-        : (plannedMins > 0
-          ? 'bg-indigo-500/10 border-indigo-500/30'
-          : 'bg-slate-100/50 dark:bg-slate-800/40 border-slate-200/50 dark:border-slate-800')
+        ? 'planner-subpanel border-r-2 border-r-teal-500 dark:border-r-teal-400'
+        : 'planner-subpanel opacity-75'
     }`;
-    card.innerHTML = `
-      <div>
-        <p class="text-xs font-extrabold">${sub.icon} ${sub.name}</p>
-        ${plannedMins > 0 ? `<p class="text-[10px] text-slate-400 mt-0.5">برنامه: ${formatMinutesReadable(plannedMins)}</p>` : ''}
-        ${subTests > 0 ? `<p class="text-[10px] text-amber-400 mt-0.5">${toPersianDigits(subTests)} تست</p>` : ''}
-      </div>
-      <span class="text-xs font-black ${actualMins > 0 ? 'text-emerald-400' : (hasAny ? 'text-indigo-300' : 'text-slate-500')}">
-        ${actualMins > 0 ? formatMinutesReadable(actualMins) : '۰ د'}
+    row.innerHTML = `
+      <span class="text-xs font-bold truncate">${sub.name}</span>
+      <span class="text-[11px] font-extrabold tabular-nums shrink-0 ${actualMins > 0 ? 'text-teal-700 dark:text-teal-400' : 'text-zinc-500'}">
+        ${actualMins > 0 ? `${formatMinutesReadable(actualMins)}${subTests > 0 ? ` • ${toPersianDigits(subTests)}ت` : ''}` : '۰ د'}
       </span>
     `;
-    subGrid.appendChild(card);
+    subGrid.appendChild(row);
   });
 }
