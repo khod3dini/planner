@@ -412,6 +412,7 @@ export const store = {
         if (parsed && parsed.users) {
           this.accountsDB = {
             users: parsed.users,
+            deletedUsers: parsed.deletedUsers && typeof parsed.deletedUsers === 'object' ? parsed.deletedUsers : {},
             systemConfig: {
               defaultStudyGoalMinutes: Number(parsed.systemConfig?.defaultStudyGoalMinutes) || 180,
               broadcastMessage: parsed.systemConfig?.broadcastMessage || '',
@@ -422,6 +423,7 @@ export const store = {
         }
       }
     } catch (e) {}
+    if (!this.accountsDB.deletedUsers) this.accountsDB.deletedUsers = {};
 
     document.documentElement.classList.toggle('dark', this.globalConfig.theme === 'dark');
   },
@@ -577,7 +579,13 @@ export const store = {
   async deleteUserFromSupabase(username) {
     const base = (SUPABASE_URL || '').trim().replace(/\/+$/, '');
     if (!base || !SUPABASE_ANON_KEY || !username) return false;
-    const res = await fetch(`${base}/rest/v1/planner_users?username=eq.${encodeURIComponent(username)}`, {
+    const norm = normalizeUsername(username);
+    if (!this.accountsDB.deletedUsers) this.accountsDB.deletedUsers = {};
+    this.accountsDB.deletedUsers[norm] = Date.now();
+    delete this.accountsDB.users[norm];
+    this.saveAccountsLocal();
+
+    const res = await fetch(`${base}/rest/v1/planner_users?username=eq.${encodeURIComponent(norm)}`, {
       method: 'DELETE',
       headers: sbHeaders('return=minimal')
     });
@@ -612,9 +620,10 @@ export const store = {
     if (!base || !SUPABASE_ANON_KEY) return false;
 
     const nowTs = Date.now();
-    const userPayload = Object.values(this.accountsDB.users || {}).map(u =>
-      this.buildSupabaseUserRow(u, Number(u.updatedAt || u.plannerData?.lastUpdated) || nowTs)
-    );
+    const deletedMap = this.accountsDB.deletedUsers || {};
+    const userPayload = Object.values(this.accountsDB.users || {})
+      .filter(u => !deletedMap[u.username])
+      .map(u => this.buildSupabaseUserRow(u, Number(u.updatedAt || u.plannerData?.lastUpdated) || nowTs));
 
     if (userPayload.length > 0) {
       const upRes = await fetch(`${base}/rest/v1/planner_users?on_conflict=username`, {
@@ -638,8 +647,15 @@ export const store = {
       }
     });
 
+    if (!this.accountsDB.deletedUsers) this.accountsDB.deletedUsers = {};
     Object.keys(remoteDb.users).forEach(uname => {
       const rUser = remoteDb.users[uname];
+      const deletedAt = Number(this.accountsDB.deletedUsers[uname] || 0);
+      const rTs = Number(rUser.updatedAt || rUser.plannerData?.lastUpdated || 0);
+      if (deletedAt > 0 && deletedAt >= rTs) {
+        delete this.accountsDB.users[uname];
+        return;
+      }
       rUser._syncedFromRemote = true;
       const lUser = this.accountsDB.users[uname];
       if (!lUser) {
