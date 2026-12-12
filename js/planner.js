@@ -5,7 +5,7 @@ import {
   toPersianDigits, escapeHtml, formatMinutesReadable, calcSleepDurationMinutes
 } from './jalali.js';
 import {
-  store, BASE_CATEGORIES, SUGGESTED_CATEGORIES, COLOR_PALETTES, PRIORITY_LEVELS,
+  store, BASE_CATEGORIES, EMOJI_CHOICES, COLOR_PALETTES, PRIORITY_LEVELS,
   getActiveItems
 } from './storage.js';
 import {
@@ -32,7 +32,9 @@ let uiState = {
   taskSortBy: 'priority',
   focusTaskId: null,
   completingStudyPlanId: null,
-  selectedScheduleTaskId: null
+  selectedScheduleTaskId: null,
+  selectedEmoji: '🎯',
+  pendingDeleteTask: null
 };
 
 let focusSeconds = 25 * 60;
@@ -70,16 +72,12 @@ function timeToMinutes(hhmm = '') {
 export function getAllUserCategoriesMap() {
   const pd = getStudentData();
   const map = { ...BASE_CATEGORIES };
-  SUGGESTED_CATEGORIES.forEach(sc => {
-    const pal = COLOR_PALETTES[sc.color] || COLOR_PALETTES.amber;
-    map[sc.id] = { ...sc, badge: pal.badge };
-  });
   getActiveItems(pd.customCategories).forEach(cc => {
     const pal = COLOR_PALETTES[cc.color] || COLOR_PALETTES.indigo;
     map[cc.id] = {
       id: cc.id,
       name: cc.name,
-      icon: cc.icon || '🏷️',
+      icon: cc.icon || '🎯',
       color: cc.color || 'indigo',
       badge: pal.badge,
       isCustom: true
@@ -136,6 +134,7 @@ function addStudyPlanAndLinkedTask(dayEntry, { subjectId, subjectName, studyType
   const now = Date.now();
   const planId = `sp-${now}-${Math.random().toString(36).slice(2, 5)}`;
   const taskId = `tk-${now}-${Math.random().toString(36).slice(2, 5)}`;
+  const minsVal = Number(plannedMinutes) || 0;
 
   const planItem = {
     id: planId,
@@ -143,7 +142,7 @@ function addStudyPlanAndLinkedTask(dayEntry, { subjectId, subjectName, studyType
     subjectId,
     subjectName,
     studyType: studyType || 'مطالعه',
-    plannedMinutes: Number(plannedMinutes) || 45,
+    plannedMinutes: minsVal,
     actualMinutes: 0,
     testCount: 0,
     topic: topic || '',
@@ -160,7 +159,7 @@ function addStudyPlanAndLinkedTask(dayEntry, { subjectId, subjectName, studyType
     title: taskTitle,
     category: 'study',
     priority: 4,
-    estMinutes: Number(plannedMinutes) || 45,
+    estMinutes: minsVal,
     status: 'pending',
     completed: false,
     updatedAt: now
@@ -171,14 +170,31 @@ function addStudyPlanAndLinkedTask(dayEntry, { subjectId, subjectName, studyType
   return { planItem, taskItem };
 }
 
-// ==================== سیستم برنامه روزمره (جدول ۲۴ ساعته نمایشی با ۵ زمان) ====================
+function addDailyTaskToDay(dayEntry, { title, category, priority, estMinutes, repeatDaily = false, recurrenceId = '' }) {
+  const now = Date.now();
+  const item = {
+    id: `m-${now}-${Math.random().toString(36).slice(2, 5)}`,
+    title,
+    category,
+    priority: Number(priority) || 2,
+    estMinutes: Number(estMinutes) || 0,
+    repeatDaily: Boolean(repeatDaily),
+    recurrenceId: recurrenceId || '',
+    status: 'pending',
+    completed: false,
+    updatedAt: now
+  };
+  dayEntry.tasks.unshift(item);
+  return item;
+}
+
+// ==================== سیستم برنامه روزمره (جدول ۲۴ ساعته جمع‌وجور و دقیق با ۵ زمان) ====================
 function buildComputedDailySchedule(dayEntry) {
   const pd = getStudentData();
   const schoolStart = pd.schoolStartTime || '07:00';
   const schoolEnd = pd.schoolEndTime || '15:00';
   const blocks = [];
 
-  // ۱. خواب برنامه‌ریزی‌شده
   if (dayEntry.plannedSleepStart && dayEntry.plannedSleepEnd) {
     const sMin = timeToMinutes(dayEntry.plannedSleepStart);
     const eMin = timeToMinutes(dayEntry.plannedSleepEnd);
@@ -191,7 +207,7 @@ function buildComputedDailySchedule(dayEntry) {
             end: dayEntry.plannedSleepEnd,
             startMin: 0,
             endMin: eMin,
-            title: '😴 خواب برنامه‌ریزی‌شده',
+            title: '😴 خواب برنامه',
             type: 'sleep',
             auto: true
           });
@@ -202,7 +218,7 @@ function buildComputedDailySchedule(dayEntry) {
           end: '24:00',
           startMin: sMin,
           endMin: 1440,
-          title: '😴 خواب برنامه‌ریزی‌شده',
+          title: '😴 خواب برنامه',
           type: 'sleep',
           auto: true
         });
@@ -213,7 +229,7 @@ function buildComputedDailySchedule(dayEntry) {
           end: dayEntry.plannedSleepEnd,
           startMin: sMin,
           endMin: eMin,
-          title: '😴 خواب برنامه‌ریزی‌شده',
+          title: '😴 خواب برنامه',
           type: 'sleep',
           auto: true
         });
@@ -221,7 +237,6 @@ function buildComputedDailySchedule(dayEntry) {
     }
   }
 
-  // ۲. مدرسه (متصل به همان داده شورتکات مدرسه در داشبورد)
   if (dayEntry.school === true) {
     const scStartMin = timeToMinutes(schoolStart) ?? 420;
     const scEndMin = timeToMinutes(schoolEnd) ?? 900;
@@ -239,7 +254,6 @@ function buildComputedDailySchedule(dayEntry) {
     }
   }
 
-  // ۳. کارهای چیده‌شده در ۲۴ ساعت
   getActiveItems(dayEntry.scheduleBlocks).forEach(b => {
     const bStart = timeToMinutes(b.start);
     const bEnd = timeToMinutes(b.end);
@@ -267,11 +281,10 @@ function renderDailyScheduleView() {
   const schoolStart = pd.schoolStartTime || '07:00';
   const schoolEnd = pd.schoolEndTime || '15:00';
 
-  // همگام‌سازی شورتکات مدرسه در برنامه روزمره با همان داده داشبورد (بدون نوار روزهای هفته)
   const schedSchoolBadge = document.getElementById('schedSchoolTodayBadge');
   if (schedSchoolBadge) {
     if (dayEntry.school === true) {
-      schedSchoolBadge.textContent = `می‌رم (${toPersianDigits(schoolStart)} تا ${toPersianDigits(schoolEnd)})`;
+      schedSchoolBadge.textContent = `می‌رم (${toPersianDigits(schoolStart)} - ${toPersianDigits(schoolEnd)})`;
       schedSchoolBadge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
     } else if (dayEntry.school === false) {
       schedSchoolBadge.textContent = 'نمی‌رم';
@@ -296,7 +309,7 @@ function renderDailyScheduleView() {
   const tabTitle = document.getElementById('scheduleTabDateLabel');
   if (tabTitle) tabTitle.textContent = dateLabel;
 
-  // شورتکات لیست کارهای روزانه در برنامه روزمره (دقیقاً شبیه شورتکات روزانه، بدون تیک زدن، و زیرش انتخاب از ساعت چند تا چند)
+  // شورتکات لیست کارهای روزانه (دقیقاً شبیه شورتکات روزانه + زیرش انتخاب از ساعت چند تا چند)
   const activeTasks = getActiveItems(dayEntry.tasks);
   const catMap = getAllUserCategoriesMap();
   const shortcutTasksEl = document.getElementById('schedTasksShortcutList');
@@ -313,21 +326,25 @@ function renderDailyScheduleView() {
         const cat = catMap[t.category] || BASE_CATEGORIES.general;
         const prio = PRIORITY_LEVELS[t.priority || 2] || PRIORITY_LEVELS[2];
         const isSel = t.id === uiState.selectedScheduleTaskId;
+        const timeTag = Number(t.estMinutes) > 0 ? `~${toPersianDigits(t.estMinutes)} د` : 'بدون تایم';
         return `
           <button type="button" data-pick-task-for-schedule="${escapeHtml(t.id)}"
-            class="w-full text-right flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
+            class="w-full text-right flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs transition-all cursor-pointer ${
               isSel
                 ? 'bg-indigo-600/15 border-indigo-500 text-white'
                 : 'bg-slate-100/70 dark:bg-slate-800/60 border-transparent hover:border-slate-600'
             }">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="w-2 h-2 rounded-full shrink-0 ${isSel ? 'bg-indigo-400' : 'bg-slate-500'}"></span>
-              <span class="truncate font-bold">${escapeHtml(t.title)}</span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-bold">${escapeHtml(t.title)}</p>
+              <div class="flex flex-wrap items-center gap-1 mt-0.5">
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full ${cat.badge}">${cat.icon} ${escapeHtml(cat.name)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full ${prio.badge}">${prio.short}</span>
+                <span class="text-[10px] text-slate-400">${timeTag}</span>
+              </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <span class="text-[10px] px-2 py-0.5 rounded-full ${prio.badge}">${prio.short}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full ${cat.badge}">${cat.icon} ${escapeHtml(cat.name)}</span>
-            </div>
+            <span class="text-[11px] font-extrabold ${isSel ? 'text-indigo-300' : 'text-slate-400'} shrink-0">
+              ${isSel ? '✓ انتخاب‌شده' : 'انتخاب'}
+            </span>
           </button>
         `;
       }).join('');
@@ -338,11 +355,11 @@ function renderDailyScheduleView() {
   const selectedTaskLabelEl = document.getElementById('schedSelectedTaskNameLabel');
   if (selectedTaskLabelEl) {
     selectedTaskLabelEl.textContent = selectedTaskObj
-      ? `کار انتخاب‌شده: ${selectedTaskObj.title}`
-      : 'ابتدا یک کار از لیست بالا انتخاب یا اضافه کن';
+      ? `تنظیم ساعت برای: ${selectedTaskObj.title}`
+      : 'یک کار را انتخاب یا با + اضافه کن';
   }
 
-  // محاسبه ۵ زمان
+  // محاسبه دقیق ۵ زمان
   const blocks = buildComputedDailySchedule(dayEntry);
   const minuteOwner = new Array(1440).fill('free');
   blocks.forEach(b => {
@@ -363,30 +380,29 @@ function renderDailyScheduleView() {
   const fiveTimesEl = document.getElementById('scheduleFiveTimesGrid');
   if (fiveTimesEl) {
     fiveTimesEl.innerHTML = `
-      <div class="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-center">
-        <span class="text-[10px] text-slate-400 block">۱. مدرسه</span>
-        <strong class="text-xs font-black text-emerald-400">${formatMinutesReadable(minsByType.school)}</strong>
+      <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-center">
+        <span class="text-[10px] text-slate-400 block">مدرسه</span>
+        <strong class="text-[11px] font-black text-emerald-400">${formatMinutesReadable(minsByType.school)}</strong>
       </div>
-      <div class="p-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-center">
-        <span class="text-[10px] text-slate-400 block">۲. درس</span>
-        <strong class="text-xs font-black text-sky-400">${formatMinutesReadable(minsByType.study)}</strong>
+      <div class="p-2 rounded-xl bg-sky-500/10 border border-sky-500/25 text-center">
+        <span class="text-[10px] text-slate-400 block">درس</span>
+        <strong class="text-[11px] font-black text-sky-400">${formatMinutesReadable(minsByType.study)}</strong>
       </div>
-      <div class="p-2.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-center">
-        <span class="text-[10px] text-slate-400 block">۳. خواب برنامه</span>
-        <strong class="text-xs font-black text-indigo-300">${formatMinutesReadable(minsByType.sleep)}</strong>
+      <div class="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-center">
+        <span class="text-[10px] text-slate-400 block">خواب برنامه</span>
+        <strong class="text-[11px] font-black text-indigo-300">${formatMinutesReadable(minsByType.sleep)}</strong>
       </div>
-      <div class="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-center">
-        <span class="text-[10px] text-slate-400 block">۴. کارهای روزمره</span>
-        <strong class="text-xs font-black text-amber-400">${formatMinutesReadable(minsByType.task)}</strong>
+      <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-center">
+        <span class="text-[10px] text-slate-400 block">کارها</span>
+        <strong class="text-[11px] font-black text-amber-400">${formatMinutesReadable(minsByType.task)}</strong>
       </div>
-      <div class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300/40 dark:border-slate-700 text-center col-span-2 sm:col-span-1">
-        <span class="text-[10px] text-slate-400 block">۵. زمان آزاد</span>
-        <strong class="text-xs font-black text-slate-200">${formatMinutesReadable(minsByType.free)}</strong>
+      <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300/40 dark:border-slate-700 text-center col-span-2 sm:col-span-1">
+        <span class="text-[10px] text-slate-400 block">آزاد</span>
+        <strong class="text-[11px] font-black text-slate-200">${formatMinutesReadable(minsByType.free)}</strong>
       </div>
     `;
   }
 
-  // پیش‌نمایش در داشبورد
   const dashPreview = document.getElementById('dashSchedulePreviewList');
   if (dashPreview) {
     if (blocks.length === 0) {
@@ -413,36 +429,30 @@ function renderDailyScheduleView() {
   const blocksListEl = document.getElementById('scheduleBlocksListContainer');
   if (blocksListEl) {
     if (blocks.length === 0) {
-      blocksListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">هنوز بازه‌ای چیده نشده است.</p>';
+      blocksListEl.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">بازه‌ای در جدول ثبت نشده است.</p>';
     } else {
       blocksListEl.innerHTML = blocks.map(b => {
         const styleMap = {
-          school: 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300',
-          sleep: 'bg-indigo-500/10 border-indigo-500/35 text-indigo-300',
-          study: 'bg-sky-500/10 border-sky-500/35 text-sky-300',
-          task: 'bg-amber-500/10 border-amber-500/35 text-amber-300'
+          school: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
+          sleep: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300',
+          study: 'bg-sky-500/10 border-sky-500/30 text-sky-300',
+          task: 'bg-amber-500/10 border-amber-500/30 text-amber-300'
         };
         const cls = styleMap[b.type] || styleMap.task;
         return `
-          <li class="p-2.5 rounded-2xl border ${cls} flex items-center justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-extrabold truncate">${escapeHtml(b.title)}</span>
-                ${b.auto ? '<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-white/10 text-slate-300 font-bold">خودکار</span>' : ''}
-              </div>
-              <p class="text-[10px] opacity-80 mt-0.5" dir="ltr">
-                ${toPersianDigits(b.start)} تا ${toPersianDigits(b.end)} (${formatMinutesReadable(b.endMin - b.startMin)})
-              </p>
+          <li class="px-3 py-2 rounded-xl border ${cls} flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold truncate">${escapeHtml(b.title)}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-black tabular-nums" dir="ltr">${toPersianDigits(b.start)} - ${toPersianDigits(b.end)}</span>
+              ${!b.auto ? `<button type="button" data-del-schedule-block="${b.id}" class="text-slate-400 hover:text-rose-400 cursor-pointer">✕</button>` : ''}
             </div>
-            ${!b.auto ? `
-              <button type="button" data-del-schedule-block="${b.id}" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1 cursor-pointer">✕</button>
-            ` : ''}
           </li>
         `;
       }).join('');
     }
   }
 
+  // جدول ۲۴ ساعته جمع‌وجور و دقیق (۰۰:۰۰ تا ۲۴:۰۰)
   const hourlyGrid = document.getElementById('hourly24TimelineContainer');
   if (hourlyGrid) {
     const rowsHtml = [];
@@ -452,27 +462,37 @@ function renderDailyScheduleView() {
       const hLabel = `${String(hour).padStart(2, '0')}:00`;
       const overlapping = blocks.filter(b => b.startMin < hEnd && b.endMin > hStart);
 
-      let slotContent = '<span class="text-[11px] text-slate-500">آزاد</span>';
-      let rowBg = 'bg-slate-100/40 dark:bg-slate-800/30 border-slate-200/40 dark:border-slate-800/70';
+      let slotContent = '<span class="text-[10px] text-slate-500">آزاد</span>';
+      let rowBg = 'bg-slate-100/35 dark:bg-slate-800/25 border-slate-200/40 dark:border-slate-800/60';
 
       if (overlapping.length > 0) {
-        const primary = overlapping[0];
-        if (primary.type === 'school') rowBg = 'bg-emerald-500/12 border-emerald-500/35';
-        else if (primary.type === 'sleep') rowBg = 'bg-indigo-500/12 border-indigo-500/35';
-        else if (primary.type === 'study') rowBg = 'bg-sky-500/12 border-sky-500/35';
+        const activeTypesInHour = new Set();
+        for (let m = hStart; m < hEnd; m++) {
+          if (minuteOwner[m] !== 'free') activeTypesInHour.add(minuteOwner[m]);
+        }
+        const primaryType = activeTypesInHour.has('school') ? 'school'
+          : (activeTypesInHour.has('study') ? 'study'
+          : (activeTypesInHour.has('task') ? 'task' : 'sleep'));
+
+        if (primaryType === 'school') rowBg = 'bg-emerald-500/12 border-emerald-500/35';
+        else if (primaryType === 'sleep') rowBg = 'bg-indigo-500/12 border-indigo-500/35';
+        else if (primaryType === 'study') rowBg = 'bg-sky-500/12 border-sky-500/35';
         else rowBg = 'bg-amber-500/12 border-amber-500/35';
 
-        slotContent = overlapping.map(b => `
-          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold">
-            <span>${escapeHtml(b.title)}</span>
-            <span class="text-[10px] opacity-75" dir="ltr">(${toPersianDigits(b.start)} - ${toPersianDigits(b.end)})</span>
-          </span>
-        `).join(' • ');
+        slotContent = overlapping.map(b => {
+          const clipStart = Math.max(hStart, b.startMin);
+          const clipEnd = Math.min(hEnd, b.endMin);
+          const csStr = `${String(Math.floor(clipStart / 60)).padStart(2, '0')}:${String(clipStart % 60).padStart(2, '0')}`;
+          const ceStr = clipEnd === 1440
+            ? '24:00'
+            : `${String(Math.floor(clipEnd / 60)).padStart(2, '0')}:${String(clipEnd % 60).padStart(2, '0')}`;
+          return `<span class="text-[11px] font-extrabold">${escapeHtml(b.title)} <span class="opacity-75 font-bold" dir="ltr">(${toPersianDigits(csStr)}–${toPersianDigits(ceStr)})</span></span>`;
+        }).join(' | ');
       }
 
       rowsHtml.push(`
-        <div class="flex items-center gap-3 px-3 py-2 rounded-xl border ${rowBg}">
-          <span dir="ltr" class="w-14 text-xs font-black tabular-nums text-slate-400 shrink-0">${toPersianDigits(hLabel)}</span>
+        <div class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border ${rowBg}">
+          <span dir="ltr" class="w-12 text-[11px] font-black tabular-nums text-slate-400 shrink-0">${toPersianDigits(hLabel)}</span>
           <div class="flex-1 min-w-0 truncate">${slotContent}</div>
         </div>
       `);
@@ -481,7 +501,7 @@ function renderDailyScheduleView() {
   }
 }
 
-// ==================== صندوق نوتیفیکیشن‌ها (دایره قرمز تعداد روی زنگوله) ====================
+// ==================== صندوق نوتیفیکیشن‌ها ====================
 export function renderNotifications() {
   const user = store.currentUser;
   if (!user) return;
@@ -690,12 +710,13 @@ function renderNowFocus() {
   uiState.focusTaskId = task.id;
   const cat = catMap[task.category] || BASE_CATEGORIES.general;
   const prio = PRIORITY_LEVELS[task.priority || 2] || PRIORITY_LEVELS[2];
+  const timeBadge = Number(task.estMinutes) > 0 ? `<span class="text-xs text-slate-400">~${toPersianDigits(task.estMinutes)} دقیقه</span>` : '<span class="text-xs text-slate-400">بدون تایم</span>';
 
   box.innerHTML = `
     <div class="flex flex-wrap items-center gap-2 mb-1.5">
       <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cat.badge}">${cat.icon} ${escapeHtml(cat.name)}</span>
       <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${prio.badge}">${prio.short}</span>
-      ${task.estMinutes ? `<span class="text-xs text-slate-400">~${toPersianDigits(task.estMinutes)} دقیقه</span>` : ''}
+      ${timeBadge}
     </div>
     <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white mb-2.5">${escapeHtml(task.title)}</h3>
     <button type="button" data-complete-focus="${task.id}"
@@ -718,7 +739,7 @@ function renderSchoolCard(onToast) {
   if (scEndInp) scEndInp.value = sEnd;
 
   if (log.school === true) {
-    badge.textContent = `می‌رم (${toPersianDigits(sStart)} تا ${toPersianDigits(sEnd)})`;
+    badge.textContent = `می‌رم (${toPersianDigits(sStart)} - ${toPersianDigits(sEnd)})`;
     badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
   } else if (log.school === false) {
     badge.textContent = 'نمی‌رم';
@@ -939,6 +960,12 @@ function renderTasks() {
     const cat = catMap[task.category] || BASE_CATEGORIES.general;
     const prio = PRIORITY_LEVELS[task.priority || 2] || PRIORITY_LEVELS[2];
     const st = getTaskStatus(task);
+    const timeLabel = Number(task.estMinutes) > 0
+      ? `<span class="text-[10px] text-slate-400">~${toPersianDigits(task.estMinutes)} د</span>`
+      : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700/60 text-slate-300 font-bold">بدون تایم</span>';
+    const repeatBadge = (task.repeatDaily || task.recurrenceId)
+      ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 font-bold">↻ هر روز</span>'
+      : '';
 
     const li = document.createElement('li');
     li.className = `flex items-center justify-between gap-3 p-3 rounded-2xl border ${
@@ -957,8 +984,9 @@ function renderTasks() {
           <div class="flex flex-wrap items-center gap-1.5 mt-1">
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cat.badge}">${cat.icon} ${escapeHtml(cat.name)}</span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prio.badge}">${prio.short}</span>
-            ${task.estMinutes ? `<span class="text-[10px] text-slate-400">~${toPersianDigits(task.estMinutes)} د</span>` : ''}
-            ${st === 'skipped' ? '<span class="text-[10px] text-rose-400 font-bold">(لغو/انجام نشد)</span>' : ''}
+            ${timeLabel}
+            ${repeatBadge}
+            ${st === 'skipped' ? '<span class="text-[10px] text-rose-400 font-bold">(انجام نشد)</span>' : ''}
           </div>
         </div>
       </div>
@@ -1025,7 +1053,10 @@ function syncAddTaskModalCategoryState() {
 export function openAddTaskModal(defaultCategory = 'general') {
   populateAddTaskModalCategories(defaultCategory);
   document.getElementById('modalTaskTitleInput').value = '';
-  document.getElementById('modalTaskEstMinInput').value = '30';
+  // تایم پیش‌فرض خالی است تا کاربر بتواند بدون تایم ثبت کند
+  document.getElementById('modalTaskEstMinInput').value = '';
+  document.getElementById('modalTaskNoTimeCheckbox').checked = false;
+  document.getElementById('modalTaskRepeatDailyCheckbox').checked = false;
   if (defaultCategory !== 'study') {
     document.getElementById('modalTaskPrioritySelect').value = '2';
   }
@@ -1036,25 +1067,28 @@ export function openAddTaskModal(defaultCategory = 'general') {
   }
 }
 
+function renderEmojiPickerGrid() {
+  const grid = document.getElementById('emojiChoicesGrid');
+  if (!grid) return;
+  grid.innerHTML = EMOJI_CHOICES.map(em => {
+    const active = uiState.selectedEmoji === em;
+    return `
+      <button type="button" data-pick-emoji="${escapeHtml(em)}"
+        class="h-9 rounded-xl border text-base flex items-center justify-center cursor-pointer transition-all ${
+          active
+            ? 'bg-indigo-600 border-indigo-400 text-white scale-105 shadow'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }">
+        ${em}
+      </button>
+    `;
+  }).join('');
+}
+
 function renderCategoryManagerModal() {
   const pd = getStudentData();
   const customList = getActiveItems(pd.customCategories);
-  const customIds = new Set(customList.map(c => c.id));
-
-  const sugContainer = document.getElementById('suggestedCategoriesGrid');
-  if (sugContainer) {
-    sugContainer.innerHTML = SUGGESTED_CATEGORIES.map(sc => {
-      const pal = COLOR_PALETTES[sc.color] || COLOR_PALETTES.amber;
-      const alreadyAdded = customIds.has(sc.id);
-      return `
-        <button type="button" data-add-suggested-cat="${sc.id}"
-          class="p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-all ${pal.badge} ${alreadyAdded ? 'opacity-60' : 'hover:scale-[1.01]'}">
-          <span>${sc.icon} ${escapeHtml(sc.name)}</span>
-          <span class="text-[10px]">${alreadyAdded ? '✓ فعال' : '+ انتخاب'}</span>
-        </button>
-      `;
-    }).join('');
-  }
+  renderEmojiPickerGrid();
 
   const customContainer = document.getElementById('customCategoriesList');
   if (customContainer) {
@@ -1065,7 +1099,7 @@ function renderCategoryManagerModal() {
         const pal = COLOR_PALETTES[cc.color] || COLOR_PALETTES.indigo;
         return `
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${pal.badge}">
-            <span class="font-bold">${escapeHtml(cc.icon || '🏷️')} ${escapeHtml(cc.name)}</span>
+            <span class="font-bold">${escapeHtml(cc.icon || '🎯')} ${escapeHtml(cc.name)}</span>
             <button type="button" data-del-custom-cat="${escapeHtml(cc.id)}" class="text-rose-400 hover:text-white text-xs cursor-pointer">✕</button>
           </div>
         `;
@@ -1075,6 +1109,7 @@ function renderCategoryManagerModal() {
 }
 
 function openCategoryManagerModal() {
+  uiState.selectedEmoji = '🎯';
   renderCategoryManagerModal();
   const modal = document.getElementById('categoryManagerModal');
   if (modal) {
@@ -1101,6 +1136,7 @@ function openStudyCompleteModal(planId) {
   }
 }
 
+// ==================== چرتکه روزهای سال (مینیمال) ====================
 function renderAnnualJalaliLogsView() {
   const pd = getStudentData();
   const nowJ = isoToJalaliObj(getTodayISO());
@@ -1116,29 +1152,28 @@ function renderAnnualJalaliLogsView() {
   const yearsList = Array.from(yearsSet).sort((a, b) => b - a);
 
   yearSel.innerHTML = yearsList.map(y =>
-    `<option value="${y}" ${y === annualLogState.jy ? 'selected' : ''}>سال ${toPersianDigits(y)}</option>`
+    `<option value="${y}" ${y === annualLogState.jy ? 'selected' : ''}>${toPersianDigits(y)}</option>`
   ).join('');
 
-  const seasons = [
-    { name: 'بهار', months: [1, 2, 3], style: 'bg-emerald-500/12 border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/20' },
-    { name: 'تابستان', months: [4, 5, 6], style: 'bg-amber-500/12 border-amber-500/35 text-amber-300 hover:bg-amber-500/20' },
-    { name: 'پاییز', months: [7, 8, 9], style: 'bg-orange-500/12 border-orange-500/35 text-orange-300 hover:bg-orange-500/20' },
-    { name: 'زمستان', months: [10, 11, 12], style: 'bg-sky-500/12 border-sky-500/35 text-sky-300 hover:bg-sky-500/20' }
+  const seasonRows = [
+    { months: [1, 2, 3], cls: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20' },
+    { months: [4, 5, 6], cls: 'bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20' },
+    { months: [7, 8, 9], cls: 'bg-orange-500/10 border-orange-500/30 text-orange-300 hover:bg-orange-500/20' },
+    { months: [10, 11, 12], cls: 'bg-sky-500/10 border-sky-500/30 text-sky-300 hover:bg-sky-500/20' }
   ];
 
-  monthsGrid.innerHTML = seasons.map(season => `
-    <div class="grid grid-cols-3 gap-3">
-      ${season.months.map(m => {
+  monthsGrid.innerHTML = seasonRows.map(row => `
+    <div class="grid grid-cols-3 gap-2.5">
+      ${row.months.map(m => {
         const isCurrentMonth = annualLogState.jy === nowJ.jy && m === nowJ.jm;
         const isSelectedMonth = annualLogState.selectedJm === m;
         return `
           <button type="button" data-select-annual-month="${m}"
-            class="p-4 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${season.style} ${
-              isSelectedMonth ? 'ring-2 ring-white shadow-lg scale-[1.02]' : ''
+            class="py-3.5 px-2 rounded-2xl border text-center transition-all cursor-pointer ${row.cls} ${
+              isSelectedMonth ? 'ring-2 ring-white font-black' : 'font-extrabold'
             } ${isCurrentMonth ? 'ring-2 ring-indigo-400' : ''}">
-            <span class="text-[10px] opacity-75 font-bold">${season.name}</span>
-            <span class="text-sm sm:text-base font-black">${JALALI_MONTH_NAMES[m]}</span>
-            ${isCurrentMonth ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white font-extrabold mt-0.5">ماه جاری</span>' : ''}
+            <span class="text-xs sm:text-sm">${JALALI_MONTH_NAMES[m]}</span>
+            ${isCurrentMonth ? '<span class="block text-[9px] text-indigo-300 mt-0.5">جاری</span>' : ''}
           </button>
         `;
       }).join('')}
@@ -1153,7 +1188,7 @@ function renderAnnualJalaliLogsView() {
   const selJm = annualLogState.selectedJm;
   const daysCount = getJalaliMonthDays(annualLogState.jy, selJm);
   document.getElementById('annualSelectedMonthTitle').textContent =
-    `روزهای ${JALALI_MONTH_NAMES[selJm]} ${toPersianDigits(annualLogState.jy)}`;
+    `${JALALI_MONTH_NAMES[selJm]} ${toPersianDigits(annualLogState.jy)}`;
 
   const daysGrid = document.getElementById('annualMonthDaysNumbersGrid');
   daysGrid.innerHTML = '';
@@ -1172,12 +1207,12 @@ function renderAnnualJalaliLogsView() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.openDayLogModal = iso;
-    btn.className = `aspect-square rounded-2xl border text-sm sm:text-base font-black flex items-center justify-center cursor-pointer transition-all ${
+    btn.className = `h-10 rounded-xl border text-xs sm:text-sm font-black flex items-center justify-center cursor-pointer transition-all ${
       isToday
-        ? 'bg-indigo-600 text-white border-indigo-400 shadow-md'
+        ? 'bg-indigo-600 text-white border-indigo-400'
         : (hasLog
-          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
-          : 'bg-slate-100/70 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700 hover:border-indigo-500')
+          ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25'
+          : 'bg-slate-100/60 dark:bg-slate-800/50 border-slate-200/60 dark:border-slate-700/60 hover:border-indigo-500')
     }`;
     btn.textContent = toPersianDigits(d);
     daysGrid.appendChild(btn);
@@ -1188,15 +1223,15 @@ function renderAnnualJalaliLogsView() {
 function openDayLogDetailModal(iso) {
   const pd = getStudentData();
   const lg = pd.dailyLogs[iso] || {};
-  document.getElementById('dayLogModalTitle').textContent = `لاگ کامل ${formatJalaliFull(iso)}`;
+  document.getElementById('dayLogModalTitle').textContent = formatJalaliFull(iso);
 
   const jumpBtn = document.getElementById('dayLogJumpToPlannerBtn');
   if (jumpBtn) jumpBtn.dataset.jumpIso = iso;
 
-  const schoolStr = lg.school === true ? '✅ مدرسه رفتم' : (lg.school === false ? '❌ مدرسه نرفتم' : 'ثبت نشده');
+  const schoolStr = lg.school === true ? 'رفتم' : (lg.school === false ? 'نرفتم' : '—');
   const sleepStr = (lg.sleepTime && lg.wakeTime)
-    ? `${toPersianDigits(lg.sleepTime)} تا ${toPersianDigits(lg.wakeTime)} (${formatMinutesReadable(lg.sleepMinutes)})`
-    : (lg.sleepTime ? `شروع خواب: ${toPersianDigits(lg.sleepTime)}` : 'ثبت نشده');
+    ? `${toPersianDigits(lg.sleepTime)} - ${toPersianDigits(lg.wakeTime)} (${formatMinutesReadable(lg.sleepMinutes)})`
+    : (lg.sleepTime ? `${toPersianDigits(lg.sleepTime)} - —` : '—');
 
   const activePlan = getActiveItems(lg.studyPlan);
   const completedPlan = activePlan.filter(p => p.status === 'completed');
@@ -1205,56 +1240,49 @@ function openDayLogDetailModal(iso) {
   const doneTasks = activeTasks.filter(t => getTaskStatus(t) === 'completed').length;
 
   document.getElementById('dayLogModalBody').innerHTML = `
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-      <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
-        <span class="text-[10px] text-slate-400 block">مطالعه ثبت‌شده</span>
-        <strong class="text-xs sm:text-sm font-black text-emerald-400">${formatMinutesReadable(lg.studyMinutes || 0)}</strong>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+        <span class="text-[10px] text-slate-400 block">مطالعه</span>
+        <strong class="text-xs font-black text-emerald-400">${formatMinutesReadable(lg.studyMinutes || 0)}</strong>
       </div>
-      <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25">
-        <span class="text-[10px] text-slate-400 block">تعداد تست</span>
-        <strong class="text-xs sm:text-sm font-black text-amber-400">${toPersianDigits(totalTests)} تست</strong>
+      <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+        <span class="text-[10px] text-slate-400 block">تست</span>
+        <strong class="text-xs font-black text-amber-400">${toPersianDigits(totalTests)}</strong>
       </div>
-      <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
-        <span class="text-[10px] text-slate-400 block">مدرسه</span>
-        <strong class="text-xs font-black text-indigo-300">${schoolStr}</strong>
+      <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+        <span class="text-[10px] text-slate-400 block">خواب</span>
+        <strong class="text-xs font-black text-indigo-300" dir="ltr">${sleepStr}</strong>
       </div>
-      <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-700">
-        <span class="text-[10px] text-slate-400 block">کارهای روزانه</span>
-        <strong class="text-xs font-black">${toPersianDigits(doneTasks)} از ${toPersianDigits(activeTasks.length)}</strong>
+      <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-700">
+        <span class="text-[10px] text-slate-400 block">کارها / مدرسه</span>
+        <strong class="text-xs font-black">${toPersianDigits(doneTasks)}/${toPersianDigits(activeTasks.length)} • ${schoolStr}</strong>
       </div>
     </div>
 
-    <div class="p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-800/50 text-xs">
-      <span class="text-slate-400">🌙 خواب و بیداری ثبت‌شده: </span>
-      <strong class="font-bold" dir="ltr">${sleepStr}</strong>
-    </div>
+    ${activePlan.length > 0 ? `
+      <div class="space-y-1">
+        <p class="text-[11px] font-bold text-slate-400">دروس</p>
+        <ul class="space-y-1">${activePlan.map(p => `
+          <li class="px-3 py-2 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 text-xs flex items-center justify-between">
+            <span>${escapeHtml(p.subjectName)} ${p.topic ? `(${escapeHtml(p.topic)})` : ''}</span>
+            <span class="font-bold ${p.status === 'completed' ? 'text-emerald-400' : 'text-slate-400'}">
+              ${p.status === 'completed' ? formatMinutesReadable(p.actualMinutes || 0) : '—'}
+            </span>
+          </li>
+        `).join('')}</ul>
+      </div>
+    ` : ''}
 
-    <div class="space-y-1.5">
-      <h4 class="text-xs font-extrabold text-slate-400">📚 برنامه و گزارش دروس این روز</h4>
-      ${activePlan.length === 0
-        ? '<p class="text-xs text-slate-400">برنامه درسی برای این روز ثبت نشده است.</p>'
-        : `<ul class="space-y-1.5">${activePlan.map(p => `
-            <li class="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/70 text-xs flex items-center justify-between gap-2">
-              <span class="font-bold">${escapeHtml(p.subjectName)} (${escapeHtml(p.studyType || 'مطالعه')}) ${p.topic ? `- ${escapeHtml(p.topic)}` : ''}</span>
-              <span class="font-extrabold ${p.status === 'completed' ? 'text-emerald-400' : 'text-slate-400'}">
-                ${p.status === 'completed' ? `${formatMinutesReadable(p.actualMinutes || 0)}${p.testCount ? ` • ${toPersianDigits(p.testCount)} تست` : ''}` : 'انجام نشده'}
-              </span>
-            </li>
-          `).join('')}</ul>`
-      }
-    </div>
-
-    <div class="space-y-1.5">
-      <h4 class="text-xs font-extrabold text-slate-400">📋 کارهای ثبت‌شده این روز</h4>
-      ${activeTasks.length === 0
-        ? '<p class="text-xs text-slate-400">کاری برای این روز ثبت نشده است.</p>'
-        : `<ul class="space-y-1">${activeTasks.map(t => {
-            const st = getTaskStatus(t);
-            const icon = st === 'completed' ? '✅' : (st === 'skipped' ? '❌' : '⬜');
-            return `<li class="text-xs p-2 rounded-xl bg-slate-100/50 dark:bg-slate-800/40">${icon} ${escapeHtml(t.title)}</li>`;
-          }).join('')}</ul>`
-      }
-    </div>
+    ${activeTasks.length > 0 ? `
+      <div class="space-y-1">
+        <p class="text-[11px] font-bold text-slate-400">کارهای روزانه</p>
+        <ul class="space-y-1">${activeTasks.map(t => {
+          const st = getTaskStatus(t);
+          const mark = st === 'completed' ? '✓' : (st === 'skipped' ? '✕' : '•');
+          return `<li class="px-3 py-1.5 rounded-xl bg-slate-100/40 dark:bg-slate-800/40 text-xs">${mark} ${escapeHtml(t.title)}</li>`;
+        }).join('')}</ul>
+      </div>
+    ` : ''}
   `;
 
   const modal = document.getElementById('dayLogDetailModal');
@@ -1532,7 +1560,7 @@ export function bindPlannerEvents({ onToast }) {
     }
   });
 
-  // ==================== رویدادهای برنامه روزمره (۲۴ ساعته) ====================
+  // ==================== برنامه روزمره ====================
   document.getElementById('schedSchoolGoBtn')?.addEventListener('click', () => {
     const log = ensureDayEntry(selectedDateISO);
     log.school = true;
@@ -1566,7 +1594,7 @@ export function bindPlannerEvents({ onToast }) {
     saveStudentState(onToast);
     renderSchoolCard(onToast);
     renderDailyScheduleView();
-    onToast(`ساعات مدرسه روی ${toPersianDigits(sTime)} تا ${toPersianDigits(eTime)} تنظیم شد ✓`, 'success');
+    onToast(`ساعات مدرسه روی ${toPersianDigits(sTime)} - ${toPersianDigits(eTime)} تنظیم شد ✓`, 'success');
   });
 
   document.getElementById('dashSaveSchoolTimeBtn')?.addEventListener('click', () => {
@@ -1584,7 +1612,7 @@ export function bindPlannerEvents({ onToast }) {
     saveStudentState(onToast);
     renderSchoolCard(onToast);
     renderDailyScheduleView();
-    onToast(`تایم مدرسه (${toPersianDigits(sTime)} تا ${toPersianDigits(eTime)}) ذخیره شد ✓`, 'success');
+    onToast(`تایم مدرسه (${toPersianDigits(sTime)} - ${toPersianDigits(eTime)}) ذخیره شد ✓`, 'success');
   });
 
   document.getElementById('plannedSleepForm')?.addEventListener('submit', e => {
@@ -1597,7 +1625,7 @@ export function bindPlannerEvents({ onToast }) {
     dayEntry.plannedSleepUpdatedAt = Date.now();
     saveStudentState(onToast);
     renderDailyScheduleView();
-    onToast('بازه خواب برنامه‌ریزی‌شده در برنامه امروز ثبت شد ✓', 'success');
+    onToast('خواب برنامه‌ریزی‌شده در جدول ثبت شد ✓', 'success');
   });
 
   document.getElementById('clearPlannedSleepBtn')?.addEventListener('click', () => {
@@ -1610,7 +1638,6 @@ export function bindPlannerEvents({ onToast }) {
     onToast('خواب برنامه‌ریزی‌شده پاک شد.', 'info');
   });
 
-  // انتخاب کار از شورتکات برنامه روزمره (دقیقاً شبیه شورتکات روزانه + زیرش از ساعت چند تا چند)
   document.getElementById('schedTasksShortcutList')?.addEventListener('click', e => {
     const taskId = e.target.closest('[data-pick-task-for-schedule]')?.dataset.pickTaskForSchedule;
     if (!taskId) return;
@@ -1653,7 +1680,7 @@ export function bindPlannerEvents({ onToast }) {
     });
     saveStudentState(onToast);
     renderDailyScheduleView();
-    onToast(`«${task.title}» از ${toPersianDigits(start)} تا ${toPersianDigits(end)} چیده شد ✓`, 'success');
+    onToast(`«${task.title}» (${toPersianDigits(start)} - ${toPersianDigits(end)}) در جدول قرار گرفت ✓`, 'success');
   });
 
   document.getElementById('scheduleBlocksListContainer')?.addEventListener('click', e => {
@@ -1802,7 +1829,7 @@ export function bindPlannerEvents({ onToast }) {
     onToast('ساعت خواب و بیداری این روز ریست شد ↺', 'info');
   });
 
-  // ==================== برنامه درسی امروز + کرنومتر (با دکمه ریست) + هدف روزانه مجزا ====================
+  // ==================== برنامه درسی امروز ====================
   document.getElementById('saveDailyStudyGoalBtn').addEventListener('click', () => {
     const val = Number(document.getElementById('dailyStudyGoalInput').value);
     if (!val || val < 10) return;
@@ -1819,9 +1846,8 @@ export function bindPlannerEvents({ onToast }) {
     const subjects = getCurrentStudentSubjects();
     const sub = subjects.find(s => s.id === document.getElementById('dashStudySubjectSelect').value) || subjects[0];
     const studyType = document.getElementById('dashStudyTypeSelect').value;
-    const minutes = Number(document.getElementById('dashStudyMinutesInput').value);
+    const minutes = Number(document.getElementById('dashStudyMinutesInput').value) || 0;
     const topic = document.getElementById('dashStudyTopicInput').value.trim();
-    if (!minutes || minutes < 1) return;
 
     const log = ensureDayEntry(selectedDateISO);
     addStudyPlanAndLinkedTask(log, {
@@ -1843,9 +1869,8 @@ export function bindPlannerEvents({ onToast }) {
     const subjects = getCurrentStudentSubjects();
     const sub = subjects.find(s => s.id === document.getElementById('fullStudySubjectSelect').value) || subjects[0];
     const studyType = document.getElementById('fullStudyTypeSelect').value;
-    const minutes = Number(document.getElementById('fullStudyMinutesInput').value);
+    const minutes = Number(document.getElementById('fullStudyMinutesInput').value) || 0;
     const topic = document.getElementById('fullStudyTopicInput').value.trim();
-    if (!minutes || minutes < 1) return;
 
     const log = ensureDayEntry(selectedDateISO);
     addStudyPlanAndLinkedTask(log, {
@@ -2004,7 +2029,7 @@ export function bindPlannerEvents({ onToast }) {
     onToast(`${toPersianDigits(mins)} دقیقه مطالعه به «${item.subjectName}» اضافه شد ✓`, 'success');
   });
 
-  // ==================== کارهای روزانه ====================
+  // ==================== کارهای روزانه (تایم اختیاری/بدون تایم + تکرار هر روز + حذف امروز یا همه روزها + ایموجی انتخابی) ====================
   document.getElementById('openAddTaskModalBtn')?.addEventListener('click', () => {
     openAddTaskModal(uiState.catFilter === 'study' ? 'study' : 'general');
   });
@@ -2013,6 +2038,16 @@ export function bindPlannerEvents({ onToast }) {
     const modal = document.getElementById('addTaskModal');
     modal.classList.add('hidden');
     modal.classList.remove('flex');
+  });
+
+  document.getElementById('modalTaskNoTimeCheckbox')?.addEventListener('change', e => {
+    const timeInp = document.getElementById('modalTaskEstMinInput');
+    if (e.target.checked) {
+      timeInp.value = '';
+      timeInp.disabled = true;
+    } else {
+      timeInp.disabled = false;
+    }
   });
 
   document.getElementById('modalTaskCategorySelect')?.addEventListener('change', syncAddTaskModalCategoryState);
@@ -2024,31 +2059,17 @@ export function bindPlannerEvents({ onToast }) {
     modal.classList.remove('flex');
   });
 
-  document.getElementById('suggestedCategoriesGrid')?.addEventListener('click', e => {
-    const sugId = e.target.closest('[data-add-suggested-cat]')?.dataset.addSuggestedCat;
-    if (!sugId) return;
-    const sug = SUGGESTED_CATEGORIES.find(s => s.id === sugId);
-    if (!sug) return;
-    const pd = getStudentData();
-    if (!Array.isArray(pd.customCategories)) pd.customCategories = [];
-    const now = Date.now();
-    const existing = pd.customCategories.find(c => c.id === sugId);
-    if (existing) {
-      existing.deleted = false;
-      existing.updatedAt = now;
-    } else {
-      pd.customCategories.push({ ...sug, updatedAt: now });
-    }
-    saveStudentState(onToast);
-    renderCategoryManagerModal();
-    populateAddTaskModalCategories(sugId);
-    onToast(`دسته‌بندی «${sug.name}» اضافه شد ✓`, 'success');
+  document.getElementById('emojiChoicesGrid')?.addEventListener('click', e => {
+    const em = e.target.closest('[data-pick-emoji]')?.dataset.pickEmoji;
+    if (!em) return;
+    uiState.selectedEmoji = em;
+    renderEmojiPickerGrid();
   });
 
   document.getElementById('customCategoryForm')?.addEventListener('submit', e => {
     e.preventDefault();
     const name = document.getElementById('customCatNameInput').value.trim();
-    const icon = document.getElementById('customCatEmojiInput').value.trim() || '🏷️';
+    const icon = uiState.selectedEmoji || '🎯';
     const color = document.getElementById('customCatColorSelect').value || 'indigo';
     if (!name) return;
 
@@ -2084,7 +2105,12 @@ export function bindPlannerEvents({ onToast }) {
   document.getElementById('addTaskModalForm')?.addEventListener('submit', e => {
     e.preventDefault();
     const category = document.getElementById('modalTaskCategorySelect').value || 'general';
-    const estMinutes = Number(document.getElementById('modalTaskEstMinInput').value) || 30;
+    const noTime = document.getElementById('modalTaskNoTimeCheckbox')?.checked;
+    const rawMin = document.getElementById('modalTaskEstMinInput').value.trim();
+    const estMinutes = (!noTime && rawMin !== '') ? Math.max(0, Number(rawMin) || 0) : 0;
+    const repeatDaily = Boolean(document.getElementById('modalTaskRepeatDailyCheckbox')?.checked);
+
+    const pd = getStudentData();
     const dayEntry = ensureDayEntry(selectedDateISO);
 
     if (category === 'study') {
@@ -2105,20 +2131,53 @@ export function bindPlannerEvents({ onToast }) {
       const title = document.getElementById('modalTaskTitleInput').value.trim();
       if (!title) return;
       const priority = Number(document.getElementById('modalTaskPrioritySelect').value) || 2;
-      const now = Date.now();
-      const item = {
-        id: `m-${now}`,
+      const recurrenceId = repeatDaily ? `rec-${Date.now()}-${Math.random().toString(36).slice(2, 5)}` : '';
+
+      const item = addDailyTaskToDay(dayEntry, {
         title,
         category,
         priority,
         estMinutes,
-        status: 'pending',
-        completed: false,
-        updatedAt: now
-      };
-      dayEntry.tasks.unshift(item);
+        repeatDaily,
+        recurrenceId
+      });
       if (!uiState.focusTaskId) uiState.focusTaskId = item.id;
       uiState.selectedScheduleTaskId = item.id;
+
+      // اگر تکرار برای هر روز فعال باشد، در روزهای دیگر ثبت‌شده یا ۳۰ روز آینده نیز اضافه می‌شود
+      if (repeatDaily) {
+        const baseD = isoToDateObj(selectedDateISO);
+        for (let offset = 1; offset <= 14; offset++) {
+          const nextD = new Date(baseD);
+          nextD.setDate(baseD.getDate() + offset);
+          const nextIso = dateObjToISO(nextD);
+          const nextLog = ensureDayEntry(nextIso);
+          addDailyTaskToDay(nextLog, {
+            title,
+            category,
+            priority,
+            estMinutes,
+            repeatDaily: true,
+            recurrenceId
+          });
+        }
+        Object.keys(pd.dailyLogs || {}).forEach(dKey => {
+          if (dKey !== selectedDateISO) {
+            const otherLog = ensureDayEntry(dKey);
+            const already = getActiveItems(otherLog.tasks).some(t => t.recurrenceId === recurrenceId);
+            if (!already) {
+              addDailyTaskToDay(otherLog, {
+                title,
+                category,
+                priority,
+                estMinutes,
+                repeatDaily: true,
+                recurrenceId
+              });
+            }
+          }
+        });
+      }
     }
 
     const modal = document.getElementById('addTaskModal');
@@ -2126,7 +2185,67 @@ export function bindPlannerEvents({ onToast }) {
     modal.classList.remove('flex');
     saveStudentState(onToast);
     renderAllStudent(onToast);
-    onToast('کار جدید اضافه شد ✓', 'success');
+    onToast(repeatDaily ? 'کار برای روزها ثبت شد ✓' : 'کار جدید اضافه شد ✓', 'success');
+  });
+
+  function executeDeleteTaskScope(scope) {
+    const pending = uiState.pendingDeleteTask;
+    if (!pending) return;
+    const pd = getStudentData();
+    const now = Date.now();
+
+    const removeFromEntry = (entry, taskId) => {
+      const t = entry.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.deleted = true;
+      t.deletedAt = now;
+      t.updatedAt = now;
+      if (t.linkedStudyPlanId) {
+        const sp = entry.studyPlan.find(p => p.id === t.linkedStudyPlanId);
+        if (sp) {
+          sp.deleted = true;
+          sp.deletedAt = now;
+          sp.updatedAt = now;
+        }
+        recalcDayStudyMinutes(entry);
+      }
+    };
+
+    if (scope === 'all_days' && pending.recurrenceId) {
+      Object.values(pd.dailyLogs || {}).forEach(lg => {
+        if (!Array.isArray(lg.tasks)) return;
+        lg.tasks.forEach(t => {
+          if (t.recurrenceId === pending.recurrenceId && !t.deleted) {
+            t.deleted = true;
+            t.deletedAt = now;
+            t.updatedAt = now;
+          }
+        });
+      });
+      onToast('کار از همه روزها حذف شد.', 'info');
+    } else {
+      const currentEntry = ensureDayEntry(pending.dateISO || selectedDateISO);
+      removeFromEntry(currentEntry, pending.taskId);
+      onToast('کار برای این روز حذف شد.', 'info');
+    }
+
+    if (uiState.focusTaskId === pending.taskId) uiState.focusTaskId = null;
+    uiState.pendingDeleteTask = null;
+    const delModal = document.getElementById('deleteTaskScopeModal');
+    delModal.classList.add('hidden');
+    delModal.classList.remove('flex');
+
+    saveStudentState(onToast);
+    renderAllStudent(onToast);
+  }
+
+  document.getElementById('deleteTaskOnlyTodayBtn')?.addEventListener('click', () => executeDeleteTaskScope('today'));
+  document.getElementById('deleteTaskAllDaysBtn')?.addEventListener('click', () => executeDeleteTaskScope('all_days'));
+  document.getElementById('cancelDeleteTaskScopeBtn')?.addEventListener('click', () => {
+    uiState.pendingDeleteTask = null;
+    const delModal = document.getElementById('deleteTaskScopeModal');
+    delModal.classList.add('hidden');
+    delModal.classList.remove('flex');
   });
 
   function handleTaskClick(e) {
@@ -2158,23 +2277,20 @@ export function bindPlannerEvents({ onToast }) {
 
     if (delId) {
       const t = dayEntry.tasks.find(x => x.id === delId);
-      if (t) {
-        t.deleted = true;
-        t.deletedAt = now;
-        t.updatedAt = now;
-        if (t.linkedStudyPlanId) {
-          const sp = dayEntry.studyPlan.find(p => p.id === t.linkedStudyPlanId);
-          if (sp) {
-            sp.deleted = true;
-            sp.deletedAt = now;
-            sp.updatedAt = now;
-          }
-          recalcDayStudyMinutes(dayEntry);
-        }
+      if (!t) return;
+      uiState.pendingDeleteTask = {
+        taskId: t.id,
+        dateISO: selectedDateISO,
+        recurrenceId: t.recurrenceId || ''
+      };
+      document.getElementById('deleteTaskModalTitle').textContent = `حذف «${t.title}»`;
+      const allDaysBtn = document.getElementById('deleteTaskAllDaysBtn');
+      if (allDaysBtn) {
+        allDaysBtn.classList.toggle('hidden', !t.recurrenceId);
       }
-      if (uiState.focusTaskId === delId) uiState.focusTaskId = null;
-      saveStudentState(onToast);
-      renderAllStudent(onToast);
+      const delModal = document.getElementById('deleteTaskScopeModal');
+      delModal.classList.remove('hidden');
+      delModal.classList.add('flex');
     }
   }
   document.getElementById('taskListContainer').addEventListener('click', handleTaskClick);
@@ -2227,7 +2343,7 @@ export function bindPlannerEvents({ onToast }) {
           subjectId: t.subjectId || 'hesaban2',
           subjectName: t.subjectName || t.title,
           studyType: 'مطالعه',
-          plannedMinutes: t.estMinutes || 45,
+          plannedMinutes: t.estMinutes || 0,
           topic: ''
         });
       } else {
