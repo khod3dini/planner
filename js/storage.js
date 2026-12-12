@@ -147,13 +147,9 @@ export const BASE_CATEGORIES = {
   general: { id: 'general', name: 'روزمره', icon: '⚡', color: 'amber', badge: COLOR_PALETTES.amber.badge }
 };
 
-export const SUGGESTED_CATEGORIES = [
-  { id: 'music', name: 'موسیقی', icon: '🎵', color: 'purple' },
-  { id: 'out', name: 'بیرون رفتن', icon: '🚶', color: 'sky' },
-  { id: 'food', name: 'خوردن و تغذیه', icon: '🍽️', color: 'teal' },
-  { id: 'content', name: 'محتوا و ادیت', icon: '🎬', color: 'pink' },
-  { id: 'sport', name: 'ورزش و باشگاه', icon: '🏋️', color: 'rose' },
-  { id: 'rest', name: 'استراحت و ریکاوری', icon: '🛋️', color: 'indigo' }
+export const EMOJI_CHOICES = [
+  '🎯', '🎵', '🚶', '🍽️', '🎬', '🏋️', '🛋️', '📖',
+  '💻', '🎮', '🧠', '⭐', '🔥', '📌', '☕', '🎨'
 ];
 
 export const PRIORITY_LEVELS = {
