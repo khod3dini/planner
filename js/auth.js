@@ -1,6 +1,6 @@
 import {
   store, SESSION_KEY, SESSIONS_LOG_KEY, LEGACY_KEYS,
-  GRADE_TRACKS, getTrackLabel, getActiveItems,
+  GRADE_TRACKS, getSubjectsForTrack, getTrackLabel, getActiveItems,
   createDefaultStudentPlannerData, mergeDailyLogs, mergeById,
   validateUsernameOrEmail, createPasswordCredentials, verifyUserPassword
 } from './storage.js';
@@ -10,6 +10,7 @@ import {
 } from './jalali.js';
 
 let selectedCounselorStudentUsername = null;
+let counselorEditingPlanId = null;
 
 function detectDeviceLabel() {
   const ua = navigator.userAgent || '';
@@ -304,6 +305,16 @@ export function getGlobalNotificationsForUser(user) {
     }));
 }
 
+function recalcStudentDayStudySummary(dayEntry) {
+  const activePlan = getActiveItems(dayEntry.studyPlan);
+  const completedPlanMins = activePlan
+    .filter(p => p.status === 'completed')
+    .reduce((acc, p) => acc + (Number(p.actualMinutes) || 0), 0);
+  const activeLegacy = getActiveItems(dayEntry.studySessions);
+  const legacyMins = activeLegacy.reduce((acc, s) => acc + (Number(s.minutes) || 0), 0);
+  dayEntry.studyMinutes = completedPlanMins + legacyMins;
+}
+
 export function renderCounselorDashboard() {
   const counselor = store.currentUser;
   if (!counselor || counselor.role !== 'counselor') return;
@@ -328,7 +339,7 @@ export function renderCounselorDashboard() {
   if (linked.length === 0) {
     listEl.innerHTML = '<li class="text-xs text-slate-400 py-4 text-center">هنوز دانش‌آموزی به پنل شما متصل نشده است.</li>';
     document.getElementById('counselorStudentLogView').innerHTML =
-      '<p class="text-xs text-slate-400 text-center py-10">کد اتصال دانش‌آموز را در کادر بالا وارد کنید تا لاگ‌های او نمایش داده شود.</p>';
+      '<p class="text-xs text-slate-400 text-center py-10">کد اتصال دانش‌آموز را در کادر بالا وارد کنید تا گزارش درسی و خواب او نمایش داده شود.</p>';
     return;
   }
 
@@ -372,15 +383,32 @@ function renderSelectedStudentForCounselor(username) {
     return;
   }
 
-  const pd = stu.plannerData || createDefaultStudentPlannerData();
-  const trackLabel = getTrackLabel(stu.gradeTrack || pd.gradeTrack || '12_math');
+  if (!stu.plannerData) {
+    stu.plannerData = createDefaultStudentPlannerData(180, stu.gradeTrack || '12_math');
+  }
+  const pd = stu.plannerData;
+  const trackId = stu.gradeTrack || pd.gradeTrack || '12_math';
+  const trackLabel = getTrackLabel(trackId);
+  const subjects = getSubjectsForTrack(trackId);
+
   const todayISO = getTodayISO();
-  const todayLog = pd.dailyLogs[todayISO] || {};
+  if (!pd.dailyLogs[todayISO]) {
+    pd.dailyLogs[todayISO] = {
+      school: null, sleepTime: '', wakeTime: '', sleepMinutes: 0,
+      studyMinutes: 0, studySessions: [], studyPlan: [], tasks: [], scheduleBlocks: []
+    };
+  }
+  const todayLog = pd.dailyLogs[todayISO];
+  if (!Array.isArray(todayLog.studyPlan)) todayLog.studyPlan = [];
+  if (!Array.isArray(todayLog.tasks)) todayLog.tasks = [];
+
   const goalMins = Number(todayLog.studyGoalMinutes || pd.dailyStudyGoalMinutes) || 180;
 
   let weekStudyMins = 0;
   let weekTests = 0;
-  const recentRows = [];
+  let weekSleepMins = 0;
+  let weekSleepDays = 0;
+  const sleepRows = [];
 
   for (let i = 0; i < 7; i++) {
     const d = isoToDateObj(todayISO);
@@ -395,35 +423,39 @@ function renderSelectedStudentForCounselor(username) {
     weekStudyMins += mins;
     weekTests += tests;
 
-    const activeTasks = getActiveItems(lg.tasks);
-    const tasksTotal = activeTasks.length;
-    const tasksDone = activeTasks.filter(t => t.completed).length;
-    const schText = lg.school === true ? '✅ رفت' : (lg.school === false ? '❌ نرفت' : '—');
-    const sleepText = lg.sleepMinutes > 0 ? formatMinutesReadable(lg.sleepMinutes) : '—';
+    if (lg.sleepMinutes > 0) {
+      weekSleepMins += Number(lg.sleepMinutes);
+      weekSleepDays++;
+    }
 
-    recentRows.push(`
+    const sleepTimesStr = (lg.sleepTime || lg.wakeTime)
+      ? `<span dir="ltr">${toPersianDigits(lg.sleepTime || '—')} تا ${toPersianDigits(lg.wakeTime || '—')}</span>`
+      : 'ثبت نشده';
+    const sleepDurStr = lg.sleepMinutes > 0 ? formatMinutesReadable(lg.sleepMinutes) : '—';
+
+    sleepRows.push(`
       <tr class="border-b border-slate-200/30 dark:border-slate-800">
-        <td class="py-2 px-2 whitespace-nowrap font-bold">${formatJalaliShort(iso)}</td>
-        <td class="py-2 px-2 whitespace-nowrap text-emerald-400 font-bold">${mins > 0 ? formatMinutesReadable(mins) : '—'}</td>
-        <td class="py-2 px-2 whitespace-nowrap">${tests > 0 ? toPersianDigits(tests) : '—'}</td>
-        <td class="py-2 px-2 whitespace-nowrap">${sleepText}</td>
-        <td class="py-2 px-2 whitespace-nowrap">${schText}</td>
-        <td class="py-2 px-2 whitespace-nowrap">${tasksTotal > 0 ? `${toPersianDigits(tasksDone)}/${toPersianDigits(tasksTotal)}` : '—'}</td>
+        <td class="py-2 px-2.5 whitespace-nowrap font-bold">${formatJalaliShort(iso)}</td>
+        <td class="py-2 px-2.5 whitespace-nowrap">${sleepTimesStr}</td>
+        <td class="py-2 px-2.5 whitespace-nowrap text-indigo-300 font-bold">${sleepDurStr}</td>
       </tr>
     `);
   }
 
-  const todayPlanCompleted = getActiveItems(todayLog.studyPlan).filter(p => p.status === 'completed');
+  const avgSleep = weekSleepDays > 0 ? formatMinutesReadable(weekSleepMins / weekSleepDays) : '—';
+  const todayPlanItems = getActiveItems(todayLog.studyPlan);
+  const editingItem = counselorEditingPlanId ? todayPlanItems.find(p => p.id === counselorEditingPlanId) : null;
 
   container.innerHTML = `
-    <div class="space-y-5">
+    <div class="space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/60 dark:border-slate-800">
         <div>
           <h3 class="text-base font-black">${escapeHtml(stu.fullName)} <span class="text-xs font-bold text-indigo-400">(${escapeHtml(trackLabel)})</span></h3>
-          <p class="text-[11px] text-slate-400">کد اتصال: <span dir="ltr" class="font-bold">${escapeHtml(stu.shareCode || '')}</span> • هدف مطالعه امروز: ${toPersianDigits(goalMins)} دقیقه</p>
+          <p class="text-[11px] text-slate-400">گزارش درسی و خواب • هدف مطالعه امروز: ${toPersianDigits(goalMins)} دقیقه</p>
         </div>
       </div>
 
+      <!-- کارت‌های خلاصه فقط گزارش درسی و خواب -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
           <span class="text-[11px] text-slate-400 block">مطالعه امروز</span>
@@ -437,48 +469,219 @@ function renderSelectedStudentForCounselor(username) {
           <span class="text-[11px] text-slate-400 block">تست ۷ روز اخیر</span>
           <strong class="text-sm sm:text-base font-black text-amber-400">${toPersianDigits(weekTests)} تست</strong>
         </div>
-        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-          <span class="text-[11px] text-slate-400 block">خواب دیشب</span>
-          <strong class="text-sm sm:text-base font-black">${todayLog.sleepMinutes ? formatMinutesReadable(todayLog.sleepMinutes) : 'ثبت نشده'}</strong>
+        <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/25">
+          <span class="text-[11px] text-slate-400 block">میانگین خواب ۷ روز</span>
+          <strong class="text-sm sm:text-base font-black text-sky-300">${avgSleep}</strong>
         </div>
       </div>
 
-      <div class="space-y-2">
-        <h4 class="text-xs font-extrabold text-slate-400">📚 گزارش مطالعه امروز</h4>
-        ${todayPlanCompleted.length === 0
-          ? '<p class="text-xs text-slate-400">امروز مطالعه تکمیل‌شده‌ای ثبت نشده است.</p>'
-          : `<ul class="space-y-1.5">${todayPlanCompleted.map(s => `
-              <li class="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 text-xs flex flex-wrap items-center justify-between gap-2">
-                <span class="font-bold">${escapeHtml(s.subjectName)} — <span class="text-indigo-400">${escapeHtml(s.studyType || 'مطالعه')}</span> ${s.topic ? `(${escapeHtml(s.topic)})` : ''}</span>
-                <span class="font-extrabold text-emerald-400">${toPersianDigits(s.actualMinutes || 0)} دقیقه ${s.testCount ? `• ${toPersianDigits(s.testCount)} تست` : ''}</span>
-              </li>
-            `).join('')}</ul>`
-        }
+      <!-- مدیریت برنامه درسی دانش‌آموز توسط مشاور (افزودن، ویرایش، حذف) -->
+      <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs sm:text-sm font-extrabold text-emerald-400">
+            ${editingItem ? '✏️ ویرایش آیتم برنامه درسی دانش‌آموز' : '📚 افزودن / مدیریت برنامه درسی امروز دانش‌آموز'}
+          </h4>
+          ${editingItem ? `<button type="button" id="counselorCancelEditPlanBtn" class="text-xs text-rose-400 hover:underline cursor-pointer">انصراف از ویرایش</button>` : ''}
+        </div>
+
+        <form id="counselorStudyPlanForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <select id="counselorPlanSubjectSelect" class="sm:col-span-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold">
+            ${subjects.map(s => `<option value="${s.id}" ${editingItem?.subjectId === s.id ? 'selected' : ''}>${s.icon} ${s.name}</option>`).join('')}
+          </select>
+
+          <select id="counselorPlanTypeSelect" class="sm:col-span-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-bold">
+            <option value="مطالعه" ${(editingItem?.studyType || 'مطالعه') === 'مطالعه' ? 'selected' : ''}>📖 مطالعه</option>
+            <option value="تست/تمرین" ${editingItem?.studyType === 'تست/تمرین' ? 'selected' : ''}>✍️ تست/تمرین</option>
+            <option value="مرور" ${editingItem?.studyType === 'مرور' ? 'selected' : ''}>🔁 مرور</option>
+            <option value="آزمون" ${editingItem?.studyType === 'آزمون' ? 'selected' : ''}>📝 آزمون</option>
+          </select>
+
+          <input type="number" id="counselorPlanMinutesInput" min="5" max="600" required
+            value="${editingItem ? (editingItem.plannedMinutes || 45) : 45}" placeholder="دقیقه"
+            class="sm:col-span-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs text-center" />
+
+          <button type="submit" class="sm:col-span-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+            ${editingItem ? '✓ ذخیره تغییرات' : '+ افزودن درس'}
+          </button>
+
+          <input type="text" id="counselorPlanTopicInput" value="${editingItem ? escapeHtml(editingItem.topic || '') : ''}"
+            placeholder="مبحث یا توضیح پیشنهادی مشاور..."
+            class="sm:col-span-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs" />
+        </form>
+
+        <ul id="counselorPlanItemsList" class="space-y-2">
+          ${todayPlanItems.length === 0
+            ? '<p class="text-xs text-slate-400 text-center py-3">برنامه درسی امروز این دانش‌آموز خالی است.</p>'
+            : todayPlanItems.map(item => {
+                const statusTxt = item.status === 'completed'
+                  ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">خوانده‌شده: ${formatMinutesReadable(item.actualMinutes || 0)}${item.testCount ? ` • ${toPersianDigits(item.testCount)} تست` : ''}</span>`
+                  : (item.status === 'skipped'
+                    ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-bold">نخوانده</span>'
+                    : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold">در برنامه</span>');
+                return `
+                  <li class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-extrabold">${escapeHtml(item.subjectName)}</span>
+                        <span class="text-[10px] text-slate-400">(${escapeHtml(item.studyType || 'مطالعه')} • ${formatMinutesReadable(item.plannedMinutes || 0)})</span>
+                        ${statusTxt}
+                      </div>
+                      ${item.topic ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.topic)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-counselor-edit-plan="${escapeHtml(item.id)}"
+                        class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-[11px] font-bold cursor-pointer">
+                        ویرایش
+                      </button>
+                      <button type="button" data-counselor-del-plan="${escapeHtml(item.id)}"
+                        class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white text-[11px] font-bold cursor-pointer">
+                        حذف
+                      </button>
+                    </div>
+                  </li>
+                `;
+              }).join('')
+          }
+        </ul>
       </div>
 
+      <!-- گزارش خواب ۷ روز اخیر دانش‌آموز -->
       <div class="space-y-2">
-        <h4 class="text-xs font-extrabold text-slate-400">📅 گزارش ۷ روز اخیر</h4>
+        <h4 class="text-xs font-extrabold text-slate-400">🌙 گزارش خواب ۷ روز اخیر (۲۴ ساعته)</h4>
         <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
           <table class="w-full text-right text-xs">
             <thead class="bg-slate-100 dark:bg-slate-800/80 text-[11px] text-slate-400">
               <tr>
-                <th class="py-2 px-2">تاریخ</th>
-                <th class="py-2 px-2">مطالعه</th>
-                <th class="py-2 px-2">تست</th>
-                <th class="py-2 px-2">خواب</th>
-                <th class="py-2 px-2">مدرسه</th>
-                <th class="py-2 px-2">کارها</th>
+                <th class="py-2 px-2.5">تاریخ</th>
+                <th class="py-2 px-2.5">بازه خواب و بیداری</th>
+                <th class="py-2 px-2.5">مدت خواب</th>
               </tr>
             </thead>
-            <tbody>${recentRows.join('')}</tbody>
+            <tbody>${sleepRows.join('')}</tbody>
           </table>
         </div>
       </div>
     </div>
   `;
+
+  // اتصال رویدادهای فرم افزودن/ویرایش برنامه درسی توسط مشاور
+  document.getElementById('counselorCancelEditPlanBtn')?.addEventListener('click', () => {
+    counselorEditingPlanId = null;
+    renderSelectedStudentForCounselor(username);
+  });
+
+  document.getElementById('counselorStudyPlanForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const subId = document.getElementById('counselorPlanSubjectSelect').value;
+    const sub = subjects.find(s => s.id === subId) || subjects[0];
+    const studyType = document.getElementById('counselorPlanTypeSelect').value || 'مطالعه';
+    const plannedMinutes = Number(document.getElementById('counselorPlanMinutesInput').value) || 45;
+    const topic = document.getElementById('counselorPlanTopicInput').value.trim();
+    const now = Date.now();
+
+    if (counselorEditingPlanId) {
+      const target = todayLog.studyPlan.find(p => p.id === counselorEditingPlanId);
+      if (target) {
+        target.subjectId = sub.id;
+        target.subjectName = sub.name;
+        target.studyType = studyType;
+        target.plannedMinutes = plannedMinutes;
+        target.topic = topic;
+        target.updatedAt = now;
+
+        const linkedTask = todayLog.tasks.find(t => t.id === target.linkedTaskId);
+        if (linkedTask) {
+          linkedTask.subjectId = sub.id;
+          linkedTask.subjectName = sub.name;
+          linkedTask.title = `${sub.name} (${studyType})${topic ? ` — ${topic}` : ''}`;
+          linkedTask.estMinutes = plannedMinutes;
+          linkedTask.priority = 4;
+          linkedTask.updatedAt = now;
+        }
+      }
+      counselorEditingPlanId = null;
+    } else {
+      const planId = `sp-${now}-${Math.random().toString(36).slice(2, 5)}`;
+      const taskId = `tk-${now}-${Math.random().toString(36).slice(2, 5)}`;
+
+      todayLog.studyPlan.unshift({
+        id: planId,
+        linkedTaskId: taskId,
+        subjectId: sub.id,
+        subjectName: sub.name,
+        studyType,
+        plannedMinutes,
+        actualMinutes: 0,
+        testCount: 0,
+        topic,
+        status: 'pending',
+        updatedAt: now
+      });
+
+      todayLog.tasks.unshift({
+        id: taskId,
+        linkedStudyPlanId: planId,
+        subjectId: sub.id,
+        subjectName: sub.name,
+        title: `${sub.name} (${studyType})${topic ? ` — ${topic}` : ''}`,
+        category: 'study',
+        priority: 4,
+        estMinutes: plannedMinutes,
+        status: 'pending',
+        completed: false,
+        updatedAt: now
+      });
+    }
+
+    recalcStudentDayStudySummary(todayLog);
+    stu.updatedAt = now;
+    pd.lastUpdated = now;
+    store.accountsDB.users[stu.username] = stu;
+    await store.pushSingleUserToSupabase(stu);
+    renderSelectedStudentForCounselor(username);
+    if (window.__plannerOnToast) window.__plannerOnToast('برنامه درسی دانش‌آموز ذخیره و همگام شد ✓', 'success');
+  });
+
+  document.getElementById('counselorPlanItemsList')?.addEventListener('click', async e => {
+    const editId = e.target.closest('[data-counselor-edit-plan]')?.dataset.counselorEditPlan;
+    const delId = e.target.closest('[data-counselor-del-plan]')?.dataset.counselorDelPlan;
+    const now = Date.now();
+
+    if (editId) {
+      counselorEditingPlanId = editId;
+      renderSelectedStudentForCounselor(username);
+      return;
+    }
+
+    if (delId) {
+      const target = todayLog.studyPlan.find(p => p.id === delId);
+      if (target) {
+        target.deleted = true;
+        target.deletedAt = now;
+        target.updatedAt = now;
+        if (target.linkedTaskId) {
+          const linkedTask = todayLog.tasks.find(t => t.id === target.linkedTaskId);
+          if (linkedTask) {
+            linkedTask.deleted = true;
+            linkedTask.deletedAt = now;
+            linkedTask.updatedAt = now;
+          }
+        }
+      }
+      if (counselorEditingPlanId === delId) counselorEditingPlanId = null;
+      recalcStudentDayStudySummary(todayLog);
+      stu.updatedAt = now;
+      pd.lastUpdated = now;
+      store.accountsDB.users[stu.username] = stu;
+      await store.pushSingleUserToSupabase(stu);
+      renderSelectedStudentForCounselor(username);
+      if (window.__plannerOnToast) window.__plannerOnToast('آیتم برنامه درسی دانش‌آموز حذف شد.', 'info');
+    }
+  });
 }
 
 export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onStudentTrackChanged, onToast }) {
+  window.__plannerOnToast = onToast;
   populateGradeTrackSelect(document.getElementById('regGradeTrackSelect'), '12_math');
 
   document.querySelectorAll('input[name="regRole"]').forEach(radio => {
@@ -666,6 +869,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
   document.getElementById('counselorStudentsList').addEventListener('click', e => {
     const btn = e.target.closest('[data-select-counselor-stu]');
     if (!btn) return;
+    counselorEditingPlanId = null;
     selectedCounselorStudentUsername = btn.dataset.selectCounselorStu;
     renderCounselorDashboard();
   });
@@ -673,7 +877,7 @@ export function bindAuthEvents({ onStudentLoginSuccess, onAdminLoginSuccess, onS
   document.getElementById('counselorSyncBtn').addEventListener('click', async () => {
     await store.syncWithSupabase(onToast, true);
     renderCounselorDashboard();
-    onToast('اطلاعات دانش‌آموزان بروزرسانی شد ✓', 'success');
+    onToast('گزارش‌های دانش‌آموزان بروزرسانی شد ✓', 'success');
   });
 
   document.getElementById('accProfileForm')?.addEventListener('submit', async e => {
